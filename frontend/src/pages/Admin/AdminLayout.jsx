@@ -1,0 +1,245 @@
+import { useState, useEffect, useRef } from 'react'
+import { Outlet, useNavigate, useLocation, Link } from 'react-router-dom'
+import {
+  FiPackage, FiLogOut, FiMenu, FiX, FiFileText, FiShoppingBag,
+  FiUsers, FiStar, FiRefreshCw, FiChevronDown, FiBell,
+  FiDollarSign, FiBox, FiPieChart, FiTruck, FiAlertOctagon
+} from 'react-icons/fi'
+import './AdminLayout.css'
+
+function AdminLayout() {
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [profileOpen, setProfileOpen] = useState(false)
+  const [notiOpen, setNotiOpen] = useState(false)
+  const profileRef = useRef(null)
+  const notiRef = useRef(null)
+  const navigate = useNavigate()
+  const location = useLocation()
+
+  const notifications = [
+    { id: 1, text: 'Đơn hàng mới #DH008 cần xác nhận', time: '5 phút trước', unread: true },
+    { id: 2, text: 'Sản phẩm "Xương Rồng Mini" sắp hết hàng', time: '30 phút trước', unread: true },
+    { id: 3, text: 'Đánh giá mới từ Nguyễn Văn A cần duyệt', time: '1 giờ trước', unread: true },
+    { id: 4, text: 'Đơn hàng #DH005 đã giao thành công', time: '3 giờ trước', unread: false },
+    { id: 5, text: 'Bài viết "Plant Care Calendar" đã xuất bản', time: '5 giờ trước', unread: false },
+  ]
+  const unreadCount = notifications.filter(n => n.unread).length
+
+  useEffect(() => {
+    const auth = sessionStorage.getItem('adminAuth')
+    if (!auth) navigate('/admin/login')
+  }, [navigate])
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (profileRef.current && !profileRef.current.contains(e.target)) setProfileOpen(false)
+      if (notiRef.current && !notiRef.current.contains(e.target)) setNotiOpen(false)
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
+  const handleLogout = () => {
+    sessionStorage.removeItem('adminAuth')
+    navigate('/admin/login')
+  }
+
+  const handleSwitchToUser = () => {
+    setProfileOpen(false)
+    navigate('/')
+  }
+
+  const isActive = (path) => location.pathname === path || location.pathname.startsWith(path + '/')
+
+  const getPageTitle = () => {
+    if (isActive('/admin/dashboard')) return 'Tổng quản'
+    if (isActive('/admin/products')) return 'Quản lý sản phẩm'
+    if (isActive('/admin/blogs')) return 'Quản lý bài viết'
+    if (isActive('/admin/reviews')) return 'Quản lý đánh giá'
+    if (isActive('/admin/orders')) return 'Quản lý đơn hàng'
+    if (isActive('/admin/finance')) return 'Quản lý thu chi'
+    if (isActive('/admin/inventory')) return 'Quản lý kho'
+    if (isActive('/admin/suppliers')) return 'Nhà cung cấp'
+    if (isActive('/admin/users')) return 'Quản lý người dùng'
+    if (isActive('/admin/bug-reports')) return 'Báo cáo lỗi'
+    return 'Dashboard'
+  }
+
+  const sidebarLinks = [
+    {
+      section: 'Tổng quản',
+      links: [
+        { to: '/admin/dashboard', icon: <FiPieChart size={18} />, label: 'Thống kê' },
+      ]
+    },
+    {
+      section: 'Quản lý nội dung',
+      links: [
+        { to: '/admin/blogs', icon: <FiFileText size={18} />, label: 'Bài viết (Blog)' },
+        { to: '/admin/reviews', icon: <FiStar size={18} />, label: 'Đánh giá' },
+      ]
+    },
+    {
+      section: 'Kinh doanh',
+      links: [
+        { to: '/admin/products', icon: <FiPackage size={18} />, label: 'Sản phẩm' },
+        { to: '/admin/orders', icon: <FiShoppingBag size={18} />, label: 'Đơn hàng' },
+        { to: '/admin/inventory', icon: <FiBox size={18} />, label: 'Hàng tồn kho' },
+        { to: '/admin/suppliers', icon: <FiTruck size={18} />, label: 'Nhà cung cấp' },
+        { to: '/admin/finance', icon: <FiDollarSign size={18} />, label: 'Quản lý thu chi' },
+      ]
+    },
+    {
+      section: 'Hệ thống',
+      links: [
+        { to: '/admin/users', icon: <FiUsers size={18} />, label: 'Người dùng' },
+        { to: '/admin/bug-reports', icon: <FiAlertOctagon size={18} />, label: 'Báo cáo lỗi' },
+      ]
+    },
+  ]
+
+  return (
+    <div className="admin-layout">
+      {/* Sidebar */}
+      <aside className={`admin-sidebar ${sidebarOpen ? 'admin-sidebar--open' : ''}`}>
+        <Link to="/" className="admin-sidebar__logo">
+          <div className="admin-sidebar__logo-icon">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M12 2C6.48 2 2 6 2 10c0 3 2 5.5 5 7v5h10v-5c3-1.5 5-4 5-7 0-4-4.48-8-10-8z" />
+              <path d="M12 2v10" />
+              <path d="M8 6c2 2 6 2 8 0" />
+            </svg>
+          </div>
+          <div>
+            <div className="admin-sidebar__logo-text">Aether</div>
+            <span className="admin-sidebar__logo-badge">Admin Panel</span>
+          </div>
+        </Link>
+
+        <nav className="admin-sidebar__nav">
+          {sidebarLinks.map((group) => (
+            <div key={group.section}>
+              <div className="admin-sidebar__section-title">{group.section}</div>
+              {group.links.map((link) => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  className={`admin-sidebar__link ${isActive(link.to) ? 'admin-sidebar__link--active' : ''}`}
+                  onClick={() => setSidebarOpen(false)}
+                >
+                  <span className="admin-sidebar__link-icon">{link.icon}</span>
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+          ))}
+        </nav>
+
+        <div className="admin-sidebar__footer">
+          <div className="admin-sidebar__user">
+            <div className="admin-sidebar__avatar">A</div>
+            <div className="admin-sidebar__user-info">
+              <div className="admin-sidebar__user-name">Admin</div>
+              <div className="admin-sidebar__user-role">Quản trị viên</div>
+            </div>
+            <button className="admin-sidebar__logout" onClick={handleLogout} title="Đăng xuất">
+              <FiLogOut size={18} />
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main content */}
+      <div className="admin-main">
+        <header className="admin-header">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <button className="admin-sidebar__mobile-toggle" onClick={() => setSidebarOpen(!sidebarOpen)}>
+              {sidebarOpen ? <FiX size={22} /> : <FiMenu size={22} />}
+            </button>
+            <div className="admin-header__breadcrumb">
+              <span>Admin</span>
+              <span className="admin-header__breadcrumb-sep">/</span>
+              <span className="admin-header__breadcrumb-current">{getPageTitle()}</span>
+            </div>
+          </div>
+          <div className="admin-header__actions">
+            {/* Notification Bell */}
+            <div className="admin-noti" ref={notiRef}>
+              <button className="admin-noti__trigger" onClick={() => setNotiOpen(!notiOpen)} id="admin-noti-btn">
+                <FiBell size={20} />
+                {unreadCount > 0 && <span className="admin-noti__badge">{unreadCount}</span>}
+              </button>
+              {notiOpen && (
+                <div className="admin-noti__dropdown">
+                  <div className="admin-noti__dropdown-header">
+                    <h3>Thông báo</h3>
+                    <span className="admin-noti__dropdown-count">{unreadCount} mới</span>
+                  </div>
+                  <div className="admin-noti__dropdown-list">
+                    {notifications.map(n => (
+                      <div key={n.id} className={`admin-noti__dropdown-item ${n.unread ? 'admin-noti__dropdown-item--unread' : ''}`}>
+                        <div className="admin-noti__dropdown-item-dot"></div>
+                        <div>
+                          <div className="admin-noti__dropdown-item-text">{n.text}</div>
+                          <div className="admin-noti__dropdown-item-time">{n.time}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <button className="admin-noti__dropdown-viewall" onClick={() => setNotiOpen(false)}>
+                    Xem tất cả thông báo
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Profile */}
+            <div className="admin-profile" ref={profileRef}>
+              <button className="admin-profile__trigger" onClick={() => setProfileOpen(!profileOpen)} id="admin-profile-btn">
+                <div className="admin-profile__avatar">A</div>
+                <div className="admin-profile__info">
+                  <span className="admin-profile__name">Admin</span>
+                  <span className="admin-profile__role">Quản trị viên</span>
+                </div>
+                <FiChevronDown size={14} className={`admin-profile__chevron ${profileOpen ? 'admin-profile__chevron--open' : ''}`} />
+              </button>
+              {profileOpen && (
+                <div className="admin-profile__dropdown">
+                  <div className="admin-profile__dropdown-header">
+                    <div className="admin-profile__dropdown-avatar">A</div>
+                    <div>
+                      <div className="admin-profile__dropdown-name">Admin</div>
+                      <div className="admin-profile__dropdown-email">admin@aether.com</div>
+                    </div>
+                  </div>
+                  <div className="admin-profile__dropdown-divider"></div>
+                  <button className="admin-profile__dropdown-item" onClick={handleSwitchToUser}>
+                    <FiRefreshCw size={16} />
+                    <div>
+                      <span className="admin-profile__dropdown-item-label">Chuyển sang Người dùng</span>
+                      <span className="admin-profile__dropdown-item-desc">Xem trang như khách hàng</span>
+                    </div>
+                  </button>
+                  <div className="admin-profile__dropdown-divider"></div>
+                  <button className="admin-profile__dropdown-item admin-profile__dropdown-item--danger" onClick={() => { setProfileOpen(false); handleLogout(); }}>
+                    <FiLogOut size={16} />
+                    <div>
+                      <span className="admin-profile__dropdown-item-label">Đăng xuất</span>
+                      <span className="admin-profile__dropdown-item-desc">Thoát tài khoản admin</span>
+                    </div>
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </header>
+
+        <main className="admin-content">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  )
+}
+
+export default AdminLayout
