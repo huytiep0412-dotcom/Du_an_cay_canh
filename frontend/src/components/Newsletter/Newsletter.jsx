@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { FiSend } from 'react-icons/fi'
+import { PiLeafFill } from 'react-icons/pi'
 import './Newsletter.css'
 
 function Newsletter() {
@@ -22,8 +23,8 @@ function Newsletter() {
           <div className="newsletter__decoration">
             <div className="newsletter__circle newsletter__circle--1"></div>
             <div className="newsletter__circle newsletter__circle--2"></div>
-            <div className="newsletter__leaf newsletter__leaf--1">🌿</div>
-            <div className="newsletter__leaf newsletter__leaf--2">🍃</div>
+            <div className="newsletter__leaf newsletter__leaf--1"><PiLeafFill size={24} /></div>
+            <div className="newsletter__leaf newsletter__leaf--2"><PiLeafFill size={20} /></div>
           </div>
 
           <div className="newsletter__content">

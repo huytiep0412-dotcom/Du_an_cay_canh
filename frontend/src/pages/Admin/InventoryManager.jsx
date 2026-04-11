@@ -169,7 +169,7 @@ function StockUpdateModal({ item, onSave, onClose }) {
     <div className="pm-modal-overlay" onClick={onClose}>
       <div className="pm-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '420px' }}>
         <div className="pm-modal__header">
-          <h2 className="pm-modal__title">📦 Cập nhật tồn kho</h2>
+          <h2 className="pm-modal__title"><FiBox size={18} /> Cập nhật tồn kho</h2>
           <button className="pm-modal__close" onClick={onClose}><FiX size={18} /></button>
         </div>
         <div className="pm-modal__body">

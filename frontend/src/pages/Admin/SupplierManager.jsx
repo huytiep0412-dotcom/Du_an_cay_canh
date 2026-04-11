@@ -154,7 +154,7 @@ function SupplierManager() {
         <div className="pm-modal-overlay" onClick={() => setModal({ open: false, mode: 'view', item: null })}>
           <div className="pm-modal" onClick={(e) => e.stopPropagation()}>
             <div className="pm-modal__header">
-              <h2 className="pm-modal__title">🚚 {modal.item.name}</h2>
+              <h2 className="pm-modal__title"><FiTruck size={18} /> {modal.item.name}</h2>
               <button className="pm-modal__close" onClick={() => setModal({ open: false, mode: 'view', item: null })}><FiX size={18} /></button>
             </div>
             <div className="pm-modal__body">
@@ -180,7 +180,7 @@ function SupplierManager() {
         <div className="pm-modal-overlay" onClick={() => setModal({ open: false, mode: 'view', item: null })}>
           <div className="pm-modal" onClick={(e) => e.stopPropagation()}>
             <div className="pm-modal__header">
-              <h2 className="pm-modal__title">{modal.mode === 'add' ? '➕ Thêm nhà cung cấp' : '✏️ Sửa nhà cung cấp'}</h2>
+              <h2 className="pm-modal__title">{modal.mode === 'add' ? <><FiTruck size={18} /> Thêm nhà cung cấp</> : <><FiEdit2 size={18} /> Sửa nhà cung cấp</>}</h2>
               <button className="pm-modal__close" onClick={() => setModal({ open: false, mode: 'view', item: null })}><FiX size={18} /></button>
             </div>
             <SupplierForm item={modal.item} onSave={handleSave} onCancel={() => setModal({ open: false, mode: 'view', item: null })} mode={modal.mode} />

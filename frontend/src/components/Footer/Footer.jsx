@@ -1,4 +1,5 @@
 import { FiMail, FiPhone, FiMapPin, FiInstagram, FiFacebook, FiTwitter, FiYoutube } from 'react-icons/fi'
+import { PiPlantFill } from 'react-icons/pi'
 import './Footer.css'
 
 const footerLinks = {
@@ -76,7 +77,7 @@ function Footer() {
 
         <div className="footer__bottom">
           <p className="footer__copyright">
-            © 2026 Aether. All rights reserved. Made with 🌱 for plant lovers.
+            © 2026 Aether. All rights reserved. Made with <PiPlantFill size={14} style={{ verticalAlign: 'middle', color: '#4caf50' }} /> for plant lovers.
           </p>
           <div className="footer__socials">
             <a href="#" className="footer__social" aria-label="Instagram"><FiInstagram size={18} /></a>

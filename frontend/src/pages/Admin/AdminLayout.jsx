@@ -52,7 +52,7 @@ function AdminLayout() {
   const isActive = (path) => location.pathname === path || location.pathname.startsWith(path + '/')
 
   const getPageTitle = () => {
-    if (isActive('/admin/dashboard')) return 'Tổng quản'
+    if (isActive('/admin/dashboard')) return 'Tổng quan'
     if (isActive('/admin/products')) return 'Quản lý sản phẩm'
     if (isActive('/admin/blogs')) return 'Quản lý bài viết'
     if (isActive('/admin/reviews')) return 'Quản lý đánh giá'
@@ -67,7 +67,7 @@ function AdminLayout() {
 
   const sidebarLinks = [
     {
-      section: 'Tổng quản',
+      section: 'Tổng quan',
       links: [
         { to: '/admin/dashboard', icon: <FiPieChart size={18} />, label: 'Thống kê' },
       ]
