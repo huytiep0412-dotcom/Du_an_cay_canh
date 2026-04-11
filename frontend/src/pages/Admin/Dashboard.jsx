@@ -120,7 +120,7 @@ function Dashboard() {
             <div className="dash-inv-item">
               <div className="dash-inv-item__icon" style={{ background: '#f3e5f5', color: '#7b1fa2' }}><FiStar size={18} /></div>
               <div>
-                <div className="dash-inv-item__value">4.5 ★</div>
+                <div className="dash-inv-item__value">4.5 <FiStar size={14} style={{ fill: '#f5c518', color: '#f5c518', verticalAlign: 'middle' }} /></div>
                 <div className="dash-inv-item__label">Đánh giá TB</div>
               </div>
             </div>

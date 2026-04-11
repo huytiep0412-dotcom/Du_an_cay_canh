@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import {
-  FiSearch, FiCheck, FiX, FiEye, FiTrash2, FiEdit2,
+  FiSearch, FiCheck, FiX, FiEye, FiTrash2, FiEdit2, FiUser,
   FiChevronLeft, FiChevronRight, FiUsers, FiAlertCircle
 } from 'react-icons/fi'
 import '../Admin/ProductManager.css'
@@ -125,7 +125,7 @@ function UserManager() {
         <div className="pm-modal-overlay" onClick={() => setModal({ open: false, user: null })}>
           <div className="pm-modal" onClick={(e) => e.stopPropagation()}>
             <div className="pm-modal__header">
-              <h2 className="pm-modal__title">👤 Thông tin người dùng</h2>
+              <h2 className="pm-modal__title"><FiUser size={18} /> Thông tin người dùng</h2>
               <button className="pm-modal__close" onClick={() => setModal({ open: false, user: null })}><FiX size={18} /></button>
             </div>
             <div className="pm-modal__body">

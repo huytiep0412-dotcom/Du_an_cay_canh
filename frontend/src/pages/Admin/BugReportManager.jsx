@@ -209,7 +209,7 @@ function BugReportManager() {
         <div className="pm-modal-overlay" onClick={() => setModal({ open: false, mode: 'view', item: null })}>
           <div className="pm-modal" onClick={(e) => e.stopPropagation()}>
             <div className="pm-modal__header">
-              <h2 className="pm-modal__title">{modal.mode === 'add' ? '➕ Thêm báo cáo lỗi' : '✏️ Sửa báo cáo lỗi'}</h2>
+              <h2 className="pm-modal__title">{modal.mode === 'add' ? <><FiAlertOctagon size={18} /> Thêm báo cáo lỗi</> : <><FiEdit2 size={18} /> Sửa báo cáo lỗi</>}</h2>
               <button className="pm-modal__close" onClick={() => setModal({ open: false, mode: 'view', item: null })}><FiX size={18} /></button>
             </div>
             <BugForm item={modal.item} onSave={handleSave} onCancel={() => setModal({ open: false, mode: 'view', item: null })} mode={modal.mode} />
@@ -231,7 +231,7 @@ function BugDetailModal({ item, onSaveNote, onClose, onStatusChange }) {
     <div className="pm-modal-overlay" onClick={onClose}>
       <div className="pm-modal" onClick={(e) => e.stopPropagation()}>
         <div className="pm-modal__header">
-          <h2 className="pm-modal__title">🐛 {item.title}</h2>
+          <h2 className="pm-modal__title"><FiAlertOctagon size={18} /> {item.title}</h2>
           <button className="pm-modal__close" onClick={onClose}><FiX size={18} /></button>
         </div>
         <div className="pm-modal__body">

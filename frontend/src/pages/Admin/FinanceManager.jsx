@@ -176,7 +176,7 @@ function FinanceManager() {
         <div className="pm-modal-overlay" onClick={() => setModal({ open: false, mode: 'add', item: null })}>
           <div className="pm-modal" onClick={(e) => e.stopPropagation()}>
             <div className="pm-modal__header">
-              <h2 className="pm-modal__title">{modal.mode === 'add' ? '💰 Thêm giao dịch' : '✏️ Sửa giao dịch'}</h2>
+              <h2 className="pm-modal__title">{modal.mode === 'add' ? <><FiDollarSign size={18} /> Thêm giao dịch</> : <><FiEdit2 size={18} /> Sửa giao dịch</>}</h2>
               <button className="pm-modal__close" onClick={() => setModal({ open: false, mode: 'add', item: null })}><FiX size={18} /></button>
             </div>
             <FinanceForm item={modal.item} onSave={handleSave} onCancel={() => setModal({ open: false, mode: 'add', item: null })} mode={modal.mode} />

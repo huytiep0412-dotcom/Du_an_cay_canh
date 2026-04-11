@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import {
-  FiSearch, FiCheck, FiX, FiEye, FiTrash2,
+  FiSearch, FiCheck, FiX, FiEye, FiTrash2, FiPackage,
   FiChevronLeft, FiChevronRight, FiShoppingBag, FiAlertCircle
 } from 'react-icons/fi'
 import '../Admin/ProductManager.css'
@@ -25,6 +25,18 @@ const SAMPLE_ORDERS = [
   { OrderID: 'DH006', CustomerName: 'Võ Thị F', Phone: '0956789012', Email: 'thif@email.com', Address: '987 Nguyễn Trãi, Q.5, TP.HCM', Items: 'Set Sen Đá Hỗn Hợp x2', Total: 500000, Status: 'Đã hủy', CreateDate: '2026-04-06', UpdateDate: '2026-04-07' },
   { OrderID: 'DH007', CustomerName: 'Đỗ Văn G', Phone: '0967890123', Email: 'vang@email.com', Address: '159 Võ Văn Tần, Q.3, TP.HCM', Items: 'Trầu Bà Đế Vương x1, Xương Rồng Mini x3', Total: 445000, Status: 'Đang giao', CreateDate: '2026-04-10', UpdateDate: '2026-04-11' },
   { OrderID: 'DH008', CustomerName: 'Bùi Thị H', Phone: '0978901234', Email: 'thih@email.com', Address: '753 Điện Biên Phủ, Bình Thạnh, TP.HCM', Items: 'Cây Bưởi Cảnh x1', Total: 680000, Status: 'Chờ xác nhận', CreateDate: '2026-04-11', UpdateDate: '2026-04-11' },
+  { OrderID: 'DH009', CustomerName: 'Ngô Minh I', Phone: '0989012345', Email: 'minhi@email.com', Address: '42 Trần Hưng Đạo, Q.5, TP.HCM', Items: 'Xương Rồng Saguaro x2, Sen Đá Haworthia x3', Total: 1035000, Status: 'Đã giao', CreateDate: '2026-03-28', UpdateDate: '2026-04-02' },
+  { OrderID: 'DH010', CustomerName: 'Đinh Thị K', Phone: '0990123456', Email: 'thik@email.com', Address: '18 Nguyễn Thị Minh Khai, Q.1, TP.HCM', Items: 'Hoa Hồng Chậu x3', Total: 600000, Status: 'Đang xử lý', CreateDate: '2026-04-10', UpdateDate: '2026-04-10' },
+  { OrderID: 'DH011', CustomerName: 'Lý Văn L', Phone: '0901122334', Email: 'vanl@email.com', Address: '57 Pasteur, Q.3, TP.HCM', Items: 'Cây Cau Tiểu Trâm x1, Dương Xỉ Tổ Chim x2', Total: 640000, Status: 'Đã giao', CreateDate: '2026-03-25', UpdateDate: '2026-03-30' },
+  { OrderID: 'DH012', CustomerName: 'Phan Thị M', Phone: '0912233445', Email: 'thim@email.com', Address: '200 Lý Tự Trọng, Q.1, TP.HCM', Items: 'Cây Ớt Kiểng x5', Total: 475000, Status: 'Đang giao', CreateDate: '2026-04-09', UpdateDate: '2026-04-11' },
+  { OrderID: 'DH013', CustomerName: 'Trương Văn N', Phone: '0923344556', Email: 'vann@email.com', Address: '88 Nguyễn Du, Q.1, TP.HCM', Items: 'Monstera Deliciosa x1', Total: 450000, Status: 'Đã giao', CreateDate: '2026-03-20', UpdateDate: '2026-03-25' },
+  { OrderID: 'DH014', CustomerName: 'Hồ Thanh O', Phone: '0934455667', Email: 'thanho@email.com', Address: '15 Lê Duẩn, Q.1, TP.HCM', Items: 'Rêu Thủy Sinh Java x10, Bucephalandra Mini x5', Total: 725000, Status: 'Chờ xác nhận', CreateDate: '2026-04-11', UpdateDate: '2026-04-11' },
+  { OrderID: 'DH015', CustomerName: 'Mai Thị P', Phone: '0945566778', Email: 'thip@email.com', Address: '33 Tôn Đức Thắng, Q.1, TP.HCM', Items: 'Kim Tiền x2', Total: 700000, Status: 'Đã giao', CreateDate: '2026-03-15', UpdateDate: '2026-03-20' },
+  { OrderID: 'DH016', CustomerName: 'Dương Văn Q', Phone: '0956677889', Email: 'vanq@email.com', Address: '72 Bùi Viện, Q.1, TP.HCM', Items: 'Cây Chanh Dây x2, Cây Ớt Kiểng x3', Total: 585000, Status: 'Đã hủy', CreateDate: '2026-04-03', UpdateDate: '2026-04-04' },
+  { OrderID: 'DH017', CustomerName: 'Cao Thị R', Phone: '0967788990', Email: 'thir@email.com', Address: '111 Nguyễn Văn Cừ, Q.5, TP.HCM', Items: 'Lan Hồ Điệp x1, Hoa Hồng Chậu x1', Total: 950000, Status: 'Đang xử lý', CreateDate: '2026-04-11', UpdateDate: '2026-04-11' },
+  { OrderID: 'DH018', CustomerName: 'Vũ Đình S', Phone: '0978899001', Email: 'dinhs@email.com', Address: '29 Lê Thánh Tôn, Q.1, TP.HCM', Items: 'Bonsai Tùng La Hán x1, Cây Phát Tài x1', Total: 1720000, Status: 'Đang giao', CreateDate: '2026-04-07', UpdateDate: '2026-04-10' },
+  { OrderID: 'DH019', CustomerName: 'Lê Phương T', Phone: '0989900112', Email: 'phuongt@email.com', Address: '65 Nam Kỳ Khởi Nghĩa, Q.1, TP.HCM', Items: 'Set Sen Đá Hỗn Hợp x3', Total: 750000, Status: 'Đã giao', CreateDate: '2026-03-30', UpdateDate: '2026-04-04' },
+  { OrderID: 'DH020', CustomerName: 'Đặng Hải U', Phone: '0990011223', Email: 'haiu@email.com', Address: '48 Đồng Khởi, Q.1, TP.HCM', Items: 'Lưỡi Hổ x3, Xương Rồng Mini x5', Total: 815000, Status: 'Chờ xác nhận', CreateDate: '2026-04-11', UpdateDate: '2026-04-11' },
 ]
 
 function OrderManager() {
@@ -105,14 +117,9 @@ function OrderManager() {
                   <td style={{ maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{order.Items}</td>
                   <td><strong>{formatPrice(order.Total)}</strong></td>
                   <td>
-                    <select
-                      value={order.Status}
-                      onChange={(e) => handleStatusChange(order.OrderID, e.target.value)}
-                      className="pm-form__select"
-                      style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '20px', fontWeight: 600, background: STATUS_COLORS[order.Status]?.bg, color: STATUS_COLORS[order.Status]?.color, borderColor: 'transparent', cursor: 'pointer' }}
-                    >
-                      {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
-                    </select>
+                    <span className="pm-table__type-badge" style={{ background: STATUS_COLORS[order.Status]?.bg, color: STATUS_COLORS[order.Status]?.color, padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 600 }}>
+                      {order.Status}
+                    </span>
                   </td>
                   <td>{order.CreateDate}</td>
                   <td>
@@ -140,7 +147,7 @@ function OrderManager() {
         <div className="pm-modal-overlay" onClick={() => setModal({ open: false, order: null })}>
           <div className="pm-modal" onClick={(e) => e.stopPropagation()}>
             <div className="pm-modal__header">
-              <h2 className="pm-modal__title">📦 Chi tiết đơn hàng {modal.order.OrderID}</h2>
+              <h2 className="pm-modal__title"><FiPackage size={18} /> Chi tiết đơn hàng {modal.order.OrderID}</h2>
               <button className="pm-modal__close" onClick={() => setModal({ open: false, order: null })}><FiX size={18} /></button>
             </div>
             <div className="pm-modal__body">

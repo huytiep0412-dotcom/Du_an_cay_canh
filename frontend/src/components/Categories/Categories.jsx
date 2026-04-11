@@ -1,4 +1,5 @@
 import { FiArrowRight } from 'react-icons/fi'
+import { PiPlantFill, PiTreeFill, PiCactusFill, PiDropFill, PiPottedPlantFill, PiLeafFill } from 'react-icons/pi'
 import './Categories.css'
 
 const categories = [
@@ -6,42 +7,42 @@ const categories = [
     id: 1,
     name: 'Indoor Plants',
     count: '120+ Products',
-    icon: '🌿',
+    icon: <PiPlantFill size={28} />,
     color: '#e8f5e9',
   },
   {
     id: 2,
     name: 'Outdoor Plants',
     count: '85+ Products',
-    icon: '🌳',
+    icon: <PiTreeFill size={28} />,
     color: '#e3f2fd',
   },
   {
     id: 3,
     name: 'Succulents',
     count: '60+ Products',
-    icon: '🌵',
+    icon: <PiCactusFill size={28} />,
     color: '#fff3e0',
   },
   {
     id: 4,
     name: 'Plant Care',
     count: '40+ Products',
-    icon: '🧴',
+    icon: <PiDropFill size={28} />,
     color: '#fce4ec',
   },
   {
     id: 5,
     name: 'Pots & Planters',
     count: '90+ Products',
-    icon: '🪴',
+    icon: <PiPottedPlantFill size={28} />,
     color: '#f3e5f5',
   },
   {
     id: 6,
     name: 'Seeds & Bulbs',
     count: '70+ Products',
-    icon: '🌱',
+    icon: <PiLeafFill size={28} />,
     color: '#e0f7fa',
   },
 ]

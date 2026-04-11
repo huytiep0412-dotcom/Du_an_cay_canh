@@ -236,9 +236,9 @@ function BlogManager() {
           <div className="pm-modal" onClick={(e) => e.stopPropagation()}>
             <div className="pm-modal__header">
               <h2 className="pm-modal__title">
-                {modal.mode === 'add' && '📝 Thêm bài viết mới'}
-                {modal.mode === 'edit' && '✏️ Chỉnh sửa bài viết'}
-                {modal.mode === 'view' && '👁️ Chi tiết bài viết'}
+                {modal.mode === 'add' && <><FiFileText size={18} /> Thêm bài viết mới</>}
+                {modal.mode === 'edit' && <><FiEdit2 size={18} /> Chỉnh sửa bài viết</>}
+                {modal.mode === 'view' && <><FiEye size={18} /> Chi tiết bài viết</>}
               </h2>
               <button className="pm-modal__close" onClick={() => setModal({ open: false, mode: 'add', blog: null })}><FiX size={18} /></button>
             </div>

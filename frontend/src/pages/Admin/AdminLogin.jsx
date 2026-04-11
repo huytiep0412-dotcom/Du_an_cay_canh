@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { FiUser, FiLock, FiEye, FiEyeOff, FiAlertCircle } from 'react-icons/fi'
+import { FiUser, FiLock, FiEye, FiEyeOff, FiAlertCircle, FiArrowLeft } from 'react-icons/fi'
 import './AdminLogin.css'
 
 function AdminLogin() {
@@ -103,7 +103,7 @@ function AdminLogin() {
           </form>
 
           <p className="admin-login__switch">
-            <Link to="/">← Quay về trang chủ</Link>
+            <Link to="/"><FiArrowLeft size={16} style={{ verticalAlign: 'middle' }} /> Quay về trang chủ</Link>
           </p>
         </div>
       </div>
