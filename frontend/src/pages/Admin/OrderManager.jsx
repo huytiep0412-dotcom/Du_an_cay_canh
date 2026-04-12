@@ -117,9 +117,26 @@ function OrderManager() {
                   <td style={{ maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{order.Items}</td>
                   <td><strong>{formatPrice(order.Total)}</strong></td>
                   <td>
-                    <span className="pm-table__type-badge" style={{ background: STATUS_COLORS[order.Status]?.bg, color: STATUS_COLORS[order.Status]?.color, padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 600 }}>
-                      {order.Status}
-                    </span>
+                    <select
+                      value={order.Status}
+                      onChange={(e) => handleStatusChange(order.OrderID, e.target.value)}
+                      style={{
+                        background: STATUS_COLORS[order.Status]?.bg,
+                        color: STATUS_COLORS[order.Status]?.color,
+                        border: `1.5px solid ${STATUS_COLORS[order.Status]?.color}40`,
+                        padding: '5px 10px',
+                        borderRadius: '20px',
+                        fontSize: '12px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        outline: 'none',
+                        appearance: 'auto',
+                      }}
+                    >
+                      {STATUSES.map(s => (
+                        <option key={s} value={s}>{s}</option>
+                      ))}
+                    </select>
                   </td>
                   <td>{order.CreateDate}</td>
                   <td>
@@ -153,7 +170,33 @@ function OrderManager() {
             <div className="pm-modal__body">
               <div className="pm-detail">
                 <div className="pm-detail__item"><span className="pm-detail__label">Mã đơn</span><span className="pm-detail__value">{modal.order.OrderID}</span></div>
-                <div className="pm-detail__item"><span className="pm-detail__label">Trạng thái</span><span className="pm-detail__value">{modal.order.Status}</span></div>
+                <div className="pm-detail__item">
+                  <span className="pm-detail__label">Trạng thái</span>
+                  <span className="pm-detail__value">
+                    <select
+                      value={modal.order.Status}
+                      onChange={(e) => {
+                        handleStatusChange(modal.order.OrderID, e.target.value)
+                        setModal(prev => ({ ...prev, order: { ...prev.order, Status: e.target.value, UpdateDate: new Date().toISOString().split('T')[0] } }))
+                      }}
+                      style={{
+                        background: STATUS_COLORS[modal.order.Status]?.bg,
+                        color: STATUS_COLORS[modal.order.Status]?.color,
+                        border: `1.5px solid ${STATUS_COLORS[modal.order.Status]?.color}40`,
+                        padding: '6px 12px',
+                        borderRadius: '20px',
+                        fontSize: '13px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        outline: 'none',
+                      }}
+                    >
+                      {STATUSES.map(s => (
+                        <option key={s} value={s}>{s}</option>
+                      ))}
+                    </select>
+                  </span>
+                </div>
                 <div className="pm-detail__item"><span className="pm-detail__label">Khách hàng</span><span className="pm-detail__value">{modal.order.CustomerName}</span></div>
                 <div className="pm-detail__item"><span className="pm-detail__label">Số điện thoại</span><span className="pm-detail__value">{modal.order.Phone}</span></div>
                 <div className="pm-detail__item"><span className="pm-detail__label">Email</span><span className="pm-detail__value">{modal.order.Email}</span></div>
