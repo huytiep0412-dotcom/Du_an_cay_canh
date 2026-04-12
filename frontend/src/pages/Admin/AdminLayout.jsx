@@ -3,7 +3,8 @@ import { Outlet, useNavigate, useLocation, Link } from 'react-router-dom'
 import {
   FiPackage, FiLogOut, FiMenu, FiX, FiFileText, FiShoppingBag,
   FiUsers, FiStar, FiRefreshCw, FiChevronDown, FiBell,
-  FiDollarSign, FiBox, FiPieChart, FiTruck, FiAlertOctagon
+  FiDollarSign, FiBox, FiPieChart, FiTruck, FiAlertOctagon, FiSettings,
+  FiCreditCard, FiShield
 } from 'react-icons/fi'
 import './AdminLayout.css'
 
@@ -11,6 +12,7 @@ function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const [notiOpen, setNotiOpen] = useState(false)
+  const [configOpen, setConfigOpen] = useState(false)
   const profileRef = useRef(null)
   const notiRef = useRef(null)
   const navigate = useNavigate()
@@ -61,6 +63,9 @@ function AdminLayout() {
     if (isActive('/admin/inventory')) return 'Quản lý kho'
     if (isActive('/admin/suppliers')) return 'Nhà cung cấp'
     if (isActive('/admin/users')) return 'Quản lý người dùng'
+    if (isActive('/admin/config/payment')) return 'Cấu hình — Thanh toán'
+    if (isActive('/admin/config/accounts')) return 'Cấu hình — Tài khoản'
+    if (isActive('/admin/config')) return 'Cấu hình hệ thống'
     if (isActive('/admin/bug-reports')) return 'Báo cáo lỗi'
     return 'Dashboard'
   }
@@ -93,6 +98,15 @@ function AdminLayout() {
       section: 'Hệ thống',
       links: [
         { to: '/admin/users', icon: <FiUsers size={18} />, label: 'Người dùng' },
+        {
+          icon: <FiSettings size={18} />,
+          label: 'Cấu hình',
+          isExpandable: true,
+          subLinks: [
+            { to: '/admin/config/payment', icon: <FiCreditCard size={16} />, label: 'Thanh toán' },
+            { to: '/admin/config/accounts', icon: <FiShield size={16} />, label: 'Tài khoản' },
+          ]
+        },
         { to: '/admin/bug-reports', icon: <FiAlertOctagon size={18} />, label: 'Báo cáo lỗi' },
       ]
     },
@@ -120,17 +134,51 @@ function AdminLayout() {
           {sidebarLinks.map((group) => (
             <div key={group.section}>
               <div className="admin-sidebar__section-title">{group.section}</div>
-              {group.links.map((link) => (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  className={`admin-sidebar__link ${isActive(link.to) ? 'admin-sidebar__link--active' : ''}`}
-                  onClick={() => setSidebarOpen(false)}
-                >
-                  <span className="admin-sidebar__link-icon">{link.icon}</span>
-                  {link.label}
-                </Link>
-              ))}
+              {group.links.map((link) => {
+                if (link.isExpandable) {
+                  const isSubActive = link.subLinks.some(sub => isActive(sub.to))
+                  const isExpanded = configOpen || isSubActive
+                  return (
+                    <div key={link.label} className="admin-sidebar__expandable">
+                      <button
+                        className={`admin-sidebar__link admin-sidebar__link--expandable ${isSubActive ? 'admin-sidebar__link--active' : ''}`}
+                        onClick={() => setConfigOpen(!configOpen)}
+                      >
+                        <span className="admin-sidebar__link-icon">{link.icon}</span>
+                        {link.label}
+                        <FiChevronDown
+                          size={14}
+                          className={`admin-sidebar__expand-arrow ${isExpanded ? 'admin-sidebar__expand-arrow--open' : ''}`}
+                        />
+                      </button>
+                      <div className={`admin-sidebar__sub-links ${isExpanded ? 'admin-sidebar__sub-links--open' : ''}`}>
+                        {link.subLinks.map(sub => (
+                          <Link
+                            key={sub.to}
+                            to={sub.to}
+                            className={`admin-sidebar__sub-link ${isActive(sub.to) ? 'admin-sidebar__sub-link--active' : ''}`}
+                            onClick={() => setSidebarOpen(false)}
+                          >
+                            <span className="admin-sidebar__link-icon">{sub.icon}</span>
+                            {sub.label}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )
+                }
+                return (
+                  <Link
+                    key={link.to}
+                    to={link.to}
+                    className={`admin-sidebar__link ${isActive(link.to) ? 'admin-sidebar__link--active' : ''}`}
+                    onClick={() => setSidebarOpen(false)}
+                  >
+                    <span className="admin-sidebar__link-icon">{link.icon}</span>
+                    {link.label}
+                  </Link>
+                )
+              })}
             </div>
           ))}
         </nav>

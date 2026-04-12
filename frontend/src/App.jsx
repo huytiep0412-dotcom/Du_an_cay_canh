@@ -21,6 +21,8 @@ import SupplierManager from './pages/Admin/SupplierManager'
 import UserManager from './pages/Admin/UserManager'
 import ReviewManager from './pages/Admin/ReviewManager'
 import BugReportManager from './pages/Admin/BugReportManager'
+import PaymentConfig from './pages/Admin/ConfigManager/PaymentConfig'
+import AccountConfig from './pages/Admin/ConfigManager/AccountConfig'
 import './App.css'
 
 function HomePage() {
@@ -59,6 +61,11 @@ function App() {
           <Route path="suppliers" element={<SupplierManager />} />
           <Route path="users" element={<UserManager />} />
           <Route path="reviews" element={<ReviewManager />} />
+          <Route path="config">
+            <Route index element={<Navigate to="/admin/config/payment" replace />} />
+            <Route path="payment" element={<PaymentConfig />} />
+            <Route path="accounts" element={<AccountConfig />} />
+          </Route>
           <Route path="bug-reports" element={<BugReportManager />} />
         </Route>
       </Routes>
