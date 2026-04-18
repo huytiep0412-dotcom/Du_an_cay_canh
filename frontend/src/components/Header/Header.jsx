@@ -11,7 +11,7 @@ const navLinks = [
     to: '#',
     dropdown: true,
     children: [
-      { label: 'Products', to: '/shop' },
+      { label: 'Products', to: '/products' },
       { label: 'Custom care', to: '#care' },
     ],
   },

@@ -1,5 +1,5 @@
 .featured {
-  background: var(--color-bg-light);
+  background: #e8f5e9; /* Very pale mint background */
 }
 
 .featured__header {
@@ -12,7 +12,7 @@
 .featured__tag {
   display: inline-block;
   padding: 6px 16px;
-  background: var(--color-green-soft);
+  background: rgba(255, 255, 255, 0.5);
   color: var(--color-accent);
   border-radius: var(--radius-pill);
   font-size: 13px;
@@ -26,11 +26,12 @@
   font-size: clamp(28px, 4vw, 42px);
   font-weight: 700;
   margin-bottom: var(--space-sm);
+  color: #1a2f24; /* Deeper tone for contrast */
 }
 
 .featured__subtitle {
   font-size: 16px;
-  color: var(--color-text-light);
+  color: #4a6353;
   max-width: 400px;
 }
 
@@ -57,8 +58,8 @@
 /* Product Grid */
 .featured__grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-lg);
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-md);
 }
 
 /* Product Card */
@@ -97,6 +98,7 @@
   font-weight: 700;
   z-index: 2;
   letter-spacing: 0.3px;
+  box-shadow: none;
 }
 
 .product-card__badge--bestseller {
@@ -117,6 +119,11 @@
 .product-card__badge--sale {
   background: #fce4ec;
   color: #c62828;
+}
+
+.product-card__badge--premium {
+  background: #f3e5f5;
+  color: #7b1fa2;
 }
 
 .product-card__image {
@@ -146,6 +153,8 @@
   transform: translateY(10px);
   transition: all var(--transition-base);
   box-shadow: var(--shadow-md);
+  border: none;
+  cursor: pointer;
 }
 
 .product-card:hover .product-card__quick-add {
@@ -161,20 +170,22 @@
 
 .product-card__info {
   padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
 }
 
 .product-card__category {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-accent);
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  margin-bottom: var(--space-xs);
 }
 
 .product-card__name {
   font-size: 18px;
   font-weight: 600;
-  margin-top: var(--space-xs);
   margin-bottom: var(--space-sm);
   color: var(--color-text-dark);
 }
@@ -196,8 +207,8 @@
 }
 
 .product-card__star--filled {
-  color: var(--color-star);
-  fill: var(--color-star);
+  color: #ffc107;
+  fill: #ffc107;
 }
 
 .product-card__reviews {
@@ -212,7 +223,7 @@
 }
 
 .product-card__price {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
   color: var(--color-text-dark);
 }
@@ -224,6 +235,12 @@
 }
 
 /* Responsive */
+@media (max-width: 1100px) {
+  .featured__grid {
+    gap: var(--space-lg);
+  }
+}
+
 @media (max-width: 900px) {
   .featured__grid {
     grid-template-columns: repeat(2, 1fr);
@@ -242,6 +259,6 @@
   }
 
   .product-card__image-wrapper {
-    height: 220px;
+    height: 240px;
   }
 }

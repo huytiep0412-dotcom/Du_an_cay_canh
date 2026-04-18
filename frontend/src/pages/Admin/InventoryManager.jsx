@@ -5,23 +5,12 @@ import {
 } from 'react-icons/fi'
 import '../Admin/ProductManager.css'
 
-const SAMPLE_INVENTORY = [
-  { ProductID: 'SP001', Name: 'Monstera Deliciosa', Category: 'Cây cảnh', Unit: 'Chậu', Stock: 25, MinStock: 10, ImportPrice: 200000, SellPrice: 450000, LastImport: '2026-04-01' },
-  { ProductID: 'SP002', Name: 'Kim Tiền', Category: 'Cây phong thủy', Unit: 'Chậu', Stock: 40, MinStock: 15, ImportPrice: 150000, SellPrice: 350000, LastImport: '2026-03-28' },
-  { ProductID: 'SP003', Name: 'Sen Đá Echeveria', Category: 'Sen đá', Unit: 'Chậu', Stock: 100, MinStock: 20, ImportPrice: 35000, SellPrice: 85000, LastImport: '2026-04-05' },
-  { ProductID: 'SP004', Name: 'Xương Rồng Mini', Category: 'Xương rồng', Unit: 'Chậu', Stock: 8, MinStock: 15, ImportPrice: 20000, SellPrice: 55000, LastImport: '2026-03-20' },
-  { ProductID: 'SP005', Name: 'Trầu Bà Đế Vương', Category: 'Cây cảnh', Unit: 'Chậu', Stock: 30, MinStock: 10, ImportPrice: 120000, SellPrice: 280000, LastImport: '2026-04-02' },
-  { ProductID: 'SP006', Name: 'Lan Hồ Điệp', Category: 'Hoa chậu', Unit: 'Chậu', Stock: 15, MinStock: 8, ImportPrice: 350000, SellPrice: 750000, LastImport: '2026-04-08' },
-  { ProductID: 'SP007', Name: 'Lưỡi Hổ', Category: 'Cây phong thủy', Unit: 'Chậu', Stock: 55, MinStock: 20, ImportPrice: 80000, SellPrice: 180000, LastImport: '2026-04-03' },
-  { ProductID: 'SP008', Name: 'Bonsai Tùng La Hán', Category: 'Cây phong thủy', Unit: 'Cây', Stock: 3, MinStock: 5, ImportPrice: 600000, SellPrice: 1200000, LastImport: '2026-04-06' },
-  { ProductID: 'SP009', Name: 'Cây Phát Tài', Category: 'Cây phong thủy', Unit: 'Chậu', Stock: 22, MinStock: 10, ImportPrice: 100000, SellPrice: 250000, LastImport: '2026-03-25' },
-  { ProductID: 'SP010', Name: 'Set Sen Đá Hỗn Hợp', Category: 'Sen đá', Unit: 'Set', Stock: 18, MinStock: 10, ImportPrice: 100000, SellPrice: 250000, LastImport: '2026-04-04' },
-]
-
+const API = 'http://localhost:5000'
 const formatPrice = (n) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(n)
 
 function InventoryManager() {
-  const [items, setItems] = useState(SAMPLE_INVENTORY)
+  const [items, setItems] = useState([])
+  const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const [filterStock, setFilterStock] = useState('all')
   const [currentPage, setCurrentPage] = useState(1)
@@ -30,6 +19,16 @@ function InventoryManager() {
   const [toast, setToast] = useState(null)
 
   const showToast = useCallback((msg, type = 'success') => { setToast({ message: msg, type }); setTimeout(() => setToast(null), 3000) }, [])
+
+  useEffect(() => {
+    setLoading(true)
+    fetch(`${API}/api/kho`)
+      .then(r => r.json())
+      .then(data => setItems(data))
+      .catch(() => showToast('Không thể tải dữ liệu kho!', 'error'))
+      .finally(() => setLoading(false))
+  }, [])
+
 
   const filtered = items.filter(item => {
     if (filterStock === 'low' && item.Stock >= item.MinStock) return false
