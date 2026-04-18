@@ -111,6 +111,16 @@
   border: 1px solid var(--color-border-light);
 }
 
+/* Bridge the gap between nav item and dropdown */
+.header__dropdown::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 0;
+  width: 100%;
+  height: 10px;
+}
+
 @keyframes dropdownFadeIn {
   from {
     opacity: 0;

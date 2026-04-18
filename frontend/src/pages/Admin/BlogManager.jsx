@@ -7,24 +7,13 @@ import {
 import '../Admin/ProductManager.css'
 
 const CATEGORIES = ['Plant Care', 'Indoor Garden', 'Succulents', 'Plant Tips', 'Outdoor', 'DIY', 'News']
+const API = 'http://localhost:5000'
 
 const generateId = () => 'BL' + String(Date.now()).slice(-6) + Math.random().toString(36).slice(-3).toUpperCase()
 
-const SAMPLE_BLOGS = [
-  { BlogID: 'BL001', Title: 'The Benefits of Hydration for Your Plants', Category: 'Plant Care', Author: 'Emily Johnson', Excerpt: 'Discover how proper watering can support your plant growth goals and improve overall health.', Content: 'Full article content here...', ImageURL: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=300', Status: 'Published', CreateDate: '2026-01-15', UpdateDate: '2026-04-01' },
-  { BlogID: 'BL002', Title: 'Cultivating a Healthy Indoor Garden', Category: 'Indoor Garden', Author: 'Sarah Thompson', Excerpt: 'Learn how creating a mindful indoor garden can help you develop a healthier relationship with nature.', Content: 'Full article content here...', ImageURL: 'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=300', Status: 'Published', CreateDate: '2026-02-10', UpdateDate: '2026-03-28' },
-  { BlogID: 'BL003', Title: 'Understanding Succulents and Cacti', Category: 'Succulents', Author: 'Mark Wilson', Excerpt: 'Get a comprehensive understanding of succulents and their role in home decoration.', Content: 'Full article content here...', ImageURL: 'https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?w=300', Status: 'Published', CreateDate: '2026-02-20', UpdateDate: '2026-04-05' },
-  { BlogID: 'BL004', Title: 'Quick and Easy Repotting Guide', Category: 'Plant Tips', Author: 'Emily Johnson', Excerpt: 'Explore a variety of convenient and helpful repotting ideas to keep your plants thriving.', Content: 'Full article content here...', ImageURL: 'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=300', Status: 'Draft', CreateDate: '2026-03-01', UpdateDate: '2026-04-08' },
-  { BlogID: 'BL005', Title: '10 Best Plants for Beginners', Category: 'Plant Care', Author: 'Sarah Thompson', Excerpt: 'New to plants? Here are 10 beginner-friendly plants that are almost impossible to kill.', Content: 'Full article content here...', ImageURL: 'https://images.unsplash.com/photo-1597055181300-e3633a917e3c?w=300', Status: 'Published', CreateDate: '2026-03-10', UpdateDate: '2026-04-02' },
-  { BlogID: 'BL006', Title: 'DIY Terrarium Workshop', Category: 'DIY', Author: 'Mark Wilson', Excerpt: 'Step-by-step guide to building your own beautiful terrarium at home.', Content: 'Full article content here...', ImageURL: 'https://images.unsplash.com/photo-1509587584298-0f3b3a3a1797?w=300', Status: 'Draft', CreateDate: '2026-03-15', UpdateDate: '2026-04-06' },
-  { BlogID: 'BL007', Title: 'Seasonal Plant Care Calendar', Category: 'Plant Care', Author: 'Emily Johnson', Excerpt: 'A month-by-month guide to keeping your plants healthy throughout the year.', Content: 'Full article content here...', ImageURL: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=300', Status: 'Published', CreateDate: '2026-03-20', UpdateDate: '2026-04-09' },
-  { BlogID: 'BL008', Title: 'Best Outdoor Plants for Vietnamese Climate', Category: 'Outdoor', Author: 'Sarah Thompson', Excerpt: 'Discover which outdoor plants thrive best in the tropical climate of Vietnam.', Content: 'Full article content here...', ImageURL: 'https://images.unsplash.com/photo-1598880940942-e39f0b547100?w=300', Status: 'Published', CreateDate: '2026-04-01', UpdateDate: '2026-04-10' },
-  { BlogID: 'BL009', Title: 'Plant Store Grand Opening Event', Category: 'News', Author: 'Admin', Excerpt: 'Join us for the grand opening of our new Aether store in Ho Chi Minh City!', Content: 'Full article content here...', ImageURL: 'https://images.unsplash.com/photo-1567748157439-651aca6cacfe?w=300', Status: 'Published', CreateDate: '2026-04-05', UpdateDate: '2026-04-11' },
-  { BlogID: 'BL010', Title: 'How to Propagate Plants', Category: 'Plant Tips', Author: 'Mark Wilson', Excerpt: 'Learn different methods of plant propagation to grow your collection for free.', Content: 'Full article content here...', ImageURL: 'https://images.unsplash.com/photo-1593482892540-ba7859a5c4ba?w=300', Status: 'Draft', CreateDate: '2026-04-08', UpdateDate: '2026-04-11' },
-]
-
 function BlogManager() {
-  const [blogs, setBlogs] = useState(SAMPLE_BLOGS)
+  const [blogs, setBlogs] = useState([])
+  const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
   const [perPage, setPerPage] = useState(10)
@@ -36,6 +25,28 @@ function BlogManager() {
     setToast({ message, type })
     setTimeout(() => setToast(null), 3000)
   }, [])
+
+  useEffect(() => {
+    setLoading(true)
+    fetch(`${API}/api/bai-viet/all`)
+      .then(r => r.json())
+      .then(data => setBlogs(data.map(b => ({
+        BlogID: b.ma_bai_viet,
+        Title: b.tieu_de,
+        Category: b.danh_muc || 'Plant Care',
+        Author: b.tac_gia || '',
+        Excerpt: b.tom_tat || '',
+        Content: b.noi_dung || '',
+        ImageURL: b.anh_bia || '',
+        Status: b.trang_thai === 'Đã xuất bản' ? 'Published' : 'Draft',
+        CreateDate: b.ngay_tao ? b.ngay_tao.split('T')[0] : '',
+        UpdateDate: b.ngay_cap_nhat ? b.ngay_cap_nhat.split('T')[0] : '',
+        _dbId: b.id,
+      }))))
+      .catch(() => showToast('Không thể tải bài viết!', 'error'))
+      .finally(() => setLoading(false))
+  }, [])
+
 
   const filteredBlogs = blogs.filter(b => {
     if (!searchQuery) return true

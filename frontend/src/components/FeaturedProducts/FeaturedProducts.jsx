@@ -1,78 +1,31 @@
-import { FiStar, FiPlus, FiArrowRight } from 'react-icons/fi'
-import chineseMoney from '../../assets/images/chinese_money_plant.png'
-import hyperfresh from '../../assets/images/hyperfresh_plant.png'
+import { useState, useEffect } from 'react'
+import { FiArrowRight, FiStar, FiPlus } from 'react-icons/fi'
 import './FeaturedProducts.css'
 
-const products = [
-  {
-    id: 1,
-    name: 'Chinese Money Plant',
-    category: 'Indoor',
-    price: 35,
-    oldPrice: 45,
-    rating: 4.9,
-    reviews: 128,
-    image: chineseMoney,
-    badge: 'Bestseller',
-  },
-  {
-    id: 2,
-    name: 'HyperFresh Plant',
-    category: 'Tropical',
-    price: 45,
-    oldPrice: null,
-    rating: 4.9,
-    reviews: 96,
-    image: hyperfresh,
-    badge: 'New',
-  },
-  {
-    id: 3,
-    name: 'Monstera Deliciosa',
-    category: 'Indoor',
-    price: 55,
-    oldPrice: 70,
-    rating: 4.8,
-    reviews: 214,
-    image: chineseMoney,
-    badge: 'Popular',
-  },
-  {
-    id: 4,
-    name: 'Peace Lily',
-    category: 'Air Purifying',
-    price: 30,
-    oldPrice: null,
-    rating: 4.7,
-    reviews: 89,
-    image: hyperfresh,
-    badge: null,
-  },
-  {
-    id: 5,
-    name: 'Snake Plant',
-    category: 'Low Maintenance',
-    price: 25,
-    oldPrice: 35,
-    rating: 4.9,
-    reviews: 312,
-    image: chineseMoney,
-    badge: 'Sale',
-  },
-  {
-    id: 6,
-    name: 'Fiddle Leaf Fig',
-    category: 'Statement',
-    price: 65,
-    oldPrice: null,
-    rating: 4.6,
-    reviews: 67,
-    image: hyperfresh,
-    badge: null,
-  },
-]
+const API = 'http://localhost:5000'
+
+const BADGE_CLASS = {
+  'Bán chạy': 'bestseller',
+  'Phổ biến': 'popular',
+  'Mới': 'new',
+  'Giảm giá': 'sale',
+}
+
+const formatVND = (n) =>
+  new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(n)
 
 function FeaturedProducts() {
+  const [products, setProducts] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    fetch(`${API}/api/san-pham`)
+      .then((r) => r.json())
+      .then((data) => setProducts(data.slice(0, 8))) // Chỉ lấy 8 sản phẩm nổi bật
+      .catch((err) => console.error('Lỗi tải sản phẩm:', err))
+      .finally(() => setLoading(false))
+  }, [])
+
   return (
     <section className="featured section-padding" id="shop">
       <div className="container">
@@ -84,58 +37,75 @@ function FeaturedProducts() {
               Discover our handpicked selection of premium indoor plants
             </p>
           </div>
-          <a href="#shop" className="featured__see-all">
+          <a href="/products" className="featured__see-all">
             See All <FiArrowRight size={16} />
           </a>
         </div>
 
-        <div className="featured__grid">
-          {products.map((product, index) => (
-            <div
-              key={product.id}
-              className="product-card"
-              style={{ animationDelay: `${index * 0.1}s` }}
-            >
-              <div className="product-card__image-wrapper">
-                {product.badge && (
-                  <span className={`product-card__badge product-card__badge--${product.badge.toLowerCase()}`}>
-                    {product.badge}
-                  </span>
-                )}
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className="product-card__image"
-                />
-                <button className="product-card__quick-add" aria-label={`Add ${product.name} to cart`}>
-                  <FiPlus size={20} />
-                </button>
-              </div>
-              <div className="product-card__info">
-                <span className="product-card__category">{product.category}</span>
-                <h3 className="product-card__name">{product.name}</h3>
-                <div className="product-card__rating">
-                  <div className="product-card__stars">
-                    {[...Array(5)].map((_, i) => (
-                      <FiStar
-                        key={i}
-                        size={12}
-                        className={`product-card__star ${i < Math.floor(product.rating) ? 'product-card__star--filled' : ''}`}
-                      />
-                    ))}
-                  </div>
-                  <span className="product-card__reviews">({product.reviews})</span>
-                </div>
-                <div className="product-card__price-row">
-                  <span className="product-card__price">${product.price}</span>
-                  {product.oldPrice && (
-                    <span className="product-card__old-price">${product.oldPrice}</span>
+        {loading ? (
+          <div style={{ textAlign: 'center', padding: '60px', color: '#888' }}>
+            Đang tải sản phẩm...
+          </div>
+        ) : (
+          <div className="featured__grid">
+            {products.map((product, index) => (
+              <div
+                key={product.id}
+                className="product-card"
+                style={{ animationDelay: `${index * 0.1}s` }}
+              >
+                <div className="product-card__image-wrapper">
+                  {product.nhan_san_pham && (
+                    <span
+                      className={`product-card__badge product-card__badge--${BADGE_CLASS[product.nhan_san_pham] || 'new'}`}
+                    >
+                      {product.nhan_san_pham}
+                    </span>
                   )}
+                  <img
+                    src={product.anh_bia || `https://placehold.co/300x300/e8f5e9/4caf50?text=${encodeURIComponent(product.ten_san_pham)}`}
+                    alt={product.ten_san_pham}
+                    className="product-card__image"
+                  />
+                  <button
+                    className="product-card__quick-add"
+                    aria-label={`Thêm ${product.ten_san_pham} vào giỏ`}
+                  >
+                    <FiPlus size={20} />
+                  </button>
+                </div>
+                <div className="product-card__info">
+                  <span className="product-card__category">{product.category || product.ten_danh_muc}</span>
+                  <h3 className="product-card__name">{product.ten_san_pham}</h3>
+                  <div className="product-card__rating">
+                    <div className="product-card__stars">
+                      {[...Array(5)].map((_, i) => (
+                        <FiStar
+                          key={i}
+                          size={12}
+                          className={`product-card__star ${
+                            i < Math.floor(product.diem_danh_gia_tb || 0)
+                              ? 'product-card__star--filled'
+                              : ''
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <span className="product-card__reviews">
+                      ({product.tong_luot_danh_gia || 0})
+                    </span>
+                  </div>
+                  <div className="product-card__price-row">
+                    <span className="product-card__price">{formatVND(product.gia_ban)}</span>
+                    {product.gia_cu && (
+                      <span className="product-card__old-price">{formatVND(product.gia_cu)}</span>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   )

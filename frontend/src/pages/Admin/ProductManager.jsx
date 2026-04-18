@@ -11,31 +11,27 @@ import './ProductManager.css'
 /* ─── Sample Data ─── */
 const PRODUCT_TYPES = ['Cây cảnh', 'Cây phong thủy', 'Sen đá', 'Xương rồng', 'Cây ăn quả', 'Hoa chậu', 'Cây thủy sinh']
 const UNITS = ['Chậu', 'Cây', 'Bó', 'Set']
+const API = 'http://localhost:5000'
 
 const generateId = () => 'SP' + String(Date.now()).slice(-6) + Math.random().toString(36).slice(-3).toUpperCase()
 
-const SAMPLE_PRODUCTS = [
-  { ProductID: 'SP001', ProductName: 'Monstera Deliciosa', PathImage: 'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=200', ProductType: 'Cây cảnh', Quantity: 25, Unit: 'Chậu', Price: 450000, Description: 'Cây Monstera lá xẻ, cao 40-50cm, thích hợp trang trí nội thất.', CreateDate: '2026-01-15', UpdateDate: '2026-04-01' },
-  { ProductID: 'SP002', ProductName: 'Kim Tiền', PathImage: 'https://images.unsplash.com/photo-1632207691143-643e2a9a9361?w=200', ProductType: 'Cây phong thủy', Quantity: 40, Unit: 'Chậu', Price: 350000, Description: 'Cây Kim Tiền may mắn, dễ chăm sóc, phù hợp văn phòng.', CreateDate: '2026-01-20', UpdateDate: '2026-03-28' },
-  { ProductID: 'SP003', ProductName: 'Sen Đá Echeveria', PathImage: 'https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?w=200', ProductType: 'Sen đá', Quantity: 100, Unit: 'Chậu', Price: 85000, Description: 'Sen đá Echeveria nhiều màu sắc, kích thước nhỏ gọn.', CreateDate: '2026-02-01', UpdateDate: '2026-04-05' },
-  { ProductID: 'SP004', ProductName: 'Xương Rồng Mini', PathImage: 'https://images.unsplash.com/photo-1509423350716-97f9360b4e09?w=200', ProductType: 'Xương rồng', Quantity: 80, Unit: 'Chậu', Price: 55000, Description: 'Xương rồng mini để bàn, nhiều loại đa dạng.', CreateDate: '2026-02-10', UpdateDate: '2026-03-20' },
-  { ProductID: 'SP005', ProductName: 'Trầu Bà Đế Vương', PathImage: 'https://images.unsplash.com/photo-1645055757168-aafb30edd67f?w=200', ProductType: 'Cây cảnh', Quantity: 30, Unit: 'Chậu', Price: 280000, Description: 'Trầu bà đế vương xanh, lá to đẹp, lọc không khí tốt.', CreateDate: '2026-02-15', UpdateDate: '2026-04-02' },
-  { ProductID: 'SP006', ProductName: 'Lan Hồ Điệp', PathImage: 'https://images.unsplash.com/photo-1610397648930-477b8c7f0943?w=200', ProductType: 'Hoa chậu', Quantity: 15, Unit: 'Chậu', Price: 750000, Description: 'Lan hồ điệp trắng 3-5 cành, phù hợp làm quà tặng.', CreateDate: '2026-03-01', UpdateDate: '2026-04-08' },
-  { ProductID: 'SP007', ProductName: 'Lưỡi Hổ', PathImage: 'https://images.unsplash.com/photo-1572688484438-313a56e6a35e?w=200', ProductType: 'Cây phong thủy', Quantity: 55, Unit: 'Chậu', Price: 180000, Description: 'Cây lưỡi hổ cao 30-40cm, lọc không khí, dễ chăm sóc.', CreateDate: '2026-03-05', UpdateDate: '2026-04-03' },
-  { ProductID: 'SP008', ProductName: 'Cây Bonsai Tùng La Hán', PathImage: 'https://images.unsplash.com/photo-1512428813834-c702c7702b78?w=200', ProductType: 'Cây phong thủy', Quantity: 8, Unit: 'Cây', Price: 1200000, Description: 'Bonsai Tùng La Hán uốn tạo dáng nghệ thuật, tuổi 5-7 năm.', CreateDate: '2026-03-10', UpdateDate: '2026-04-06' },
-  { ProductID: 'SP009', ProductName: 'Cây Chanh Dây', PathImage: 'https://images.unsplash.com/photo-1582979512210-99b6a53386f9?w=200', ProductType: 'Cây ăn quả', Quantity: 20, Unit: 'Cây', Price: 150000, Description: 'Cây chanh dây giống tốt, cho quả sau 6-8 tháng trồng.', CreateDate: '2026-03-12', UpdateDate: '2026-04-04' },
-  { ProductID: 'SP010', ProductName: 'Rêu Thủy Sinh Java', PathImage: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=200', ProductType: 'Cây thủy sinh', Quantity: 60, Unit: 'Bó', Price: 35000, Description: 'Rêu Java thủy sinh, dễ trồng, phù hợp bể cá cảnh.', CreateDate: '2026-03-15', UpdateDate: '2026-04-07' },
-  { ProductID: 'SP011', ProductName: 'Cây Phát Tài', PathImage: 'https://images.unsplash.com/photo-1620803366004-119b57f54cd6?w=200', ProductType: 'Cây phong thủy', Quantity: 35, Unit: 'Chậu', Price: 520000, Description: 'Cây phát tài thân bện 3 nhánh, cao 50-60cm.', CreateDate: '2026-03-18', UpdateDate: '2026-04-09' },
-  { ProductID: 'SP012', ProductName: 'Sen Đá Haworthia', PathImage: 'https://images.unsplash.com/photo-1485955900006-10f4d324d411?w=200', ProductType: 'Sen đá', Quantity: 90, Unit: 'Chậu', Price: 65000, Description: 'Haworthia trong suốt, tạo hình đẹp mắt.', CreateDate: '2026-03-20', UpdateDate: '2026-04-01' },
-  { ProductID: 'SP013', ProductName: 'Cây Cau Tiểu Trâm', PathImage: 'https://images.unsplash.com/photo-1602923668104-8f9e03e77e62?w=200', ProductType: 'Cây cảnh', Quantity: 18, Unit: 'Chậu', Price: 320000, Description: 'Cau tiểu trâm cao 80-100cm, phù hợp phòng khách.', CreateDate: '2026-03-22', UpdateDate: '2026-04-02' },
-  { ProductID: 'SP014', ProductName: 'Xương Rồng Saguaro', PathImage: 'https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?w=200', ProductType: 'Xương rồng', Quantity: 12, Unit: 'Chậu', Price: 420000, Description: 'Xương rồng Saguaro cao 25-30cm, dáng đẹp độc đáo.', CreateDate: '2026-03-25', UpdateDate: '2026-04-05' },
-  { ProductID: 'SP015', ProductName: 'Cây Ớt Kiểng', PathImage: 'https://images.unsplash.com/photo-1574943320219-553eb213f72d?w=200', ProductType: 'Cây ăn quả', Quantity: 45, Unit: 'Chậu', Price: 95000, Description: 'Cây ớt kiểng nhiều màu, vừa đẹp vừa ăn được.', CreateDate: '2026-03-28', UpdateDate: '2026-04-06' },
-  { ProductID: 'SP016', ProductName: 'Hoa Hồng Chậu', PathImage: 'https://images.unsplash.com/photo-1455659817273-f96807779a8a?w=200', ProductType: 'Hoa chậu', Quantity: 22, Unit: 'Chậu', Price: 200000, Description: 'Hoa hồng chậu đa dạng màu, nở quanh năm.', CreateDate: '2026-04-01', UpdateDate: '2026-04-08' },
-  { ProductID: 'SP017', ProductName: 'Dương Xỉ Tổ Chim', PathImage: 'https://images.unsplash.com/photo-1622547748225-3fc4abd2cca0?w=200', ProductType: 'Cây cảnh', Quantity: 28, Unit: 'Chậu', Price: 160000, Description: 'Dương xỉ tổ chim lá xoăn đẹp, treo hoặc để bàn.', CreateDate: '2026-04-02', UpdateDate: '2026-04-09' },
-  { ProductID: 'SP018', ProductName: 'Cây Bưởi Cảnh', PathImage: 'https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?w=200', ProductType: 'Cây ăn quả', Quantity: 10, Unit: 'Cây', Price: 680000, Description: 'Cây bưởi cảnh ghép, cao 80-100cm, quả đẹp.', CreateDate: '2026-04-03', UpdateDate: '2026-04-10' },
-  { ProductID: 'SP019', ProductName: 'Bucephalandra Mini', PathImage: 'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=200', ProductType: 'Cây thủy sinh', Quantity: 50, Unit: 'Bó', Price: 75000, Description: 'Bucephalandra mini lá nhỏ, màu xanh đậm rất đẹp.', CreateDate: '2026-04-04', UpdateDate: '2026-04-10' },
-  { ProductID: 'SP020', ProductName: 'Set Sen Đá Hỗn Hợp', PathImage: 'https://images.unsplash.com/photo-1446071103084-c257b5f70672?w=200', ProductType: 'Sen đá', Quantity: 30, Unit: 'Set', Price: 250000, Description: 'Set 5 chậu sen đá hỗn hợp nhiều loại, nhiều màu.', CreateDate: '2026-04-05', UpdateDate: '2026-04-11' },
-]
+// Chuyển đổi dữ liệu từ DB sang format của ProductManager
+const mapDbToProduct = (sp) => ({
+  ProductID: sp.ma_sku || sp.id,
+  ProductName: sp.ten_san_pham,
+  PathImage: sp.anh_bia || '',
+  ProductType: sp.category || 'Cây cảnh',
+  Quantity: sp.so_luong_kho || 0,
+  Unit: sp.don_vi || 'Chậu',
+  Price: sp.gia_ban || 0,
+  Description: sp.mo_ta || '',
+  CreateDate: sp.ngay_tao ? sp.ngay_tao.split('T')[0] : '',
+  UpdateDate: sp.ngay_cap_nhat ? sp.ngay_cap_nhat.split('T')[0] : '',
+  _dbId: sp.id,
+})
+
+
+
 
 /* ─── Column definitions ─── */
 const ALL_COLUMNS = [
@@ -148,7 +144,8 @@ function parseXML(text) {
    PRODUCT MANAGER COMPONENT
    ════════════════════════════════════════════ */
 function ProductManager() {
-  const [products, setProducts] = useState(SAMPLE_PRODUCTS)
+  const [products, setProducts] = useState([])
+  const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
   const [perPage, setPerPage] = useState(10)
@@ -162,11 +159,22 @@ function ProductManager() {
   const [toast, setToast] = useState(null)
   const fileInputRef = useRef(null)
 
+  // Fetch từ API khi component mount
+  useEffect(() => {
+    setLoading(true)
+    fetch(`${API}/api/san-pham?admin=1`)  // Lấy tất cả kể cả ẩn
+      .then(r => r.json())
+      .then(data => setProducts(data.map(mapDbToProduct)))
+      .catch(() => showToast('Không thể kết nối API!', 'error'))
+      .finally(() => setLoading(false))
+  }, [])
+
   /* Toast helper */
   const showToast = useCallback((message, type = 'success') => {
     setToast({ message, type })
     setTimeout(() => setToast(null), 3000)
   }, [])
+
 
   /* ── Filtered & Paginated Data ── */
   const filteredProducts = products.filter(p => {
@@ -227,32 +235,77 @@ function ProductManager() {
     setModal({ open: true, mode: 'view', product })
   }
 
-  const handleSave = (data) => {
-    if (modal.mode === 'add') {
-      setProducts(prev => [{ ...data, UpdateDate: new Date().toISOString().split('T')[0] }, ...prev])
-      showToast('Đã thêm sản phẩm mới!')
-    } else {
-      setProducts(prev => prev.map(p =>
-        p.ProductID === data.ProductID ? { ...data, UpdateDate: new Date().toISOString().split('T')[0] } : p
-      ))
-      showToast('Đã cập nhật sản phẩm!')
+  const handleSave = async (data) => {
+    const body = {
+      ten_san_pham: data.ProductName,
+      ma_sku: data.ProductID,
+      gia_ban: Number(data.Price),
+      so_luong_kho: Number(data.Quantity),
+      don_vi: data.Unit,
+      mo_ta: data.Description,
+      anh_bia: data.PathImage || null,   // URL ảnh → lưu vào AnhSanPham
+      nhan_san_pham: null,
+    }
+    try {
+      if (modal.mode === 'add') {
+        const res = await fetch(`${API}/api/san-pham`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        })
+        const json = await res.json()
+        if (!res.ok) throw new Error(json.error)
+        showToast('Đã thêm sản phẩm mới!')
+      } else {
+        const res = await fetch(`${API}/api/san-pham/${data._dbId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...body,
+            trang_thai: 'Đang bán',
+          }),
+        })
+        const json = await res.json()
+        if (!res.ok) throw new Error(json.error)
+        showToast('Đã cập nhật sản phẩm!')
+      }
+      // Reload lại từ DB
+      const fresh = await fetch(`${API}/api/san-pham?admin=1`).then(r => r.json())
+      setProducts(fresh.map(mapDbToProduct))
+    } catch (err) {
+      showToast(err.message || 'Lỗi lưu sản phẩm!', 'error')
     }
     setModal({ open: false, mode: 'add', product: null })
   }
 
-  const handleDelete = (id) => {
+  const handleDelete = async (id) => {
     if (!window.confirm('Bạn có chắc muốn xóa sản phẩm này?')) return
-    setProducts(prev => prev.filter(p => p.ProductID !== id))
-    setSelectedIds(prev => prev.filter(x => x !== id))
-    showToast('Đã xóa sản phẩm!')
+    const product = products.find(p => p.ProductID === id)
+    try {
+      const res = await fetch(`${API}/api/san-pham/${product?._dbId || id}`, { method: 'DELETE' })
+      if (!res.ok) throw new Error()
+      setProducts(prev => prev.filter(p => p.ProductID !== id))
+      setSelectedIds(prev => prev.filter(x => x !== id))
+      showToast('Đã xóa sản phẩm!')
+    } catch {
+      showToast('Lỗi xóa sản phẩm!', 'error')
+    }
   }
 
-  const handleDeleteSelected = () => {
+  const handleDeleteSelected = async () => {
     if (!selectedIds.length) return
     if (!window.confirm(`Bạn có chắc muốn xóa ${selectedIds.length} sản phẩm đã chọn?`)) return
-    setProducts(prev => prev.filter(p => !selectedIds.includes(p.ProductID)))
-    setSelectedIds([])
-    showToast(`Đã xóa ${selectedIds.length} sản phẩm!`)
+    try {
+      const toDelete = products.filter(p => selectedIds.includes(p.ProductID))
+      await Promise.all(toDelete.map(p =>
+        fetch(`${API}/api/san-pham/${p._dbId}`, { method: 'DELETE' })
+      ))
+      setProducts(prev => prev.filter(p => !selectedIds.includes(p.ProductID)))
+      setSelectedIds([])
+      showToast(`Đã xóa ${toDelete.length} sản phẩm!`)
+    } catch {
+      showToast('Lỗi xóa hàng loạt!', 'error')
+    }
   }
 
   /* ── Copy ── */

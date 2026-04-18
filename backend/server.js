@@ -1,0 +1,37 @@
+const express = require('express')
+const cors = require('cors')
+require('dotenv').config()
+
+const app = express()
+const PORT = process.env.PORT || 5000
+
+// ─── Middleware ───
+app.use(cors({
+  origin: (origin, callback) => {
+    // Cho phép tất cả localhost (5173, 5174, 5175...) và không có origin (Postman, curl)
+    if (!origin || origin.startsWith('http://localhost')) {
+      callback(null, true)
+    } else {
+      callback(new Error('Not allowed by CORS'))
+    }
+  }
+}))
+app.use(express.json())
+
+// ─── Routes ───
+app.use('/api/san-pham',  require('./routes/sanPham'))
+app.use('/api/don-hang',  require('./routes/donHang'))
+app.use('/api/nguoi-dung',require('./routes/nguoiDung'))
+app.use('/api/danh-gia',  require('./routes/danhGia'))
+app.use('/api/bai-viet',  require('./routes/baiViet'))
+app.use('/api/kho',       require('./routes/kho'))
+
+// ─── Health check ───
+app.get('/', (req, res) => {
+  res.json({ message: '🌿 Aether API đang chạy!', version: '1.0.0' })
+})
+
+// ─── Start ───
+app.listen(PORT, () => {
+  console.log(`🚀 Server chạy tại http://localhost:${PORT}`)
+})
