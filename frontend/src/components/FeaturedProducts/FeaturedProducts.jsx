@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { FiArrowRight, FiStar, FiPlus } from 'react-icons/fi'
+import { useCart } from '../../context/CartContext'
 import './FeaturedProducts.css'
 
 const API = 'http://localhost:5000'
@@ -17,6 +18,7 @@ const formatVND = (n) =>
 function FeaturedProducts() {
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
+  const { addToCart } = useCart()
 
   useEffect(() => {
     fetch(`${API}/api/san-pham`)
@@ -70,6 +72,7 @@ function FeaturedProducts() {
                   <button
                     className="product-card__quick-add"
                     aria-label={`Thêm ${product.ten_san_pham} vào giỏ`}
+                    onClick={() => addToCart(product)}
                   >
                     <FiPlus size={20} />
                   </button>

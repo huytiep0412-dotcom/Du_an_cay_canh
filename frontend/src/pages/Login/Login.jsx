@@ -1,16 +1,48 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { FiEye, FiEyeOff, FiMail, FiLock } from 'react-icons/fi'
+import { useAuth } from '../../context/AuthContext'
 import './Auth.css'
 
 function Login() {
+  const navigate = useNavigate()
+  const { login } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(null)
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    console.log('Login:', { email, password })
+    setError(null)
+    setLoading(true)
+
+    try {
+      const response = await fetch('http://localhost:5000/api/nguoi-dung/dang-nhap', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          email,
+          mat_khau_hash: password
+        })
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Đăng nhập thất bại')
+      }
+
+      login(data.user)
+      navigate('/')
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -31,6 +63,7 @@ function Login() {
           <div className="auth-page__heading">
             <h1 className="auth-page__title">Hi there, good to see you back!</h1>
             <p className="auth-page__subtitle">Log in to your account and start exploring plants.</p>
+            {error && <div style={{ color: '#d32f2f', background: '#ffebee', padding: '10px', borderRadius: '8px', marginTop: '15px', fontSize: '14px', border: '1px solid #ffcdd2' }}>{error}</div>}
           </div>
 
           <form className="auth-form" onSubmit={handleSubmit} id="login-form">
@@ -82,8 +115,8 @@ function Login() {
             </div>
 
             {/* Submit */}
-            <button type="submit" className="auth-form__submit" id="login-submit-btn">
-              Log in
+            <button type="submit" className="auth-form__submit" id="login-submit-btn" disabled={loading}>
+              {loading ? 'Đang đăng nhập...' : 'Log in'}
             </button>
           </form>
 

@@ -1,19 +1,54 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { FiEye, FiEyeOff, FiMail, FiLock, FiUser } from 'react-icons/fi'
 import '../Login/Auth.css'
 
 function Register() {
+  const navigate = useNavigate()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(null)
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    console.log('Register:', { name, email, password, confirmPassword })
+    if (password !== confirmPassword) {
+      setError('Mật khẩu xác nhận không khớp!')
+      return
+    }
+    setError(null)
+    setLoading(true)
+    
+    try {
+      const response = await fetch('http://localhost:5000/api/nguoi-dung/dang-ky', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          email,
+          mat_khau_hash: password,
+          ho_ten: name
+        })
+      })
+      
+      const data = await response.json()
+      
+      if (!response.ok) {
+        throw new Error(data.error || 'Đăng ký thất bại')
+      }
+      
+      alert('Đăng ký thành công! Hãy tiếp tục đăng nhập.')
+      navigate('/login')
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -34,6 +69,7 @@ function Register() {
           <div className="auth-page__heading">
             <h1 className="auth-page__title">Create your account</h1>
             <p className="auth-page__subtitle">Join our community of plant lovers today.</p>
+            {error && <div style={{ color: '#d32f2f', background: '#ffebee', padding: '10px', borderRadius: '8px', marginTop: '15px', fontSize: '14px', border: '1px solid #ffcdd2' }}>{error}</div>}
           </div>
 
           <form className="auth-form" onSubmit={handleSubmit} id="register-form">
@@ -122,8 +158,8 @@ function Register() {
             </div>
 
             {/* Submit */}
-            <button type="submit" className="auth-form__submit" id="register-submit-btn">
-              Get Started
+            <button type="submit" className="auth-form__submit" id="register-submit-btn" disabled={loading}>
+              {loading ? 'Đang xử lý...' : 'Get Started'}
             </button>
           </form>
 

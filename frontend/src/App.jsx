@@ -24,6 +24,7 @@ import ReviewManager from './pages/Admin/ReviewManager'
 import BugReportManager from './pages/Admin/BugReportManager'
 import PaymentConfig from './pages/Admin/ConfigManager/PaymentConfig'
 import AccountConfig from './pages/Admin/ConfigManager/AccountConfig'
+import CartDrawer from './components/CartDrawer/CartDrawer'
 import './App.css'
 
 function HomePage() {
@@ -45,6 +46,7 @@ function HomePage() {
 function App() {
   return (
     <div className="app">
+      <CartDrawer />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<Login />} />

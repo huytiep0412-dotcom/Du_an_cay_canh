@@ -1,3 +1,5 @@
+import { useState, useEffect, useMemo } from 'react'
+import { Link } from 'react-router-dom'
 import { FiArrowRight } from 'react-icons/fi'
 import { PiPlantFill, PiTreeFill, PiCactusFill, PiDropFill, PiPottedPlantFill, PiLeafFill } from 'react-icons/pi'
 import './Categories.css'
@@ -6,48 +8,67 @@ const categories = [
   {
     id: 1,
     name: 'Indoor Plants',
-    count: '120+ Products',
+    dbValue: 'Cây trong nhà',
     icon: <PiPlantFill size={28} />,
     color: '#e8f5e9',
   },
   {
     id: 2,
     name: 'Outdoor Plants',
-    count: '85+ Products',
+    dbValue: 'Cây nhiệt đới',
     icon: <PiTreeFill size={28} />,
     color: '#e3f2fd',
   },
   {
     id: 3,
     name: 'Succulents',
-    count: '60+ Products',
+    dbValue: 'Cây dễ chăm sóc',
     icon: <PiCactusFill size={28} />,
     color: '#fff3e0',
   },
   {
     id: 4,
     name: 'Plant Care',
-    count: '40+ Products',
+    dbValue: 'Cây dễ chăm sóc',
     icon: <PiDropFill size={28} />,
     color: '#fce4ec',
   },
   {
     id: 5,
     name: 'Pots & Planters',
-    count: '90+ Products',
+    dbValue: 'Chậu & Phụ kiện',
     icon: <PiPottedPlantFill size={28} />,
     color: '#f3e5f5',
   },
   {
     id: 6,
     name: 'Seeds & Bulbs',
-    count: '70+ Products',
+    dbValue: 'Chậu & Phụ kiện',
     icon: <PiLeafFill size={28} />,
     color: '#e0f7fa',
   },
 ]
 
 function Categories() {
+  const [products, setProducts] = useState([])
+
+  useEffect(() => {
+    fetch('http://localhost:5000/api/san-pham')
+      .then(res => res.json())
+      .then(data => setProducts(data))
+      .catch(err => console.error('Lỗi khi lấy dữ liệu danh mục:', err))
+  }, [])
+
+  const categoryCounts = useMemo(() => {
+    const counts = {}
+    products.forEach(p => {
+      if (p.category) {
+        counts[p.category] = (counts[p.category] || 0) + 1
+      }
+    })
+    return counts
+  }, [products])
+
   return (
     <section className="categories section-padding" id="products">
       <div className="container">
@@ -61,8 +82,9 @@ function Categories() {
 
         <div className="categories__grid">
           {categories.map((cat, index) => (
-            <a
-              href="#"
+            <Link
+              to="/products"
+              state={{ category: cat.name }}
               key={cat.id}
               className="category-card"
               style={{
@@ -73,12 +95,14 @@ function Categories() {
               <div className="category-card__icon">{cat.icon}</div>
               <div className="category-card__info">
                 <h3 className="category-card__name">{cat.name}</h3>
-                <span className="category-card__count">{cat.count}</span>
+                <span className="category-card__count">
+                  {categoryCounts[cat.dbValue] || 0} Products
+                </span>
               </div>
               <div className="category-card__arrow">
                 <FiArrowRight size={18} />
               </div>
-            </a>
+            </Link>
           ))}
         </div>
       </div>

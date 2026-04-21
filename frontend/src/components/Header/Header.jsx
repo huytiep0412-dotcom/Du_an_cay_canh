@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { FiSearch, FiShoppingCart, FiChevronDown, FiMenu, FiX, FiRefreshCw, FiLogOut, FiUser, FiShoppingBag, FiHeart } from 'react-icons/fi'
+import { useCart } from '../../context/CartContext'
+import { useAuth } from '../../context/AuthContext'
 import './Header.css'
 
 const navLinks = [
@@ -53,6 +55,8 @@ function Header() {
   const userMenuRef = useRef(null)
   const location = useLocation()
   const navigate = useNavigate()
+  const { cartCount, setIsCartOpen } = useCart()
+  const { currentUser, logout } = useAuth()
 
   useEffect(() => {
     setIsAdmin(sessionStorage.getItem('adminAuth') === 'true')
@@ -88,6 +92,8 @@ function Header() {
     sessionStorage.removeItem('adminAuth')
     setUserMenuOpen(false)
     setIsAdmin(false)
+    logout()
+    navigate('/login')
   }
 
   return (
@@ -166,12 +172,17 @@ function Header() {
           <button className="header__action-btn" aria-label="Search" id="search-btn">
             <FiSearch size={20} />
           </button>
-          <button className="header__action-btn header__cart-btn" aria-label="Cart" id="cart-btn">
+          <button 
+            className="header__action-btn header__cart-btn" 
+            aria-label="Cart" 
+            id="cart-btn"
+            onClick={() => setIsCartOpen(true)}
+          >
             <FiShoppingCart size={20} />
-            <span className="header__cart-count">0</span>
+            <span className="header__cart-count">{cartCount}</span>
           </button>
 
-          {isAdmin ? (
+          {currentUser || isAdmin ? (
             <div className="header__user-menu" ref={userMenuRef}>
               <button
                 className="header__user-trigger"
@@ -179,9 +190,9 @@ function Header() {
                 id="user-profile-btn"
               >
                 <div className="header__user-avatar">
-                  <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=faces" alt="User" />
+                  <img src={currentUser?.anh_dai_dien || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=faces"} alt="User" />
                 </div>
-                <span className="header__user-name">Nguyễn Văn A</span>
+                <span className="header__user-name">{currentUser?.ho_ten || 'Admin'}</span>
                 <FiChevronDown size={14} className={`header__user-chevron ${userMenuOpen ? 'header__user-chevron--open' : ''}`} />
               </button>
 
@@ -189,11 +200,11 @@ function Header() {
                 <div className="header__user-dropdown">
                   <div className="header__user-dropdown-header">
                     <div className="header__user-dropdown-avatar">
-                      <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=faces" alt="User" />
+                      <img src={currentUser?.anh_dai_dien || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=faces"} alt="User" />
                     </div>
                     <div>
-                      <div className="header__user-dropdown-name">Nguyễn Văn A</div>
-                      <div className="header__user-dropdown-email">vana@email.com</div>
+                      <div className="header__user-dropdown-name">{currentUser?.ho_ten || 'Admin'}</div>
+                      <div className="header__user-dropdown-email">{currentUser?.email || 'admin@aether.com'}</div>
                     </div>
                   </div>
                   <div className="header__user-dropdown-divider"></div>
@@ -209,11 +220,15 @@ function Header() {
                     <FiHeart size={16} />
                     <span>Yêu thích</span>
                   </button>
-                  <div className="header__user-dropdown-divider"></div>
-                  <button className="header__user-dropdown-item header__user-dropdown-item--highlight" onClick={handleSwitchToAdmin}>
-                    <FiRefreshCw size={16} />
-                    <span>Switch to Admin</span>
-                  </button>
+                  {(isAdmin || currentUser?.vai_tro === 'Admin Tổng' || currentUser?.vai_tro === 'Admin') && (
+                    <>
+                      <div className="header__user-dropdown-divider"></div>
+                      <button className="header__user-dropdown-item header__user-dropdown-item--highlight" onClick={handleSwitchToAdmin}>
+                        <FiRefreshCw size={16} />
+                        <span>Trang quản trị (Admin)</span>
+                      </button>
+                    </>
+                  )}
                   <div className="header__user-dropdown-divider"></div>
                   <button className="header__user-dropdown-item header__user-dropdown-item--danger" onClick={handleLogout}>
                     <FiLogOut size={16} />

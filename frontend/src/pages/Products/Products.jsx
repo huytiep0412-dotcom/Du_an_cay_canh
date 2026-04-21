@@ -1,7 +1,9 @@
 import { useState, useMemo, useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 import Header from '../../components/Header/Header'
 import Footer from '../../components/Footer/Footer'
 import { FiChevronLeft, FiChevronRight, FiSearch, FiStar, FiPlus } from 'react-icons/fi'
+import { useCart } from '../../context/CartContext'
 import './Products.css'
 import '../../components/FeaturedProducts/FeaturedProducts.css'
 
@@ -9,6 +11,15 @@ const API = 'http://localhost:5000'
 
 const PLANT_CATEGORIES = ['Indoor Plants', 'Outdoor Plants', 'Succulents']
 const ACCESSORY_CATEGORIES = ['Pots & Planters', 'Plant Care', 'Seeds & Bulbs']
+
+const CATEGORY_MAPPING = {
+  'Indoor Plants': 'Cây trong nhà',
+  'Outdoor Plants': 'Cây nhiệt đới',
+  'Succulents': 'Cây dễ chăm sóc',
+  'Plant Care': 'Cây dễ chăm sóc',
+  'Pots & Planters': 'Chậu & Phụ kiện',
+  'Seeds & Bulbs': 'Chậu & Phụ kiện',
+}
 
 const BADGE_CLASS = {
   'Bán chạy': 'bestseller',
@@ -21,10 +32,12 @@ const formatVND = (n) =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(n)
 
 function Products() {
+  const location = useLocation()
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  const [activeCategory, setActiveCategory] = useState('All Products')
+  const { addToCart } = useCart()
+  const [activeCategory, setActiveCategory] = useState(location.state?.category || 'All Products')
   const [sortOption, setSortOption] = useState('popular')
   const [searchQuery, setSearchQuery] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
@@ -42,6 +55,12 @@ function Products() {
       .finally(() => setLoading(false))
   }, [])
 
+  useEffect(() => {
+    if (location.state?.category) {
+      setActiveCategory(location.state.category)
+    }
+  }, [location.state?.category])
+
   const handleCategoryChange = (category) => {
     setActiveCategory(category)
     setCurrentPage(1)
@@ -50,7 +69,7 @@ function Products() {
   // Filter & Sort, dùng tên trường khớp với Database
   const processedProducts = useMemo(() => {
     let filtered = products.filter(p =>
-      (activeCategory === 'All Products' || p.category === activeCategory) &&
+      (activeCategory === 'All Products' || p.category === CATEGORY_MAPPING[activeCategory]) &&
       p.ten_san_pham.toLowerCase().includes(searchQuery.toLowerCase())
     )
     switch (sortOption) {
@@ -202,7 +221,11 @@ function Products() {
                           alt={product.ten_san_pham}
                           className="product-card__image"
                         />
-                        <button className="product-card__quick-add" aria-label={`Thêm ${product.ten_san_pham} vào giỏ`}>
+                        <button 
+                          className="product-card__quick-add" 
+                          aria-label={`Thêm ${product.ten_san_pham} vào giỏ`}
+                          onClick={() => addToCart(product)}
+                        >
                           <FiPlus size={20} />
                         </button>
                       </div>
