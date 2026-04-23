@@ -13,12 +13,12 @@ const PLANT_CATEGORIES = ['Indoor Plants', 'Outdoor Plants', 'Succulents']
 const ACCESSORY_CATEGORIES = ['Pots & Planters', 'Plant Care', 'Seeds & Bulbs']
 
 const CATEGORY_MAPPING = {
-  'Indoor Plants': 'Cây trong nhà',
-  'Outdoor Plants': 'Cây nhiệt đới',
-  'Succulents': 'Cây dễ chăm sóc',
-  'Plant Care': 'Cây dễ chăm sóc',
-  'Pots & Planters': 'Chậu & Phụ kiện',
-  'Seeds & Bulbs': 'Chậu & Phụ kiện',
+  'Indoor Plants': 'Cây Trong Nhà',
+  'Outdoor Plants': 'Cây Ngoài Trời',
+  'Succulents': 'Sen Đá & Xương Rồng',
+  'Plant Care': 'Chăm Sóc Cây',
+  'Pots & Planters': 'Chậu & Bình Hoa',
+  'Seeds & Bulbs': 'Hạt Giống & Củ',
 }
 
 const BADGE_CLASS = {
@@ -58,6 +58,8 @@ function Products() {
   useEffect(() => {
     if (location.state?.category) {
       setActiveCategory(location.state.category)
+    } else {
+      setActiveCategory('All Products')
     }
   }, [location.state?.category])
 
@@ -69,7 +71,7 @@ function Products() {
   // Filter & Sort, dùng tên trường khớp với Database
   const processedProducts = useMemo(() => {
     let filtered = products.filter(p =>
-      (activeCategory === 'All Products' || p.category === CATEGORY_MAPPING[activeCategory]) &&
+      (activeCategory === 'All Products' || (p.category && p.category.trim() === CATEGORY_MAPPING[activeCategory])) &&
       p.ten_san_pham.toLowerCase().includes(searchQuery.toLowerCase())
     )
     switch (sortOption) {
@@ -83,6 +85,18 @@ function Products() {
     }
     return filtered
   }, [products, activeCategory, sortOption, searchQuery])
+
+  // Tính toán số lượng sản phẩm cho mỗi danh mục
+  const categoryCounts = useMemo(() => {
+    const counts = { 'All Products': products.length }
+    products.forEach(p => {
+      if (p.category) {
+        const cat = p.category.trim()
+        counts[cat] = (counts[cat] || 0) + 1
+      }
+    })
+    return counts
+  }, [products])
 
   const totalPages = Math.ceil(processedProducts.length / ITEMS_PER_PAGE)
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE
@@ -129,7 +143,8 @@ function Products() {
               className={`products-sidebar__btn products-sidebar__btn--all ${activeCategory === 'All Products' ? 'products-sidebar__btn--active' : ''}`}
               onClick={() => handleCategoryChange('All Products')}
             >
-              All Products
+              <span>All Products</span>
+              <span className="products-sidebar__btn-count">{categoryCounts['All Products'] || 0}</span>
             </button>
 
             <div className="products-sidebar__group">
@@ -141,7 +156,10 @@ function Products() {
                       className={`products-sidebar__btn ${activeCategory === category ? 'products-sidebar__btn--active' : ''}`}
                       onClick={() => handleCategoryChange(category)}
                     >
-                      {category}
+                      <span>{category}</span>
+                      <span className="products-sidebar__btn-count">
+                        {categoryCounts[CATEGORY_MAPPING[category]] || 0}
+                      </span>
                     </button>
                   </li>
                 ))}
@@ -157,7 +175,10 @@ function Products() {
                       className={`products-sidebar__btn ${activeCategory === category ? 'products-sidebar__btn--active' : ''}`}
                       onClick={() => handleCategoryChange(category)}
                     >
-                      {category}
+                      <span>{category}</span>
+                      <span className="products-sidebar__btn-count">
+                        {categoryCounts[CATEGORY_MAPPING[category]] || 0}
+                      </span>
                     </button>
                   </li>
                 ))}

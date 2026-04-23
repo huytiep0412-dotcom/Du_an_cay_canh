@@ -128,6 +128,27 @@
   font-weight: 600;
 }
 
+.products-sidebar__btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.products-sidebar__btn-count {
+  font-size: 11px;
+  background: rgba(0,0,0,0.05);
+  padding: 2px 8px;
+  border-radius: 10px;
+  color: var(--color-text-light);
+  font-weight: normal;
+}
+
+.products-sidebar__btn--active .products-sidebar__btn-count {
+  background: var(--color-accent);
+  color: #fff;
+}
+
 /* Main Area */
 .products-main {
   flex-grow: 1;

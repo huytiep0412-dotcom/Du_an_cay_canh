@@ -20,6 +20,8 @@ app.use(express.json())
 
 // ─── Routes ───
 app.use('/api/san-pham',  require('./routes/sanPham'))
+app.use('/api/danh-muc',  require('./routes/danhMuc'))
+app.use('/api/chatbot',   require('./routes/chatbot'))
 app.use('/api/don-hang',  require('./routes/donHang'))
 app.use('/api/nguoi-dung',require('./routes/nguoiDung'))
 app.use('/api/danh-gia',  require('./routes/danhGia'))

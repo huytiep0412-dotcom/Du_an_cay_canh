@@ -8,42 +8,42 @@ const categories = [
   {
     id: 1,
     name: 'Indoor Plants',
-    dbValue: 'Cây trong nhà',
+    dbValue: 'Cây Trong Nhà',
     icon: <PiPlantFill size={28} />,
     color: '#e8f5e9',
   },
   {
     id: 2,
     name: 'Outdoor Plants',
-    dbValue: 'Cây nhiệt đới',
+    dbValue: 'Cây Ngoài Trời',
     icon: <PiTreeFill size={28} />,
     color: '#e3f2fd',
   },
   {
     id: 3,
     name: 'Succulents',
-    dbValue: 'Cây dễ chăm sóc',
+    dbValue: 'Sen Đá & Xương Rồng',
     icon: <PiCactusFill size={28} />,
     color: '#fff3e0',
   },
   {
     id: 4,
     name: 'Plant Care',
-    dbValue: 'Cây dễ chăm sóc',
+    dbValue: 'Chăm Sóc Cây',
     icon: <PiDropFill size={28} />,
     color: '#fce4ec',
   },
   {
     id: 5,
     name: 'Pots & Planters',
-    dbValue: 'Chậu & Phụ kiện',
+    dbValue: 'Chậu & Bình Hoa',
     icon: <PiPottedPlantFill size={28} />,
     color: '#f3e5f5',
   },
   {
     id: 6,
     name: 'Seeds & Bulbs',
-    dbValue: 'Chậu & Phụ kiện',
+    dbValue: 'Hạt Giống & Củ',
     icon: <PiLeafFill size={28} />,
     color: '#e0f7fa',
   },
@@ -63,7 +63,8 @@ function Categories() {
     const counts = {}
     products.forEach(p => {
       if (p.category) {
-        counts[p.category] = (counts[p.category] || 0) + 1
+        const catName = p.category.trim()
+        counts[catName] = (counts[catName] || 0) + 1
       }
     })
     return counts

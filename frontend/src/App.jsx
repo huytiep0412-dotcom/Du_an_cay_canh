@@ -25,6 +25,7 @@ import BugReportManager from './pages/Admin/BugReportManager'
 import PaymentConfig from './pages/Admin/ConfigManager/PaymentConfig'
 import AccountConfig from './pages/Admin/ConfigManager/AccountConfig'
 import CartDrawer from './components/CartDrawer/CartDrawer'
+import Chatbot from './components/Chatbot/Chatbot'
 import './App.css'
 
 function HomePage() {
@@ -47,6 +48,7 @@ function App() {
   return (
     <div className="app">
       <CartDrawer />
+      <Chatbot />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<Login />} />
