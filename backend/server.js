@@ -19,6 +19,7 @@ app.use(cors({
 app.use(express.json())
 
 // ─── Routes ───
+app.use('/api/auth',      require('./routes/auth'))
 app.use('/api/san-pham',  require('./routes/sanPham'))
 app.use('/api/danh-muc',  require('./routes/danhMuc'))
 app.use('/api/chatbot',   require('./routes/chatbot'))
@@ -27,6 +28,7 @@ app.use('/api/nguoi-dung',require('./routes/nguoiDung'))
 app.use('/api/danh-gia',  require('./routes/danhGia'))
 app.use('/api/bai-viet',  require('./routes/baiViet'))
 app.use('/api/kho',       require('./routes/kho'))
+app.use('/api/ocr',       require('./routes/ocr'))
 
 // ─── Health check ───
 app.get('/', (req, res) => {

@@ -6,7 +6,7 @@ const { query, sql } = require('../db')
 router.get('/', async (req, res) => {
   const { admin } = req.query // /api/san-pham?admin=1 để lấy cả ẩn/hết hàng
   try {
-    const whereClause = admin ? '' : `WHERE s.trang_thai = N'Đang bán'`
+    const whereClause = admin ? '' : `WHERE s.trang_thai NOT IN (N'Ẩn', N'Hết hàng')`
     const result = await query(`
       SELECT 
         s.id, s.ten_san_pham, s.duong_dan_seo, s.ma_sku,

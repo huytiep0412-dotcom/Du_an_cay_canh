@@ -1,12 +1,30 @@
+import { useNavigate } from 'react-router-dom'
 import { FiX, FiPlus, FiMinus, FiTrash2, FiShoppingBag } from 'react-icons/fi'
 import { useCart } from '../../context/CartContext'
+import { useAuth } from '../../context/AuthContext'
 import './CartDrawer.css'
 
 const formatVND = (n) =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(n)
 
 function CartDrawer() {
-  const { isCartOpen, setIsCartOpen, cartItems, cartCount, cartTotal, updateQuantity, removeItem } = useCart()
+  const navigate = useNavigate()
+  const { currentUser } = useAuth()
+  const { isCartOpen, setIsCartOpen, cartItems, cartCount, cartTotal, updateQuantity, removeItem, clearCart } = useCart()
+
+  const handleCheckout = () => {
+    if (!currentUser) {
+      alert('Vui lòng đăng nhập để thực hiện thanh toán!')
+      setIsCartOpen(false)
+      navigate('/login')
+      return
+    }
+
+    if (cartItems.length === 0) return
+
+    setIsCartOpen(false)
+    navigate('/checkout')
+  }
 
   return (
     <>
@@ -78,10 +96,7 @@ function CartDrawer() {
           <button 
             className="cart-drawer__checkout" 
             disabled={cartItems.length === 0}
-            onClick={() => {
-              setIsCartOpen(false)
-              // Handle checkout logic here or navigate
-            }}
+            onClick={handleCheckout}
           >
             Thanh toán ngay
           </button>

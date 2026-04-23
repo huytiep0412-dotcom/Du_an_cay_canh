@@ -10,7 +10,7 @@ import Login from './pages/Login/Login'
 import Register from './pages/Register/Register'
 import Shop from './pages/Shop/Shop'
 import Products from './pages/Products/Products'
-import AdminLogin from './pages/Admin/AdminLogin'
+import Checkout from './pages/Checkout/Checkout'
 import AdminLayout from './pages/Admin/AdminLayout'
 import Dashboard from './pages/Admin/Dashboard'
 import ProductManager from './pages/Admin/ProductManager'
@@ -26,7 +26,26 @@ import PaymentConfig from './pages/Admin/ConfigManager/PaymentConfig'
 import AccountConfig from './pages/Admin/ConfigManager/AccountConfig'
 import CartDrawer from './components/CartDrawer/CartDrawer'
 import Chatbot from './components/Chatbot/Chatbot'
+import { useAuth } from './context/AuthContext'
 import './App.css'
+
+// Thành phần bảo vệ route cho Người dùng (Không cho Admin vào)
+const UserRoute = ({ children }) => {
+  const { currentUser } = useAuth()
+  if (currentUser && currentUser.la_admin) {
+    return <Navigate to="/admin" replace />
+  }
+  return children
+}
+
+// Thành phần bảo vệ route cho Admin (Chỉ cho Admin vào)
+const AdminRoute = ({ children }) => {
+  const { currentUser } = useAuth()
+  if (!currentUser || !currentUser.la_admin) {
+    return <Navigate to="/login" replace />
+  }
+  return children
+}
 
 function HomePage() {
   return (
@@ -50,13 +69,18 @@ function App() {
       <CartDrawer />
       <Chatbot />
       <Routes>
+        {/* Các route của Người dùng - Cho phép cả Admin và Khách xem */}
         <Route path="/" element={<HomePage />} />
+        <Route path="/shop" element={<Shop />} />
+        <Route path="/products" element={<UserRoute><Products /></UserRoute>} />
+        <Route path="/checkout" element={<Checkout />} />
+        
+        {/* Route Đăng nhập/Đăng ký */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/shop" element={<Shop />} />
-        <Route path="/products" element={<Products />} />
-        <Route path="/admin/login" element={<AdminLogin />} />
-        <Route path="/admin" element={<AdminLayout />}>
+
+        {/* Các route của Admin - Vẫn giữ bảo mật chỉ Admin được vào */}
+        <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
           <Route index element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="products" element={<ProductManager />} />

@@ -38,6 +38,10 @@ export const CartProvider = ({ children }) => {
     setCartItems(prev => prev.filter(item => item.id !== id))
   }
 
+  const clearCart = () => {
+    setCartItems([])
+  }
+
   return (
     <CartContext.Provider value={{ 
       cartItems, 
@@ -46,6 +50,7 @@ export const CartProvider = ({ children }) => {
       addToCart, 
       updateQuantity, 
       removeItem,
+      clearCart,
       isCartOpen,
       setIsCartOpen
     }}>

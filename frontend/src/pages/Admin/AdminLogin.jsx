@@ -10,15 +10,40 @@ function AdminLogin() {
   const [error, setError] = useState('')
   const navigate = useNavigate()
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
 
-    if (username === 'admin' && password === '123') {
+    try {
+      const response = await fetch('http://localhost:5000/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          email: username, // AdminLogin uses 'username' field for email
+          mat_khau: password
+        })
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Đăng nhập thất bại')
+      }
+
+      if (!data.user.la_admin) {
+        throw new Error('Tài khoản của bạn không có quyền truy cập trang quản trị!')
+      }
+
       sessionStorage.setItem('adminAuth', 'true')
+      // Bạn có thể lưu thêm token vào localStorage nếu cần
+      localStorage.setItem('adminToken', data.token)
+      localStorage.setItem('adminUser', JSON.stringify(data.user))
+      
       navigate('/admin/products')
-    } else {
-      setError('Tên đăng nhập hoặc mật khẩu không đúng!')
+    } catch (err) {
+      setError(err.message)
     }
   }
 

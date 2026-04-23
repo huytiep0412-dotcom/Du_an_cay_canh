@@ -19,25 +19,31 @@ function Login() {
     setLoading(true)
 
     try {
-      const response = await fetch('http://localhost:5000/api/nguoi-dung/dang-nhap', {
+      const response = await fetch('http://localhost:5000/api/auth/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           email,
-          mat_khau_hash: password
+          mat_khau: password
         })
       })
 
       const data = await response.json()
 
       if (!response.ok) {
-        throw new Error(data.error || 'Đăng nhập thất bại')
+        throw new Error(data.message || data.error || 'Đăng nhập thất bại')
       }
 
-      login(data.user)
-      navigate('/')
+      login({ ...data.user, token: data.token })
+      
+      // Điều hướng dựa trên vai trò
+      if (data.user.la_admin) {
+        navigate('/admin')
+      } else {
+        navigate('/')
+      }
     } catch (err) {
       setError(err.message)
     } finally {

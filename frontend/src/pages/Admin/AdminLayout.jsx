@@ -6,9 +6,11 @@ import {
   FiDollarSign, FiBox, FiPieChart, FiTruck, FiAlertOctagon, FiSettings,
   FiCreditCard, FiShield
 } from 'react-icons/fi'
+import { useAuth } from '../../context/AuthContext'
 import './AdminLayout.css'
 
 function AdminLayout() {
+  const { currentUser, logout } = useAuth()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const [notiOpen, setNotiOpen] = useState(false)
@@ -28,11 +30,6 @@ function AdminLayout() {
   const unreadCount = notifications.filter(n => n.unread).length
 
   useEffect(() => {
-    const auth = sessionStorage.getItem('adminAuth')
-    if (!auth) navigate('/admin/login')
-  }, [navigate])
-
-  useEffect(() => {
     const handleClickOutside = (e) => {
       if (profileRef.current && !profileRef.current.contains(e.target)) setProfileOpen(false)
       if (notiRef.current && !notiRef.current.contains(e.target)) setNotiOpen(false)
@@ -42,8 +39,8 @@ function AdminLayout() {
   }, [])
 
   const handleLogout = () => {
-    sessionStorage.removeItem('adminAuth')
-    navigate('/admin/login')
+    logout()
+    navigate('/login')
   }
 
   const handleSwitchToUser = () => {
@@ -185,10 +182,10 @@ function AdminLayout() {
 
         <div className="admin-sidebar__footer">
           <div className="admin-sidebar__user">
-            <div className="admin-sidebar__avatar">A</div>
+            <div className="admin-sidebar__avatar">{currentUser?.ho_ten?.charAt(0) || 'A'}</div>
             <div className="admin-sidebar__user-info">
-              <div className="admin-sidebar__user-name">Admin</div>
-              <div className="admin-sidebar__user-role">Quản trị viên</div>
+              <div className="admin-sidebar__user-name">{currentUser?.ho_ten || 'Admin'}</div>
+              <div className="admin-sidebar__user-role">{currentUser?.vai_tro || 'Quản trị viên'}</div>
             </div>
             <button className="admin-sidebar__logout" onClick={handleLogout} title="Đăng xuất">
               <FiLogOut size={18} />
@@ -244,10 +241,10 @@ function AdminLayout() {
             {/* Profile */}
             <div className="admin-profile" ref={profileRef}>
               <button className="admin-profile__trigger" onClick={() => setProfileOpen(!profileOpen)} id="admin-profile-btn">
-                <div className="admin-profile__avatar">A</div>
+                <div className="admin-profile__avatar">{currentUser?.ho_ten?.charAt(0) || 'A'}</div>
                 <div className="admin-profile__info">
-                  <span className="admin-profile__name">Admin</span>
-                  <span className="admin-profile__role">Quản trị viên</span>
+                  <span className="admin-profile__name">{currentUser?.ho_ten || 'Admin'}</span>
+                  <span className="admin-profile__role">{currentUser?.vai_tro || 'Quản trị viên'}</span>
                 </div>
                 <FiChevronDown size={14} className={`admin-profile__chevron ${profileOpen ? 'admin-profile__chevron--open' : ''}`} />
               </button>

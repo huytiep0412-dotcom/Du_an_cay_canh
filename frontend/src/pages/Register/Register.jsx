@@ -24,14 +24,14 @@ function Register() {
     setLoading(true)
     
     try {
-      const response = await fetch('http://localhost:5000/api/nguoi-dung/dang-ky', {
+      const response = await fetch('http://localhost:5000/api/auth/register', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           email,
-          mat_khau_hash: password,
+          mat_khau: password,
           ho_ten: name
         })
       })
@@ -39,7 +39,7 @@ function Register() {
       const data = await response.json()
       
       if (!response.ok) {
-        throw new Error(data.error || 'Đăng ký thất bại')
+        throw new Error(data.message || data.error || 'Đăng ký thất bại')
       }
       
       alert('Đăng ký thành công! Hãy tiếp tục đăng nhập.')
