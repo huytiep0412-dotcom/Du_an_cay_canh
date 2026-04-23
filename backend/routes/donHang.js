@@ -1,75 +1,91 @@
 const express = require('express')
 const router = express.Router()
-const { query } = require('../db')
+const { sql, getPool, query } = require('../db')
+const { verifyToken } = require('../middleware/authMiddleware')
 
-// GET /api/don-hang - Lấy tất cả đơn hàng (Admin)
+// ─────────────────────────────────────────────────
+// 1. [ADMIN] GET /api/don-hang - Lấy tất cả đơn hàng
+// ─────────────────────────────────────────────────
 router.get('/', async (req, res) => {
   try {
     const result = await query(`
       SELECT 
-        d.id, d.tong_tien_hang, d.phi_van_chuyen, d.so_tien_giam_gia,
-        d.phuong_thuc_thanh_toan, d.trang_thai_thanh_toan, d.trang_thai_don_hang,
-        d.dia_chi_giao_hang, d.ngay_dat, d.ngay_cap_nhat,
-        n.ho_ten AS ten_khach, n.email, n.so_dien_thoai
+        d.*, n.ho_ten AS ten_khach, n.email
       FROM DonHang d
       INNER JOIN NguoiDung n ON d.id_nguoi_dung = n.id
       ORDER BY d.ngay_dat DESC
     `)
     res.json(result.recordset)
   } catch (err) {
-    res.status(500).json({ error: 'Lỗi lấy đơn hàng' })
+    res.status(500).json({ error: 'Lỗi lấy danh sách đơn hàng' })
   }
 })
 
-// GET /api/don-hang/:id - Chi tiết 1 đơn
-router.get('/:id', async (req, res) => {
-  try {
-    const don = await query(`SELECT * FROM DonHang WHERE id=@id`, { id: req.params.id })
-    const chiTiet = await query(`
-      SELECT ct.*, s.ten_san_pham FROM ChiTietDonHang ct
-      INNER JOIN SanPham s ON ct.id_san_pham = s.id
-      WHERE ct.id_don_hang = @id
-    `, { id: req.params.id })
-    res.json({ ...don.recordset[0], chi_tiet: chiTiet.recordset })
-  } catch (err) {
-    res.status(500).json({ error: 'Lỗi lấy chi tiết đơn hàng' })
-  }
-})
+// ─────────────────────────────────────────────────
+// 2. [USER] POST /api/don-hang/checkout
+// Xử lý thanh toán đơn hàng với Transaction
+// ─────────────────────────────────────────────────
+router.post('/checkout', verifyToken, async (req, res) => {
+  const { cartItems, totalAmount, dia_chi, phuong_thuc_thanh_toan } = req.body
+  const userId = req.user.id 
 
-// POST /api/don-hang - Tạo đơn hàng mới (Khách đặt)
-router.post('/', async (req, res) => {
-  const { id_nguoi_dung, tong_tien_hang, phi_van_chuyen, phuong_thuc_thanh_toan, dia_chi_giao_hang, items } = req.body
+  if (!cartItems || cartItems.length === 0) {
+    return res.status(400).json({ success: false, message: 'Giỏ hàng của bạn đang trống!' })
+  }
+
+  if (!dia_chi) {
+    return res.status(400).json({ success: false, message: 'Vui lòng nhập địa chỉ giao hàng!' })
+  }
+
+  const pool = await getPool()
+  const transaction = new sql.Transaction(pool)
+
   try {
-    const result = await query(`
-      INSERT INTO DonHang (id_nguoi_dung, tong_tien_hang, phi_van_chuyen, phuong_thuc_thanh_toan, dia_chi_giao_hang)
+    await transaction.begin()
+
+    const orderRequest = new sql.Request(transaction)
+    orderRequest.input('userId', sql.Int, userId)
+    orderRequest.input('totalAmount', sql.Decimal(18, 2), totalAmount)
+    orderRequest.input('address', sql.NVarChar(500), dia_chi)
+    orderRequest.input('paymentMethod', sql.NVarChar(50), phuong_thuc_thanh_toan || 'COD')
+    
+    const orderResult = await orderRequest.query(`
+      INSERT INTO DonHang (id_nguoi_dung, tong_tien_hang, dia_chi_giao_hang, phuong_thuc_thanh_toan, trang_thai_don_hang, ngay_dat)
       OUTPUT INSERTED.id
-      VALUES (@id_nguoi_dung, @tong_tien_hang, @phi_van_chuyen, @phuong_thuc_thanh_toan, @dia_chi_giao_hang)
-    `, { id_nguoi_dung, tong_tien_hang, phi_van_chuyen: phi_van_chuyen || 0, phuong_thuc_thanh_toan: phuong_thuc_thanh_toan || 'COD', dia_chi_giao_hang })
+      VALUES (@userId, @totalAmount, @address, @paymentMethod, N'Chờ xác nhận', GETDATE())
+    `)
 
-    const orderId = result.recordset[0].id
-    for (const item of items) {
-      await query(`
+    const orderId = orderResult.recordset[0].id
+
+    for (const item of cartItems) {
+      const itemRequest = new sql.Request(transaction)
+      itemRequest.input('orderId', sql.Int, orderId)
+      itemRequest.input('productId', sql.Int, item.id)
+      itemRequest.input('quantity', sql.Int, item.quantity)
+      itemRequest.input('price', sql.Decimal(18, 2), item.gia_ban)
+
+      await itemRequest.query(`
         INSERT INTO ChiTietDonHang (id_don_hang, id_san_pham, so_luong, gia_don_vi)
-        VALUES (@id_don_hang, @id_san_pham, @so_luong, @gia_don_vi)
-      `, { id_don_hang: orderId, id_san_pham: item.id_san_pham, so_luong: item.so_luong, gia_don_vi: item.gia_don_vi })
+        VALUES (@orderId, @productId, @quantity, @price)
+      `)
     }
-    res.status(201).json({ message: 'Đặt hàng thành công!', id: orderId })
-  } catch (err) {
-    console.error(err)
-    res.status(500).json({ error: 'Lỗi tạo đơn hàng' })
-  }
-})
 
-// PATCH /api/don-hang/:id/trang-thai - Cập nhật trạng thái (Admin)
-router.patch('/:id/trang-thai', async (req, res) => {
-  const { trang_thai_don_hang } = req.body
-  try {
-    await query(`
-      UPDATE DonHang SET trang_thai_don_hang=@status, ngay_cap_nhat=GETDATE() WHERE id=@id
-    `, { status: trang_thai_don_hang, id: req.params.id })
-    res.json({ message: 'Cập nhật trạng thái thành công!' })
+    await transaction.commit()
+
+    res.status(201).json({
+      success: true,
+      message: 'Đặt hàng thành công!',
+      orderId
+    })
+
   } catch (err) {
-    res.status(500).json({ error: 'Lỗi cập nhật trạng thái' })
+    if (transaction) await transaction.rollback()
+    console.error('[Checkout Error]:', err.message)
+    res.status(500).json({
+      success: false,
+      message: 'Lỗi hệ thống khi xử lý thanh toán!',
+      detail: err.message
+    })
   }
 })
 

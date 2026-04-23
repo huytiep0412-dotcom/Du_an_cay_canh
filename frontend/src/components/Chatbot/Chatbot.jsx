@@ -55,7 +55,7 @@ const Chatbot = () => {
       
       const botResponse = {
         id: Date.now() + 1,
-        text: data.text || 'Xin lỗi, mình đang gặp chút trục trặc. Bạn thử lại sau nhé!',
+        text: data.text || `Lỗi: ${data.error || 'Trục trặc hệ thống'} (${data.detail || 'Không có chi tiết'})`,
         sender: 'bot',
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };

@@ -1,4 +1,4 @@
-USE AetherPlantShop1;
+USE AetherPlantShop;
 GO
 
 -- 1. XOÁ DỮ LIỆU CŨ
@@ -6,6 +6,8 @@ DELETE FROM AnhSanPham;
 DELETE FROM ChiTietDonHang;
 DELETE FROM SanPham;
 DELETE FROM DanhMuc;
+DBCC CHECKIDENT ('SanPham', RESEED, 0);
+DBCC CHECKIDENT ('AnhSanPham', RESEED, 0);
 GO
 
 -- 2. THIẾT LẬP 6 DANH MỤC TIẾNG VIỆT
@@ -80,7 +82,7 @@ CROSS JOIN (SELECT ID FROM DanhMuc) AS C
 CROSS JOIN (VALUES 
     ('https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800'),
     ('https://images.unsplash.com/photo-1497250681960-ef046c08a56e?w=800'),
-    ('https://images.unsplash.com/photo-1111111111111-1a1a1a1a1a1a?w=800'), -- Phanh
+    ('https://images.unsplash.com/photo-1595013098651-787bc0ea9e80?w=800'), -- Fixed URL
     ('https://images.unsplash.com/photo-1520412099521-63bc1e9232ed?w=800'),
     ('https://images.unsplash.com/photo-1466781783364-0980628920e6?w=800')
 ) AS A(URL)
@@ -93,9 +95,9 @@ INSERT INTO SanPham (ten_san_pham, duong_dan_seo, ma_sku, id_danh_muc, gia_ban, 
 SELECT ten, slug, sku, dm_id, gia, gia*0.5, 100, nhan, chau, mota, cham, donvi, N'Đang bán' FROM @BulkPlants;
 
 INSERT INTO AnhSanPham (id_san_pham, duong_dan_anh, la_anh_chinh)
-SELECT p.id, d.img, 1
-FROM (SELECT ROW_NUMBER() OVER(ORDER BY id) as rn, id FROM SanPham) p
-JOIN (SELECT ROW_NUMBER() OVER(ORDER BY (SELECT NULL)) as rn, img FROM @BulkPlants) d ON p.rn = d.rn;
+SELECT s.id, b.img, 1
+FROM SanPham s
+JOIN @BulkPlants b ON s.ma_sku = b.sku;
 
 GO
 
