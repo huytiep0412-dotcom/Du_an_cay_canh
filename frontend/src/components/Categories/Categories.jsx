@@ -85,7 +85,7 @@ function Categories() {
           {categories.map((cat, index) => (
             <Link
               to="/products"
-              state={{ category: cat.name }}
+              state={{ category: cat.dbValue }}
               key={cat.id}
               className="category-card"
               style={{

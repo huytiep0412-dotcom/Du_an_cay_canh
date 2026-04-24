@@ -22,12 +22,32 @@ router.get('/', async (req, res) => {
 })
 
 // ─────────────────────────────────────────────────
+// 1.1 [USER] GET /api/don-hang/my-orders - Lấy đơn hàng của tôi
+// ─────────────────────────────────────────────────
+router.get('/my-orders', verifyToken, async (req, res) => {
+  const userId = parseInt(req.user.id)
+  console.log(`[MyOrders] Fetching orders for User ID: ${userId}`)
+  try {
+    const result = await query(`
+      SELECT * FROM DonHang 
+      WHERE id_nguoi_dung = @userId 
+      ORDER BY ngay_dat DESC
+    `, { userId })
+    console.log(`[MyOrders] Found ${result.recordset.length} orders for User ID: ${userId}`)
+    res.json(result.recordset)
+  } catch (err) {
+    console.error('[MyOrders Error]:', err.message)
+    res.status(500).json({ error: 'Lỗi lấy đơn hàng của bạn' })
+  }
+})
+
+// ─────────────────────────────────────────────────
 // 2. [USER] POST /api/don-hang/checkout
 // Xử lý thanh toán đơn hàng với Transaction
 // ─────────────────────────────────────────────────
 router.post('/checkout', verifyToken, async (req, res) => {
   const { cartItems, totalAmount, dia_chi, phuong_thuc_thanh_toan } = req.body
-  const userId = req.user.id 
+  const userId = req.user.id
 
   if (!cartItems || cartItems.length === 0) {
     return res.status(400).json({ success: false, message: 'Giỏ hàng của bạn đang trống!' })
@@ -48,7 +68,7 @@ router.post('/checkout', verifyToken, async (req, res) => {
     orderRequest.input('totalAmount', sql.Decimal(18, 2), totalAmount)
     orderRequest.input('address', sql.NVarChar(500), dia_chi)
     orderRequest.input('paymentMethod', sql.NVarChar(50), phuong_thuc_thanh_toan || 'COD')
-    
+
     const orderResult = await orderRequest.query(`
       INSERT INTO DonHang (id_nguoi_dung, tong_tien_hang, dia_chi_giao_hang, phuong_thuc_thanh_toan, trang_thai_don_hang, ngay_dat)
       OUTPUT INSERTED.id
@@ -86,6 +106,30 @@ router.post('/checkout', verifyToken, async (req, res) => {
       message: 'Lỗi hệ thống khi xử lý thanh toán!',
       detail: err.message
     })
+  }
+})
+
+// ─────────────────────────────────────────────────
+// 3. [ADMIN] PUT /api/don-hang/:id/status - Cập nhật trạng thái
+// ─────────────────────────────────────────────────
+router.put('/:id/status', async (req, res) => {
+  const { status } = req.body
+  const id = req.params.id
+  console.log(`[Admin] Cập nhật trạng thái đơn hàng ${id} thành: ${status}`)
+
+  try {
+    const result = await query(`
+      UPDATE DonHang SET trang_thai_don_hang = @status WHERE id = @id
+    `, { status, id })
+
+    if (result.rowsAffected[0] === 0) {
+      return res.status(404).json({ error: 'Không tìm thấy đơn hàng' })
+    }
+
+    res.json({ success: true, message: 'Cập nhật trạng thái thành công' })
+  } catch (err) {
+    console.error('[Update Status Error]:', err.message)
+    res.status(500).json({ error: 'Lỗi cập nhật trạng thái đơn hàng: ' + err.message })
   }
 })
 

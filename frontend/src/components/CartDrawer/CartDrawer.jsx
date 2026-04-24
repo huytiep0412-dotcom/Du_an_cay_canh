@@ -10,7 +10,7 @@ const formatVND = (n) =>
 function CartDrawer() {
   const navigate = useNavigate()
   const { currentUser } = useAuth()
-  const { isCartOpen, setIsCartOpen, cartItems, cartCount, cartTotal, updateQuantity, removeItem, clearCart } = useCart()
+  const { isCartOpen, setIsCartOpen, cartItems, cartCount, cartTotal, updateQuantity, removeItem, clearCart, setIsCheckoutOpen } = useCart()
 
   const handleCheckout = () => {
     if (!currentUser) {
@@ -23,7 +23,7 @@ function CartDrawer() {
     if (cartItems.length === 0) return
 
     setIsCartOpen(false)
-    navigate('/checkout')
+    setIsCheckoutOpen(true)
   }
 
   return (

@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
-import { FiMessageSquare, FiX, FiSend, FiMinimize2 } from 'react-icons/fi';
+import { motion } from 'framer-motion';
+import { FiX, FiSend, FiMinimize2 } from 'react-icons/fi';
 import { PiPlantFill } from 'react-icons/pi';
 import './Chatbot.css';
 
@@ -39,7 +40,6 @@ const Chatbot = () => {
     setIsTyping(true);
 
     try {
-      // Chuẩn bị lịch sử cho Gemini (định dạng: { role: 'user'|'model', parts: [{ text: '' }] })
       const history = messages.slice(1).map(msg => ({
         role: msg.sender === 'bot' ? 'model' : 'user',
         parts: [{ text: msg.text }]
@@ -68,7 +68,12 @@ const Chatbot = () => {
   };
 
   return (
-    <div className={`chatbot-container ${isOpen ? 'chatbot--open' : ''}`}>
+    <motion.div 
+      className={`chatbot-container ${isOpen ? 'chatbot--open' : ''}`}
+      drag
+      dragConstraints={{ left: -window.innerWidth + 400, right: 0, top: -window.innerHeight + 600, bottom: 0 }}
+      whileTap={{ cursor: 'grabbing' }}
+    >
       {/* Nút bong bóng chat */}
       <button 
         className="chatbot-toggle" 
@@ -127,7 +132,7 @@ const Chatbot = () => {
           </button>
         </form>
       </div>
-    </div>
+    </motion.div>
   );
 };
 

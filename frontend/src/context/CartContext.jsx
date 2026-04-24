@@ -1,12 +1,40 @@
-import { createContext, useState, useContext } from 'react'
+import { createContext, useState, useContext, useEffect } from 'react'
+import { useAuth } from './AuthContext'
 
 const CartContext = createContext()
 
 export const useCart = () => useContext(CartContext)
 
 export const CartProvider = ({ children }) => {
+  const { currentUser } = useAuth()
   const [cartItems, setCartItems] = useState([])
   const [isCartOpen, setIsCartOpen] = useState(false)
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false)
+
+  // Khóa để lưu trữ trong localStorage (phân biệt theo user)
+  const cartKey = currentUser ? `cart_${currentUser.id}` : 'cart_guest'
+
+  // 1. Tải giỏ hàng khi khởi tạo hoặc khi đổi user
+  useEffect(() => {
+    const savedCart = localStorage.getItem(cartKey)
+    if (savedCart) {
+      try {
+        setCartItems(JSON.parse(savedCart))
+      } catch (err) {
+        console.error('Lỗi tải giỏ hàng:', err)
+        setCartItems([])
+      }
+    } else {
+      setCartItems([])
+    }
+  }, [cartKey])
+
+  // 2. Lưu giỏ hàng mỗi khi có thay đổi
+  useEffect(() => {
+    if (cartItems.length > 0 || localStorage.getItem(cartKey)) {
+      localStorage.setItem(cartKey, JSON.stringify(cartItems))
+    }
+  }, [cartItems, cartKey])
 
   const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0)
   const cartTotal = cartItems.reduce((total, item) => total + item.gia_ban * item.quantity, 0)
@@ -19,7 +47,6 @@ export const CartProvider = ({ children }) => {
       }
       return [...prev, { ...product, quantity: 1 }]
     })
-    // setIsCartOpen(true) // Disable auto-open drawer
   }
 
   const updateQuantity = (id, amount) => {
@@ -40,19 +67,14 @@ export const CartProvider = ({ children }) => {
 
   const clearCart = () => {
     setCartItems([])
+    localStorage.removeItem(cartKey)
   }
 
   return (
     <CartContext.Provider value={{ 
-      cartItems, 
-      cartCount, 
-      cartTotal, 
-      addToCart, 
-      updateQuantity, 
-      removeItem,
-      clearCart,
-      isCartOpen,
-      setIsCartOpen
+      cartItems, cartCount, cartTotal, addToCart, 
+      updateQuantity, removeItem, clearCart,
+      isCartOpen, setIsCartOpen, isCheckoutOpen, setIsCheckoutOpen
     }}>
       {children}
     </CartContext.Provider>

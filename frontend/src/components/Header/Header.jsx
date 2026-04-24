@@ -8,16 +8,8 @@ import './Header.css'
 const navLinks = [
   { label: 'Home', to: '/' },
   { label: 'Shop', to: '/shop' },
-  {
-    label: 'Product',
-    to: '#',
-    dropdown: true,
-    children: [
-      { label: 'Products', to: '/products' },
-      { label: 'Custom care', to: '#care' },
-    ],
-  },
-  { label: 'Blog', href: '#blog' },
+  { label: 'Product', to: '/products' },
+  { label: 'Blog', to: '/#blog' },
   {
     label: 'Pages',
     to: '#',
@@ -25,38 +17,66 @@ const navLinks = [
     children: [
       { label: 'About us', href: '#about' },
       { label: 'Contact', href: '#contact' },
-      { label: 'Admin', to: '/admin/login' },
     ],
   },
 ]
 
-function NavLink({ item, className }) {
+function NavLink({ item, className, onClick }) {
   if (item.to && !item.to.startsWith('#')) {
     return (
-      <Link to={item.to} className={className}>
+      <Link to={item.to} className={className} onClick={onClick}>
         {item.label}
         {item.dropdown && <FiChevronDown className="header__dropdown-icon" size={14} />}
       </Link>
     )
   }
   return (
-    <a href={item.href || item.to || '#'} className={className}>
+    <a href={item.href || item.to || '#'} className={className} onClick={onClick}>
       {item.label}
       {item.dropdown && <FiChevronDown className="header__dropdown-icon" size={14} />}
     </a>
   )
 }
 
-function Header() {
+function Header({ onOpenOrders, onOpenProfile }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [openDropdown, setOpenDropdown] = useState(null)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const [isAdmin, setIsAdmin] = useState(false)
+
+  // Search states
+  const [searchQuery, setSearchQuery] = useState('')
+  const [searchResults, setSearchResults] = useState([])
+  const [isSearching, setIsSearching] = useState(false)
+
   const userMenuRef = useRef(null)
   const location = useLocation()
   const navigate = useNavigate()
   const { cartCount, setIsCartOpen } = useCart()
   const { currentUser, logout } = useAuth()
+
+  // Xử lý tìm kiếm Debounce
+  useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+      if (searchQuery.trim()) {
+        setIsSearching(true)
+        fetch(`http://localhost:5000/api/san-pham/search?q=${encodeURIComponent(searchQuery)}`)
+          .then(res => res.json())
+          .then(data => {
+            setSearchResults(data)
+            setIsSearching(false)
+          })
+          .catch(err => {
+            console.error('Search error:', err)
+            setIsSearching(false)
+          })
+      } else {
+        setSearchResults([])
+      }
+    }, 500) // Đợi 500ms sau khi ngừng gõ mới gọi API
+
+    return () => clearTimeout(delayDebounceFn)
+  }, [searchQuery])
 
   useEffect(() => {
     setIsAdmin(sessionStorage.getItem('adminAuth') === 'true')
@@ -96,6 +116,16 @@ function Header() {
     navigate('/login')
   }
 
+  const handleBlogClick = (e) => {
+    if (location.pathname === '/') {
+      e.preventDefault()
+      const element = document.getElementById('blog')
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' })
+      }
+    }
+  }
+
   return (
     <header className="header" id="header">
       <div className="header__inner container">
@@ -133,6 +163,7 @@ function Header() {
                   <NavLink
                     item={link}
                     className={`header__nav-link ${isActive(link) ? 'header__nav-link--active' : ''}`}
+                    onClick={link.label === 'Blog' ? handleBlogClick : undefined}
                   />
                 )}
                 {link.dropdown && openDropdown === link.label && (
@@ -169,12 +200,47 @@ function Header() {
 
         {/* Actions Right */}
         <div className="header__actions">
-          <button className="header__action-btn" aria-label="Search" id="search-btn">
-            <FiSearch size={20} />
-          </button>
-          <button 
-            className="header__action-btn header__cart-btn" 
-            aria-label="Cart" 
+          <div className="header__search-wrapper">
+            <div className="header__search-bar-permanent">
+              <FiSearch className="header__search-icon-inside" />
+              <input
+                type="text"
+                placeholder="Tìm cây cảnh..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onFocus={() => setIsSearching(true)}
+                onBlur={() => setTimeout(() => setIsSearching(false), 200)}
+              />
+              {searchQuery && (
+                <button className="header__search-clear" onClick={() => setSearchQuery('')}>
+                  <FiX size={14} />
+                </button>
+              )}
+            </div>
+
+            {searchQuery && searchResults.length > 0 && (
+              <div className="header__search-results-dropdown">
+                {searchResults.map(item => (
+                  <Link
+                    key={item.id}
+                    to={`/products`}
+                    className="header__search-result-item"
+                    onClick={() => setSearchQuery('')}
+                  >
+                    <img src={item.anh_chinh || 'https://placehold.co/40x40'} alt={item.ten_san_pham} />
+                    <div className="header__search-result-info">
+                      <div className="header__search-result-name">{item.ten_san_pham}</div>
+                      <div className="header__search-result-price">{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(item.gia_ban)}</div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <button
+            className="header__action-btn header__cart-btn"
+            aria-label="Cart"
             id="cart-btn"
             onClick={() => setIsCartOpen(true)}
           >
@@ -208,17 +274,13 @@ function Header() {
                     </div>
                   </div>
                   <div className="header__user-dropdown-divider"></div>
-                  <button className="header__user-dropdown-item" onClick={() => setUserMenuOpen(false)}>
+                  <button className="header__user-dropdown-item" onClick={() => { setUserMenuOpen(false); onOpenProfile(); }}>
                     <FiUser size={16} />
                     <span>Tài khoản của tôi</span>
                   </button>
-                  <button className="header__user-dropdown-item" onClick={() => setUserMenuOpen(false)}>
+                  <button className="header__user-dropdown-item" onClick={() => { setUserMenuOpen(false); onOpenOrders(); }}>
                     <FiShoppingBag size={16} />
                     <span>Đơn hàng của tôi</span>
-                  </button>
-                  <button className="header__user-dropdown-item" onClick={() => setUserMenuOpen(false)}>
-                    <FiHeart size={16} />
-                    <span>Yêu thích</span>
                   </button>
                   {(isAdmin || currentUser?.vai_tro === 'Admin Tổng' || currentUser?.vai_tro === 'Admin') && (
                     <>

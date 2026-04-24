@@ -1,25 +1,11 @@
 import { useState, useMemo, useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import Header from '../../components/Header/Header'
-import Footer from '../../components/Footer/Footer'
 import { FiChevronLeft, FiChevronRight, FiSearch, FiStar, FiPlus } from 'react-icons/fi'
 import { useCart } from '../../context/CartContext'
 import './Products.css'
 import '../../components/FeaturedProducts/FeaturedProducts.css'
 
-const API = 'http://localhost:5000'
-
-const PLANT_CATEGORIES = ['Indoor Plants', 'Outdoor Plants', 'Succulents']
-const ACCESSORY_CATEGORIES = ['Pots & Planters', 'Plant Care', 'Seeds & Bulbs']
-
-const CATEGORY_MAPPING = {
-  'Indoor Plants': 'Cây Trong Nhà',
-  'Outdoor Plants': 'Cây Ngoài Trời',
-  'Succulents': 'Sen Đá & Xương Rồng',
-  'Plant Care': 'Chăm Sóc Cây',
-  'Pots & Planters': 'Chậu & Bình Hoa',
-  'Seeds & Bulbs': 'Hạt Giống & Củ',
-}
+const API_BASE = 'http://localhost:5000/api'
 
 const BADGE_CLASS = {
   'Bán chạy': 'bestseller',
@@ -31,28 +17,47 @@ const BADGE_CLASS = {
 const formatVND = (n) =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(n)
 
+const CATEGORY_DISPLAY_NAME = {
+  'Cây Trong Nhà': 'Indoor Plants',
+  'Cây Ngoài Trời': 'Outdoor Plants',
+  'Sen Đá & Xương Rồng': 'Succulents',
+  'Chăm Sóc Cây': 'Plant Care',
+  'Chậu & Bình Hoa': 'Pots & Planters',
+  'Hạt Giống & Củ': 'Seeds & Bulbs',
+}
+
 function Products() {
   const location = useLocation()
   const [products, setProducts] = useState([])
+  const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const { addToCart } = useCart()
   const [activeCategory, setActiveCategory] = useState(location.state?.category || 'All Products')
-  const [sortOption, setSortOption] = useState('popular')
+  const [sortOption, setSortOption] = useState('default')
   const [searchQuery, setSearchQuery] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
   const ITEMS_PER_PAGE = 9
 
   useEffect(() => {
-    setLoading(true)
-    fetch(`${API}/api/san-pham`)
-      .then((r) => {
-        if (!r.ok) throw new Error('Lỗi kết nối API')
-        return r.json()
-      })
-      .then((data) => setProducts(data))
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false))
+    const fetchData = async () => {
+      setLoading(true)
+      try {
+        const [prodRes, catRes] = await Promise.all([
+          fetch(`${API_BASE}/san-pham`),
+          fetch(`${API_BASE}/danh-muc`)
+        ])
+        if (!prodRes.ok || !catRes.ok) throw new Error('API connection error')
+        const [prodData, catData] = await Promise.all([prodRes.json(), catRes.json()])
+        setProducts(prodData)
+        setCategories(catData)
+      } catch (err) {
+        setError(err.message)
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchData()
   }, [])
 
   useEffect(() => {
@@ -68,35 +73,53 @@ function Products() {
     setCurrentPage(1)
   }
 
-  // Filter & Sort, dùng tên trường khớp với Database
+  // Filter & Sort
   const processedProducts = useMemo(() => {
-    let filtered = products.filter(p =>
-      (activeCategory === 'All Products' || (p.category && p.category.trim() === CATEGORY_MAPPING[activeCategory])) &&
-      p.ten_san_pham.toLowerCase().includes(searchQuery.toLowerCase())
-    )
+    let filtered = products.filter(p => {
+      const matchesCategory = activeCategory === 'All Products' || (p.category && p.category.trim() === activeCategory)
+      const matchesSearch = p.ten_san_pham.toLowerCase().includes(searchQuery.toLowerCase())
+
+      // Filter by Badge if certain sort options are selected
+      const matchesNewest = sortOption === 'newest' ? p.nhan_san_pham === 'Mới' : true
+      const matchesPopular = sortOption === 'popular' ? p.nhan_san_pham === 'Phổ biến' : true
+
+      return matchesCategory && matchesSearch && matchesNewest && matchesPopular
+    })
+
     switch (sortOption) {
-      case 'price-asc':  filtered.sort((a, b) => a.gia_ban - b.gia_ban); break
-      case 'price-desc': filtered.sort((a, b) => b.gia_ban - a.gia_ban); break
-      case 'newest':     filtered.sort((a, b) => b.id - a.id); break
-      case 'popular':    
+      case 'price-asc':
+        filtered.sort((a, b) => a.gia_ban - b.gia_ban)
+        break
+      case 'price-desc':
+        filtered.sort((a, b) => b.gia_ban - a.gia_ban)
+        break
+      case 'newest':
+        filtered.sort((a, b) => {
+          const dateA = a.ngay_tao ? new Date(a.ngay_tao) : 0
+          const dateB = b.ngay_tao ? new Date(b.ngay_tao) : 0
+          if (dateB !== dateA) return dateB - dateA
+          return b.id - a.id
+        })
+        break
+      case 'popular':
       default:
-        filtered.sort((a, b) => (b.diem_danh_gia_tb || 0) - (a.diem_danh_gia_tb || 0))
+        filtered.sort((a, b) => {
+          const ratingDiff = (b.diem_danh_gia_tb || 0) - (a.diem_danh_gia_tb || 0)
+          if (ratingDiff !== 0) return ratingDiff
+          return (b.tong_luot_danh_gia || 0) - (a.tong_luot_danh_gia || 0)
+        })
         break
     }
     return filtered
   }, [products, activeCategory, sortOption, searchQuery])
 
-  // Tính toán số lượng sản phẩm cho mỗi danh mục
   const categoryCounts = useMemo(() => {
     const counts = { 'All Products': products.length }
-    products.forEach(p => {
-      if (p.category) {
-        const cat = p.category.trim()
-        counts[cat] = (counts[cat] || 0) + 1
-      }
+    categories.forEach(cat => {
+      counts[cat.ten_danh_muc] = cat.so_luong_sp
     })
     return counts
-  }, [products])
+  }, [products, categories])
 
   const totalPages = Math.ceil(processedProducts.length / ITEMS_PER_PAGE)
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE
@@ -114,22 +137,20 @@ function Products() {
 
   return (
     <>
-      <Header />
-      <main className="products-page">
+      <main className="products-page animate-fade-in">
         <div className="products-hero">
           <div className="container">
-            <h1 className="products-hero__title">Our Shop</h1>
-            <p className="products-hero__subtitle">Find the perfect plant for every space and lifestyle</p>
+            <h1 className="products-hero__title animate-slide-up">Nature's Curated Collection</h1>
+            <p className="products-hero__subtitle animate-slide-up-delay">Discover premium plants for every space and lifestyle</p>
           </div>
         </div>
 
         <div className="container products-layout">
-          {/* Sidebar */}
           <aside className="products-sidebar">
             <div className="products-sidebar__search">
-              <input 
-                type="text" 
-                placeholder="Search products..." 
+              <input
+                type="text"
+                placeholder="Search products..."
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value)
@@ -139,7 +160,7 @@ function Products() {
               <FiSearch className="products-sidebar__search-icon" />
             </div>
 
-            <button 
+            <button
               className={`products-sidebar__btn products-sidebar__btn--all ${activeCategory === 'All Products' ? 'products-sidebar__btn--active' : ''}`}
               onClick={() => handleCategoryChange('All Products')}
             >
@@ -148,37 +169,16 @@ function Products() {
             </button>
 
             <div className="products-sidebar__group">
-              <h4 className="products-sidebar__group-title">Plants</h4>
+              <h4 className="products-sidebar__group-title">Categories</h4>
               <ul className="products-sidebar__list">
-                {PLANT_CATEGORIES.map(category => (
-                  <li key={category}>
-                    <button 
-                      className={`products-sidebar__btn ${activeCategory === category ? 'products-sidebar__btn--active' : ''}`}
-                      onClick={() => handleCategoryChange(category)}
+                {categories.map(cat => (
+                  <li key={cat.id}>
+                    <button
+                      className={`products-sidebar__btn ${activeCategory === cat.ten_danh_muc ? 'products-sidebar__btn--active' : ''}`}
+                      onClick={() => handleCategoryChange(cat.ten_danh_muc)}
                     >
-                      <span>{category}</span>
-                      <span className="products-sidebar__btn-count">
-                        {categoryCounts[CATEGORY_MAPPING[category]] || 0}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="products-sidebar__group">
-              <h4 className="products-sidebar__group-title">Pots & Care</h4>
-              <ul className="products-sidebar__list">
-                {ACCESSORY_CATEGORIES.map(category => (
-                  <li key={category}>
-                    <button 
-                      className={`products-sidebar__btn ${activeCategory === category ? 'products-sidebar__btn--active' : ''}`}
-                      onClick={() => handleCategoryChange(category)}
-                    >
-                      <span>{category}</span>
-                      <span className="products-sidebar__btn-count">
-                        {categoryCounts[CATEGORY_MAPPING[category]] || 0}
-                      </span>
+                      <span>{CATEGORY_DISPLAY_NAME[cat.ten_danh_muc] || cat.ten_danh_muc}</span>
+                      <span className="products-sidebar__btn-count">{cat.so_luong_sp || 0}</span>
                     </button>
                   </li>
                 ))}
@@ -186,18 +186,16 @@ function Products() {
             </div>
           </aside>
 
-          {/* Main Grid */}
           <div className="products-main">
             <div className="products-main__header">
               <div className="products-main__header-title">
-                <h2>{activeCategory}</h2>
-                <span className="products-main__count">{processedProducts.length} results</span>
+                <h2>{activeCategory === 'All Products' ? 'All Products' : (CATEGORY_DISPLAY_NAME[activeCategory] || activeCategory)}</h2>
               </div>
-              
+
               <div className="products-sort-wrapper">
                 <label htmlFor="sort">Sort by:</label>
-                <select 
-                  id="sort" 
+                <select
+                  id="sort"
                   className="products-sort-select"
                   value={sortOption}
                   onChange={(e) => {
@@ -205,6 +203,7 @@ function Products() {
                     setCurrentPage(1)
                   }}
                 >
+                  <option value="default">Default Sorting</option>
                   <option value="popular">Popularity</option>
                   <option value="newest">New Arrivals</option>
                   <option value="price-asc">Price: Low to High</option>
@@ -215,12 +214,12 @@ function Products() {
 
             {loading ? (
               <div style={{ textAlign: 'center', padding: '80px 0', color: '#888', gridColumn: '1/-1' }}>
-                <p style={{ fontSize: 18 }}>⏳ Đang tải sản phẩm từ database...</p>
+                <p style={{ fontSize: 18 }}>⏳ Loading products from database...</p>
               </div>
             ) : error ? (
               <div style={{ textAlign: 'center', padding: '60px', color: '#e53e3e' }}>
-                <p>❌ Lỗi: {error}</p>
-                <p style={{ fontSize: 13, marginTop: 8 }}>Kiểm tra lại backend http://localhost:5000</p>
+                <p>❌ Error: {error}</p>
+                <p style={{ fontSize: 13, marginTop: 8 }}>Please check backend http://localhost:5000</p>
               </div>
             ) : processedProducts.length > 0 ? (
               <>
@@ -242,9 +241,9 @@ function Products() {
                           alt={product.ten_san_pham}
                           className="product-card__image"
                         />
-                        <button 
-                          className="product-card__quick-add" 
-                          aria-label={`Thêm ${product.ten_san_pham} vào giỏ`}
+                        <button
+                          className="product-card__quick-add"
+                          aria-label={`Add ${product.ten_san_pham} to cart`}
                           onClick={() => addToCart(product)}
                         >
                           <FiPlus size={20} />
@@ -255,25 +254,30 @@ function Products() {
                         <h3 className="product-card__name">{product.ten_san_pham}</h3>
                         <div className="product-card__rating">
                           <div className="product-card__stars">
-                            {[...Array(5)].map((_, i) => (
-                              <FiStar
-                                key={i}
-                                size={12}
-                                className={`product-card__star ${i < Math.floor(product.diem_danh_gia_tb || 0) ? 'product-card__star--filled' : ''}`}
-                              />
-                            ))}
+                            {[...Array(5)].map((_, i) => {
+                              const rating = product.diem_danh_gia_tb || 0
+                              return (
+                                <FiStar
+                                  key={i}
+                                  size={12}
+                                  fill={i < Math.floor(rating) ? "var(--color-accent)" : "none"}
+                                  className={`product-card__star ${i < Math.floor(rating) ? 'product-card__star--filled' : ''}`}
+                                />
+                              )
+                            })}
                           </div>
                           <span className="product-card__reviews">({product.tong_luot_danh_gia || 0})</span>
+                          <span className="product-card__sold">| Đã bán {product.da_ban || 0}</span>
                         </div>
                         <div className="product-card__price-row">
-                          <span className="product-card__price">
-                            {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(product.gia_ban)}
-                          </span>
+                          <span className="product-card__price">{formatVND(product.gia_ban)}</span>
                           {product.gia_cu && (
-                            <span className="product-card__old-price">
-                              {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(product.gia_cu)}
-                            </span>
+                            <span className="product-card__old-price">{formatVND(product.gia_cu)}</span>
                           )}
+                        </div>
+                        <div className="product-card__params">
+                          {product.chat_lieu_chau && <span className="product-card__param">🏺 {product.chat_lieu_chau}</span>}
+                          <span className="product-card__param">📦 {product.so_luong_kho > 0 ? `Còn ${product.so_luong_kho} ${product.don_vi || 'cây'}` : 'Out of stock'}</span>
                         </div>
                       </div>
                     </div>
@@ -282,21 +286,13 @@ function Products() {
 
                 {totalPages > 1 && (
                   <div className="products-pagination">
-                    <button 
-                      className="products-pagination__btn" 
-                      onClick={handlePrevPage}
-                      disabled={currentPage === 1}
-                    >
+                    <button className="products-pagination__btn" onClick={handlePrevPage} disabled={currentPage === 1}>
                       <FiChevronLeft size={20} />
                     </button>
                     <div className="products-pagination__info">
-                      Trang <strong>{currentPage}</strong> / {totalPages}
+                      Page <strong>{currentPage}</strong> / {totalPages}
                     </div>
-                    <button 
-                      className="products-pagination__btn" 
-                      onClick={handleNextPage}
-                      disabled={currentPage === totalPages}
-                    >
+                    <button className="products-pagination__btn" onClick={handleNextPage} disabled={currentPage === totalPages}>
                       <FiChevronRight size={20} />
                     </button>
                   </div>
@@ -304,13 +300,12 @@ function Products() {
               </>
             ) : (
               <div className="products-empty">
-                <p>No products found in this category.</p>
+                <p>No products found in this section.</p>
               </div>
             )}
           </div>
         </div>
       </main>
-      <Footer />
     </>
   )
 }
