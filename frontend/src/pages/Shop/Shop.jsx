@@ -1,13 +1,10 @@
-import Header from '../../components/Header/Header'
 import FeaturedProducts from '../../components/FeaturedProducts/FeaturedProducts'
 import Categories from '../../components/Categories/Categories'
-import Footer from '../../components/Footer/Footer'
 import './Shop.css'
 
 function Shop() {
   return (
     <>
-      <Header />
       <main className="shop-page">
         {/* Shop Hero Banner */}
         <section className="shop-hero">
@@ -26,7 +23,6 @@ function Shop() {
         <FeaturedProducts />
         <Categories />
       </main>
-      <Footer />
     </>
   )
 }

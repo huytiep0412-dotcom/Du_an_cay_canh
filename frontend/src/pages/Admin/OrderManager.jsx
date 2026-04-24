@@ -65,9 +65,37 @@ function OrderManager() {
 
   useEffect(() => { setCurrentPage(1) }, [searchQuery])
 
-  const handleStatusChange = (orderId, newStatus) => {
-    setOrders(prev => prev.map(o => o.OrderID === orderId ? { ...o, Status: newStatus, UpdateDate: new Date().toISOString().split('T')[0] } : o))
-    showToast(`Đã cập nhật trạng thái đơn hàng!`)
+  const handleStatusChange = async (orderId, newStatus, dbId) => {
+    if (!dbId) {
+      showToast('Lỗi: Không tìm thấy ID đơn hàng trong Database!', 'error')
+      return
+    }
+
+    try {
+      const response = await fetch(`${API}/api/don-hang/${dbId}/status`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus })
+      })
+      
+      if (response.ok) {
+        setOrders(prev => prev.map(o => o._dbId === dbId ? { ...o, Status: newStatus, UpdateDate: new Date().toISOString().split('T')[0] } : o))
+        showToast(`Đã cập nhật đơn hàng thành ${newStatus}!`)
+      } else {
+        // Nếu không phải JSON (trả về HTML), lấy text thay thế
+        const contentType = response.headers.get('content-type')
+        if (contentType && contentType.includes('application/json')) {
+          const errorData = await response.json()
+          showToast(errorData.error || 'Lỗi từ Server!', 'error')
+        } else {
+          const errorText = await response.text()
+          showToast(`Lỗi Server (${response.status}): ${errorText.substring(0, 50)}...`, 'error')
+        }
+      }
+    } catch (err) {
+      console.error(err)
+      showToast('Lỗi kết nối: ' + err.message, 'error')
+    }
   }
 
   const getPageNumbers = () => {
@@ -120,7 +148,7 @@ function OrderManager() {
                   <td>
                     <select
                       value={order.Status}
-                      onChange={(e) => handleStatusChange(order.OrderID, e.target.value)}
+                      onChange={(e) => handleStatusChange(order.OrderID, e.target.value, order._dbId)}
                       style={{
                         background: STATUS_COLORS[order.Status]?.bg,
                         color: STATUS_COLORS[order.Status]?.color,
@@ -177,7 +205,7 @@ function OrderManager() {
                     <select
                       value={modal.order.Status}
                       onChange={(e) => {
-                        handleStatusChange(modal.order.OrderID, e.target.value)
+                        handleStatusChange(modal.order.OrderID, e.target.value, modal.order._dbId)
                         setModal(prev => ({ ...prev, order: { ...prev.order, Status: e.target.value, UpdateDate: new Date().toISOString().split('T')[0] } }))
                       }}
                       style={{

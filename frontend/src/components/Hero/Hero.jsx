@@ -37,7 +37,7 @@ function Hero() {
         </div>
 
         {/* Explore button */}
-        <Link to="/login" className="hero__cta-btn" id="explore-btn">
+        <Link to="/products" className="hero__cta-btn" id="explore-btn">
           Explore Plant <FiArrowUpRight size={18} />
         </Link>
 

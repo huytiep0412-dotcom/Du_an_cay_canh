@@ -46,4 +46,53 @@ router.post('/dang-nhap', async (req, res) => {
   }
 })
 
+// GET /api/nguoi-dung/profile/:id - Lấy hồ sơ cá nhân
+router.get('/profile/:id', async (req, res) => {
+  try {
+    const result = await query(`
+      SELECT id, email, ho_ten, so_dien_thoai, dia_chi, anh_dai_dien, so_cccd, ngay_sinh, gioi_tinh, que_quan 
+      FROM NguoiDung WHERE id = @id
+    `, { id: req.params.id })
+    if (!result.recordset.length) return res.status(404).json({ error: 'Không tìm thấy người dùng' })
+    res.json(result.recordset[0])
+  } catch (err) {
+    res.status(500).json({ error: 'Lỗi lấy hồ sơ' })
+  }
+})
+
+// PUT /api/nguoi-dung/profile/:id - Cập nhật hồ sơ
+router.put('/profile/:id', async (req, res) => {
+  const { ho_ten, so_dien_thoai, dia_chi, anh_dai_dien, so_cccd, ngay_sinh, gioi_tinh, que_quan } = req.body
+  console.log(`👤 Cập nhật hồ sơ cho User ID: ${req.params.id}`)
+  
+  try {
+    await query(`
+      UPDATE NguoiDung SET
+        ho_ten = ISNULL(@ho_ten, ho_ten),
+        so_dien_thoai = ISNULL(@so_dien_thoai, so_dien_thoai),
+        dia_chi = ISNULL(@dia_chi, dia_chi),
+        anh_dai_dien = ISNULL(@anh_dai_dien, anh_dai_dien),
+        so_cccd = ISNULL(@so_cccd, so_cccd),
+        ngay_sinh = ISNULL(@ngay_sinh, ngay_sinh),
+        gioi_tinh = ISNULL(@gioi_tinh, gioi_tinh),
+        que_quan = ISNULL(@que_quan, que_quan)
+      WHERE id = @id
+    `, { 
+      id: req.params.id, 
+      ho_ten: ho_ten || null, 
+      so_dien_thoai: so_dien_thoai || null, 
+      dia_chi: dia_chi || null,
+      anh_dai_dien: anh_dai_dien || null,
+      so_cccd: so_cccd || null,
+      ngay_sinh: ngay_sinh || null,
+      gioi_tinh: gioi_tinh || null,
+      que_quan: que_quan || null
+    })
+    res.json({ message: 'Cập nhật hồ sơ thành công!' })
+  } catch (err) {
+    console.error('Lỗi cập nhật:', err)
+    res.status(500).json({ error: 'Lỗi cập nhật hồ sơ' })
+  }
+})
+
 module.exports = router

@@ -18,7 +18,11 @@ router.get('/', async (req, res) => {
         s.ngay_tao, s.ngay_cap_nhat,
         d.ten_danh_muc AS category,
         (SELECT TOP 1 duong_dan_anh FROM AnhSanPham 
-         WHERE id_san_pham = s.id AND la_anh_chinh = 1) AS anh_bia
+         WHERE id_san_pham = s.id AND la_anh_chinh = 1) AS anh_bia,
+        (SELECT ISNULL(SUM(ct.so_luong), 0) 
+         FROM ChiTietDonHang ct
+         JOIN DonHang dh ON ct.id_don_hang = dh.id
+         WHERE ct.id_san_pham = s.id AND dh.trang_thai_don_hang = N'Đã giao') AS da_ban
       FROM SanPham s
       LEFT JOIN DanhMuc d ON s.id_danh_muc = d.id
       ${whereClause}
@@ -198,6 +202,40 @@ router.delete('/:id', async (req, res) => {
   } catch (err) {
     console.error(err)
     res.status(500).json({ error: err.message || 'Lỗi xóa sản phẩm' })
+  }
+})
+
+// GET /api/san-pham/search - Tìm kiếm sản phẩm thông minh (BigData)
+router.get('/search', async (req, res) => {
+  const { q } = req.query
+  try {
+    // Nếu không có từ khoá, trả về gợi ý sản phẩm hot
+    if (!q || q.trim() === '') {
+      const trending = await query(`
+        SELECT TOP 5 s.id, s.ten_san_pham, s.gia_ban, s.duong_dan_seo,
+        (SELECT TOP 1 duong_dan_anh FROM AnhSanPham WHERE id_san_pham = s.id AND la_anh_chinh = 1) as anh_chinh
+        FROM SanPham s WHERE s.trang_thai NOT IN (N'Ẩn') ORDER BY s.id DESC
+      `)
+      return res.json(trending.recordset)
+    }
+
+    const result = await query(`
+      SELECT TOP 10 s.id, s.ten_san_pham, s.gia_ban, s.duong_dan_seo,
+      (SELECT TOP 1 duong_dan_anh FROM AnhSanPham WHERE id_san_pham = s.id AND la_anh_chinh = 1) as anh_chinh
+      FROM SanPham s
+      WHERE (s.ten_san_pham LIKE @q OR s.mo_ta LIKE @q OR s.ma_sku LIKE @q)
+        AND s.trang_thai NOT IN (N'Ẩn')
+      ORDER BY 
+        CASE 
+          WHEN s.ten_san_pham LIKE @exactQ THEN 1 
+          WHEN s.ten_san_pham LIKE @startQ THEN 2 
+          ELSE 3 
+        END, s.id DESC
+    `, { q: `%${q}%`, exactQ: `${q}`, startQ: `${q}%` })
+    res.json(result.recordset)
+  } catch (err) {
+    console.error('[BigData Search Error]:', err.message)
+    res.status(500).json({ error: 'Lỗi tìm kiếm' })
   }
 })
 
