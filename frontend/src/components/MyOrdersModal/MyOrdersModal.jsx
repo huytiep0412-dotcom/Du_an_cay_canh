@@ -30,11 +30,11 @@ function MyOrdersModal({ isOpen, onClose }) {
 
   useEffect(() => {
     if (isOpen) {
-      let token = localStorage.getItem('token')
+      let token = sessionStorage.getItem('token')
 
       // Nếu không tìm thấy token riêng, thử tìm trong currentUser
       if (!token) {
-        const storedUser = localStorage.getItem('currentUser')
+        const storedUser = sessionStorage.getItem('currentUser')
         if (storedUser) {
           try {
             const user = JSON.parse(storedUser)
@@ -58,8 +58,8 @@ function MyOrdersModal({ isOpen, onClose }) {
       })
         .then(async (r) => {
           if (r.status === 401) {
-            localStorage.removeItem('token')
-            localStorage.removeItem('user')
+            sessionStorage.removeItem('token')
+            sessionStorage.removeItem('currentUser')
             throw new Error('Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại!')
           }
           return r.json()

@@ -34,6 +34,7 @@ import { useCart } from './context/CartContext'
 import './App.css'
 
 
+
 // Component xử lý cuộn đến phần hash (#blog, #about, vọt.)
 const ScrollToHash = () => {
   const { hash } = useLocation()
@@ -51,15 +52,22 @@ const ScrollToHash = () => {
   return null
 }
 
-// Thành phần bảo vệ route cho Người dùng (Không cho Admin vào)
+// Thành phần bảo vệ route cho Người dùng (Phải đăng nhập, Admin không được vào shop)
 const UserRoute = ({ children }) => {
   const { currentUser, loading } = useAuth()
   
   if (loading) return null // Chờ kiểm tra localStorage
 
-  if (currentUser && currentUser.la_admin) {
+  // Nếu chưa đăng nhập, bắt buộc vào trang login
+  if (!currentUser) {
+    return <Navigate to="/login" replace />
+  }
+
+  // Nếu là admin, chuyển sang trang admin dashboard
+  if (currentUser.la_admin) {
     return <Navigate to="/admin" replace />
   }
+
   return children
 }
 
@@ -71,6 +79,18 @@ const AdminRoute = ({ children }) => {
 
   if (!currentUser || !currentUser.la_admin) {
     return <Navigate to="/login" replace />
+  }
+  return children
+}
+
+// Thành phần bảo vệ route Công khai (Đã đăng nhập thì không vào Login/Register nữa)
+const PublicRoute = ({ children }) => {
+  const { currentUser, loading } = useAuth()
+
+  if (loading) return null
+
+  if (currentUser) {
+    return <Navigate to={currentUser.la_admin ? "/admin" : "/"} replace />
   }
   return children
 }
@@ -93,31 +113,25 @@ function App() {
   const { isCheckoutOpen, setIsCheckoutOpen } = useCart()
   const [isOrdersOpen, setIsOrdersOpen] = useState(false)
   const [isProfileOpen, setIsProfileOpen] = useState(false)
-  const location = useLocation()
-  const isAdminRoute = location.pathname.startsWith('/admin')
   
   return (
     <div className="app">
       <ScrollToHash />
-      {!isAdminRoute && (
-        <>
-          <Header 
-            onOpenOrders={() => setIsOrdersOpen(true)} 
-            onOpenProfile={() => setIsProfileOpen(true)}
-          />
-          <CartDrawer />
-          <Chatbot />
-        </>
-      )}
+      <Header 
+        onOpenOrders={() => setIsOrdersOpen(true)} 
+        onOpenProfile={() => setIsProfileOpen(true)}
+      />
+      <CartDrawer />
+      <Chatbot />
       <Routes>
-        {/* Các route của Người dùng - Cho phép cả Admin và Khách xem */}
-        <Route path="/" element={<HomePage />} />
-        <Route path="/shop" element={<Shop />} />
-        <Route path="/products" element={<Products />} />
+        {/* Các route của Người dùng - Phải đăng nhập mới xem được */}
+        <Route path="/" element={<UserRoute><HomePage /></UserRoute>} />
+        <Route path="/shop" element={<UserRoute><Shop /></UserRoute>} />
+        <Route path="/products" element={<UserRoute><Products /></UserRoute>} />
         
         {/* Route Đăng nhập/Đăng ký */}
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+        <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
+        <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
 
         {/* Các route của Admin - Vẫn giữ bảo mật chỉ Admin được vào */}
         <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
@@ -139,6 +153,8 @@ function App() {
           <Route path="bug-reports" element={<BugReportManager />} />
         </Route>
       </Routes>
+
+      <Footer />
 
       {/* Cửa sổ thanh toán Modal */}
       <Checkout 
