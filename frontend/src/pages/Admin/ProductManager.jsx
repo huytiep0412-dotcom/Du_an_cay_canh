@@ -9,7 +9,7 @@ import { PiPlantFill } from 'react-icons/pi'
 import './ProductManager.css'
 
 /* ─── Sample Data ─── */
-const PRODUCT_TYPES = ['Cây cảnh', 'Cây phong thủy', 'Sen đá', 'Xương rồng', 'Cây ăn quả', 'Hoa chậu', 'Cây thủy sinh']
+const PRODUCT_TYPES = ['Cây Trong Nhà', 'Cây Ngoài Trời', 'Sen Đá & Xương Rồng', 'Chăm Sóc Cây', 'Chậu & Bình Hoa', 'Hạt Giống & Củ']
 const UNITS = ['Chậu', 'Cây', 'Bó', 'Set']
 const API = 'http://localhost:5000'
 
@@ -20,7 +20,7 @@ const mapDbToProduct = (sp) => ({
   ProductID: sp.ma_sku || sp.id,
   ProductName: sp.ten_san_pham,
   PathImage: sp.anh_bia || '',
-  ProductType: sp.category || 'Cây cảnh',
+  ProductType: sp.category || 'Cây Trong Nhà',
   Quantity: sp.so_luong_kho || 0,
   Unit: sp.don_vi || 'Chậu',
   Price: sp.gia_ban || 0,
@@ -235,10 +235,20 @@ function ProductManager() {
     setModal({ open: true, mode: 'view', product })
   }
 
+  const CATEGORY_MAP = {
+    'Cây Trong Nhà': 1,
+    'Cây Ngoài Trời': 2,
+    'Sen Đá & Xương Rồng': 3,
+    'Chăm Sóc Cây': 4,
+    'Chậu & Bình Hoa': 5,
+    'Hạt Giống & Củ': 6
+  };
+
   const handleSave = async (data) => {
     const body = {
       ten_san_pham: data.ProductName,
       ma_sku: data.ProductID,
+      id_danh_muc: CATEGORY_MAP[data.ProductType] || 1,
       gia_ban: Number(data.Price),
       so_luong_kho: Number(data.Quantity),
       don_vi: data.Unit,

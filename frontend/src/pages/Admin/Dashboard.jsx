@@ -1,38 +1,59 @@
+import { useState, useEffect } from 'react'
 import { FiPackage, FiShoppingBag, FiUsers, FiDollarSign, FiTrendingUp, FiTrendingDown, FiFileText, FiStar, FiBox } from 'react-icons/fi'
 import '../Admin/ProductManager.css'
 import './Dashboard.css'
 
-const stats = [
-  { label: 'Tổng sản phẩm', value: '20', icon: <FiPackage size={22} />, change: '+3', up: true, color: '#4caf50' },
-  { label: 'Đơn hàng tháng', value: '48', icon: <FiShoppingBag size={22} />, change: '+12', up: true, color: '#2196f3' },
-  { label: 'Doanh thu tháng', value: '24.5M ₫', icon: <FiDollarSign size={22} />, change: '+18%', up: true, color: '#ff9800' },
-  { label: 'Người dùng', value: '156', icon: <FiUsers size={22} />, change: '+8', up: true, color: '#9c27b0' },
-]
-
-const recentOrders = [
-  { id: 'DH008', customer: 'Bùi Thị H', total: '680.000 ₫', status: 'Chờ xác nhận', statusColor: '#e65100' },
-  { id: 'DH007', customer: 'Đỗ Văn G', total: '445.000 ₫', status: 'Đang giao', statusColor: '#7b1fa2' },
-  { id: 'DH004', customer: 'Phạm Thị D', total: '1.500.000 ₫', status: 'Đang xử lý', statusColor: '#1565c0' },
-  { id: 'DH005', customer: 'Hoàng Văn E', total: '880.000 ₫', status: 'Đã giao', statusColor: '#4caf50' },
-  { id: 'DH001', customer: 'Nguyễn Văn A', total: '1.250.000 ₫', status: 'Đã giao', statusColor: '#4caf50' },
-]
-
-const topProducts = [
-  { name: 'Monstera Deliciosa', sold: 45, revenue: '20.250.000 ₫' },
-  { name: 'Sen Đá Echeveria', sold: 38, revenue: '3.230.000 ₫' },
-  { name: 'Kim Tiền', sold: 32, revenue: '11.200.000 ₫' },
-  { name: 'Lưỡi Hổ', sold: 28, revenue: '5.040.000 ₫' },
-  { name: 'Lan Hồ Điệp', sold: 15, revenue: '11.250.000 ₫' },
-]
-
-const monthlyRevenue = [
-  { month: 'T1', revenue: 12, expense: 8 },
-  { month: 'T2', revenue: 15, expense: 9 },
-  { month: 'T3', revenue: 18, expense: 10 },
-  { month: 'T4', revenue: 24.5, expense: 12 },
-]
-
 function Dashboard() {
+  const [data, setData] = useState({
+    totalProducts: 0,
+    monthlyOrders: 0,
+    monthlyRevenue: 0,
+    totalUsers: 0,
+    recentOrders: [],
+    topProducts: [],
+    inventoryStats: { totalInventory: 0, lowStock: 0 },
+    monthlyChart: []
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('http://localhost:5000/api/thong-ke')
+      .then(res => res.json())
+      .then(result => {
+        setData(result);
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error("Error fetching dashboard data:", err);
+        setLoading(false);
+      });
+  }, []);
+
+  const formatCurrency = (amount) => {
+    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+  };
+
+  const formatMillion = (amount) => {
+    if (amount >= 1000000) {
+      return (amount / 1000000).toFixed(1) + 'M ₫';
+    }
+    return formatCurrency(amount);
+  };
+
+  const stats = [
+    { label: 'Tổng sản phẩm', value: data.totalProducts, icon: <FiPackage size={22} />, change: '+0', up: true, color: '#4caf50' },
+    { label: 'Đơn hàng tháng', value: data.monthlyOrders, icon: <FiShoppingBag size={22} />, change: '+0', up: true, color: '#2196f3' },
+    { label: 'Doanh thu tháng', value: formatMillion(data.monthlyRevenue), icon: <FiDollarSign size={22} />, change: '+0%', up: true, color: '#ff9800' },
+    { label: 'Người dùng', value: data.totalUsers, icon: <FiUsers size={22} />, change: '+0', up: true, color: '#9c27b0' },
+  ];
+
+  // Nếu chưa có chart data thì tính max để scale bar chart
+  const maxChartValue = Math.max(30, ...(data.monthlyChart.map(m => Math.max(m.revenue, m.expense))));
+
+  if (loading) {
+    return <div className="pm"><div className="pm-page-header"><h2>Đang tải dữ liệu...</h2></div></div>;
+  }
+
   return (
     <div className="pm">
       <div className="pm-page-header">
@@ -70,19 +91,19 @@ function Dashboard() {
             <span className="dash-card__subtitle">4 tháng gần nhất (triệu ₫)</span>
           </div>
           <div className="dash-chart-bars">
-            {monthlyRevenue.map((m, i) => (
+            {data.monthlyChart.length > 0 ? data.monthlyChart.map((m, i) => (
               <div key={i} className="dash-chart-bar-group">
                 <div className="dash-chart-bar-container">
-                  <div className="dash-chart-bar dash-chart-bar--revenue" style={{ height: `${(m.revenue / 30) * 100}%` }}>
-                    <span className="dash-chart-bar__tooltip">{m.revenue}M</span>
+                  <div className="dash-chart-bar dash-chart-bar--revenue" style={{ height: `${(m.revenue / maxChartValue) * 100}%` }}>
+                    <span className="dash-chart-bar__tooltip">{m.revenue.toFixed(1)}M</span>
                   </div>
-                  <div className="dash-chart-bar dash-chart-bar--expense" style={{ height: `${(m.expense / 30) * 100}%` }}>
-                    <span className="dash-chart-bar__tooltip">{m.expense}M</span>
+                  <div className="dash-chart-bar dash-chart-bar--expense" style={{ height: `${(m.expense / maxChartValue) * 100}%` }}>
+                    <span className="dash-chart-bar__tooltip">{m.expense.toFixed(1)}M</span>
                   </div>
                 </div>
                 <span className="dash-chart-bar__label">{m.month}</span>
               </div>
-            ))}
+            )) : <div style={{padding: '2rem'}}>Không có dữ liệu</div>}
           </div>
           <div className="dash-chart-legend">
             <span className="dash-chart-legend__item"><span className="dash-chart-legend__dot" style={{ background: '#4caf50' }}></span>Doanh thu</span>
@@ -99,14 +120,14 @@ function Dashboard() {
             <div className="dash-inv-item">
               <div className="dash-inv-item__icon" style={{ background: '#e8f5e9', color: '#4caf50' }}><FiBox size={18} /></div>
               <div>
-                <div className="dash-inv-item__value">423</div>
+                <div className="dash-inv-item__value">{data.inventoryStats.totalInventory}</div>
                 <div className="dash-inv-item__label">Tổng tồn kho</div>
               </div>
             </div>
             <div className="dash-inv-item">
               <div className="dash-inv-item__icon" style={{ background: '#fff3e0', color: '#e65100' }}><FiPackage size={18} /></div>
               <div>
-                <div className="dash-inv-item__value">5</div>
+                <div className="dash-inv-item__value">{data.inventoryStats.lowStock}</div>
                 <div className="dash-inv-item__label">Sắp hết hàng</div>
               </div>
             </div>
@@ -140,14 +161,14 @@ function Dashboard() {
               <tr><th>Mã đơn</th><th>Khách hàng</th><th>Tổng tiền</th><th>Trạng thái</th></tr>
             </thead>
             <tbody>
-              {recentOrders.map(o => (
+              {data.recentOrders.length > 0 ? data.recentOrders.map(o => (
                 <tr key={o.id}>
                   <td><strong>{o.id}</strong></td>
                   <td>{o.customer}</td>
-                  <td>{o.total}</td>
+                  <td>{formatCurrency(o.total)}</td>
                   <td><span className="dash-status" style={{ color: o.statusColor, background: o.statusColor + '15' }}>{o.status}</span></td>
                 </tr>
-              ))}
+              )) : <tr><td colSpan="4" style={{textAlign: 'center', padding: '1rem'}}>Chưa có đơn hàng nào</td></tr>}
             </tbody>
           </table>
         </div>
@@ -162,13 +183,13 @@ function Dashboard() {
               <tr><th>Sản phẩm</th><th>Đã bán</th><th>Doanh thu</th></tr>
             </thead>
             <tbody>
-              {topProducts.map((p, i) => (
+              {data.topProducts.length > 0 ? data.topProducts.map((p, i) => (
                 <tr key={i}>
                   <td><strong>{p.name}</strong></td>
                   <td>{p.sold}</td>
-                  <td>{p.revenue}</td>
+                  <td>{formatCurrency(p.revenue)}</td>
                 </tr>
-              ))}
+              )) : <tr><td colSpan="3" style={{textAlign: 'center', padding: '1rem'}}>Chưa có dữ liệu</td></tr>}
             </tbody>
           </table>
         </div>

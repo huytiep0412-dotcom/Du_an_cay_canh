@@ -93,16 +93,22 @@ function App() {
   const { isCheckoutOpen, setIsCheckoutOpen } = useCart()
   const [isOrdersOpen, setIsOrdersOpen] = useState(false)
   const [isProfileOpen, setIsProfileOpen] = useState(false)
+  const location = useLocation()
+  const isAdminRoute = location.pathname.startsWith('/admin')
   
   return (
     <div className="app">
       <ScrollToHash />
-      <Header 
-        onOpenOrders={() => setIsOrdersOpen(true)} 
-        onOpenProfile={() => setIsProfileOpen(true)}
-      />
-      <CartDrawer />
-      <Chatbot />
+      {!isAdminRoute && (
+        <>
+          <Header 
+            onOpenOrders={() => setIsOrdersOpen(true)} 
+            onOpenProfile={() => setIsProfileOpen(true)}
+          />
+          <CartDrawer />
+          <Chatbot />
+        </>
+      )}
       <Routes>
         {/* Các route của Người dùng - Cho phép cả Admin và Khách xem */}
         <Route path="/" element={<HomePage />} />
