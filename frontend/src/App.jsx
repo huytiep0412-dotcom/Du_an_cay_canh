@@ -12,6 +12,8 @@ import Register from './pages/Register/Register'
 import Shop from './pages/Shop/Shop'
 import Products from './pages/Products/Products'
 import Checkout from './pages/Checkout/Checkout'
+import MyOrders from './pages/MyOrders/MyOrders'
+import Profile from './pages/Profile/Profile'
 import AdminLayout from './pages/Admin/AdminLayout'
 import Dashboard from './pages/Admin/Dashboard'
 import ProductManager from './pages/Admin/ProductManager'
@@ -113,21 +115,41 @@ function App() {
   const { isCheckoutOpen, setIsCheckoutOpen } = useCart()
   const [isOrdersOpen, setIsOrdersOpen] = useState(false)
   const [isProfileOpen, setIsProfileOpen] = useState(false)
+  const location = useLocation()
+  
+  // Tự động mở Modal đơn hàng nếu được chuyển hướng từ Checkout
+  useEffect(() => {
+    if (location.state?.openOrders) {
+      setIsOrdersOpen(true)
+      // Xóa state để tránh việc load lại trang bị mở lại modal
+      window.history.replaceState({}, document.title)
+    }
+  }, [location.state])
+
+  // Kiểm tra nếu là trang Admin hoặc Login/Register để ẩn Header/Footer/Cart/Chat
+  const isAdminPath = location.pathname.startsWith('/admin')
+  const isAuthPath = location.pathname === '/login' || location.pathname === '/register'
+  const hideHeaderFooter = isAdminPath || isAuthPath
   
   return (
     <div className="app">
       <ScrollToHash />
-      <Header 
-        onOpenOrders={() => setIsOrdersOpen(true)} 
-        onOpenProfile={() => setIsProfileOpen(true)}
-      />
-      <CartDrawer />
-      <Chatbot />
+      {!hideHeaderFooter && (
+        <Header 
+          onOpenOrders={() => setIsOrdersOpen(true)} 
+          onOpenProfile={() => setIsProfileOpen(true)}
+        />
+      )}
+      {!hideHeaderFooter && <CartDrawer />}
+      {!hideHeaderFooter && <Chatbot />}
       <Routes>
         {/* Các route của Người dùng - Phải đăng nhập mới xem được */}
         <Route path="/" element={<UserRoute><HomePage /></UserRoute>} />
         <Route path="/shop" element={<UserRoute><Shop /></UserRoute>} />
         <Route path="/products" element={<UserRoute><Products /></UserRoute>} />
+        <Route path="/checkout" element={<UserRoute><Checkout /></UserRoute>} />
+        <Route path="/my-orders" element={<UserRoute><MyOrders /></UserRoute>} />
+        <Route path="/profile" element={<UserRoute><Profile /></UserRoute>} />
         
         {/* Route Đăng nhập/Đăng ký */}
         <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
@@ -154,17 +176,7 @@ function App() {
         </Route>
       </Routes>
 
-      <Footer />
-
-      {/* Cửa sổ thanh toán Modal */}
-      <Checkout 
-        isOpen={isCheckoutOpen} 
-        onClose={() => setIsCheckoutOpen(false)}
-        onOrderSuccess={() => {
-          setIsCheckoutOpen(false)
-          setIsOrdersOpen(true)
-        }}
-      />
+      {!hideHeaderFooter && <Footer />}
 
       {/* Cửa sổ lịch sử đơn hàng */}
       <MyOrdersModal 
@@ -172,10 +184,9 @@ function App() {
         onClose={() => setIsOrdersOpen(false)} 
       />
 
-      {/* Cửa sổ hồ sơ người dùng */}
-      <UserProfileModal 
-        isOpen={isProfileOpen} 
-        onClose={() => setIsProfileOpen(false)} 
+      <MyOrdersModal 
+        isOpen={isOrdersOpen} 
+        onClose={() => setIsOrdersOpen(false)} 
       />
     </div>
   )
