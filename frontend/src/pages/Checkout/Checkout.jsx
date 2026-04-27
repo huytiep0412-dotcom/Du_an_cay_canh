@@ -73,7 +73,7 @@ function Checkout({ isOpen, onClose, onOrderSuccess }) {
     setError(null)
 
     try {
-      let token = localStorage.getItem('token')
+      let token = sessionStorage.getItem('token')
       if (!token && currentUser?.token) {
         token = currentUser.token
       }

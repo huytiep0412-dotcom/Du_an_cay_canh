@@ -275,10 +275,6 @@ function Products() {
                             <span className="product-card__old-price">{formatVND(product.gia_cu)}</span>
                           )}
                         </div>
-                        <div className="product-card__params">
-                          {product.chat_lieu_chau && <span className="product-card__param">🏺 {product.chat_lieu_chau}</span>}
-                          <span className="product-card__param">📦 {product.so_luong_kho > 0 ? `Còn ${product.so_luong_kho} ${product.don_vi || 'cây'}` : 'Out of stock'}</span>
-                        </div>
                       </div>
                     </div>
                   ))}

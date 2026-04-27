@@ -37,9 +37,8 @@ function AdminLogin() {
       }
 
       sessionStorage.setItem('adminAuth', 'true')
-      // Bạn có thể lưu thêm token vào localStorage nếu cần
-      localStorage.setItem('adminToken', data.token)
-      localStorage.setItem('adminUser', JSON.stringify(data.user))
+      sessionStorage.setItem('adminToken', data.token)
+      sessionStorage.setItem('adminUser', JSON.stringify(data.user))
       
       navigate('/admin/products')
     } catch (err) {
