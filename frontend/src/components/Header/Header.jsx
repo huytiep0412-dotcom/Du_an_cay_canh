@@ -274,11 +274,11 @@ function Header({ onOpenOrders, onOpenProfile }) {
                     </div>
                   </div>
                   <div className="header__user-dropdown-divider"></div>
-                  <button className="header__user-dropdown-item" onClick={() => { setUserMenuOpen(false); onOpenProfile(); }}>
+                  <button className="header__user-dropdown-item" onClick={() => { setUserMenuOpen(false); navigate('/profile'); }}>
                     <FiUser size={16} />
                     <span>Tài khoản của tôi</span>
                   </button>
-                  <button className="header__user-dropdown-item" onClick={() => { setUserMenuOpen(false); onOpenOrders(); }}>
+                  <button className="header__user-dropdown-item" onClick={() => { setUserMenuOpen(false); navigate('/my-orders'); }}>
                     <FiShoppingBag size={16} />
                     <span>Đơn hàng của tôi</span>
                   </button>

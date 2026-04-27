@@ -63,8 +63,6 @@ router.get('/profile/:id', async (req, res) => {
 // PUT /api/nguoi-dung/profile/:id - Cập nhật hồ sơ
 router.put('/profile/:id', async (req, res) => {
   const { ho_ten, so_dien_thoai, dia_chi, anh_dai_dien, so_cccd, ngay_sinh, gioi_tinh, que_quan } = req.body
-  console.log(`👤 Cập nhật hồ sơ cho User ID: ${req.params.id}`)
-  
   try {
     await query(`
       UPDATE NguoiDung SET
@@ -90,9 +88,65 @@ router.put('/profile/:id', async (req, res) => {
     })
     res.json({ message: 'Cập nhật hồ sơ thành công!' })
   } catch (err) {
-    console.error('Lỗi cập nhật:', err)
     res.status(500).json({ error: 'Lỗi cập nhật hồ sơ' })
   }
 })
 
-module.exports = router
+// GET /api/nguoi-dung/addresses - Lấy danh sách địa chỉ của user
+router.get('/addresses', async (req, res) => {
+  const userId = req.query.userId || 1;
+  try {
+    const result = await query(`
+      SELECT * FROM DiaChiNguoiDung WHERE user_id = @userId
+    `, { userId })
+    res.json(result.recordset)
+  } catch (err) {
+    res.status(500).json({ error: 'Lỗi lấy danh sách địa chỉ' })
+  }
+})
+
+// POST /api/nguoi-dung/addresses - Thêm địa chỉ mới
+router.post('/addresses', async (req, res) => {
+    const { ho_ten, so_dien_thoai, dia_chi, userId } = req.body;
+    const uId = userId || 1;
+    try {
+        const result = await query(`
+            INSERT INTO DiaChiNguoiDung (user_id, ho_ten, so_dien_thoai, dia_chi, is_default)
+            OUTPUT INSERTED.*
+            VALUES (@uId, @ho_ten, @so_dien_thoai, @dia_chi, 0)
+        `, { uId, ho_ten, so_dien_thoai, dia_chi });
+        
+        res.status(201).json(result.recordset[0]);
+    } catch (err) {
+        res.status(500).json({ error: 'Lỗi lưu địa chỉ: ' + err.message });
+    }
+});
+
+// Cập nhật địa chỉ
+router.put('/addresses/:id', async (req, res) => {
+    const { ho_ten, so_dien_thoai, dia_chi } = req.body;
+    try {
+        await query(`
+            UPDATE DiaChiNguoiDung SET
+                ho_ten = @ho_ten,
+                so_dien_thoai = @so_dien_thoai,
+                dia_chi = @dia_chi
+            WHERE id = @id
+        `, { id: req.params.id, ho_ten, so_dien_thoai, dia_chi });
+        res.json({ message: 'Cập nhật thành công!' });
+    } catch (err) {
+        res.status(500).json({ error: 'Lỗi cập nhật địa chỉ' });
+    }
+});
+
+// Xóa địa chỉ
+router.delete('/addresses/:id', async (req, res) => {
+    try {
+        await query(`DELETE FROM DiaChiNguoiDung WHERE id = @id`, { id: req.params.id });
+        res.json({ message: 'Xóa thành công!' });
+    } catch (err) {
+        res.status(500).json({ error: 'Lỗi xóa địa chỉ' });
+    }
+});
+
+module.exports = router;
