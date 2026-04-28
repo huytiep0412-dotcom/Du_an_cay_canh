@@ -128,14 +128,18 @@ CREATE TABLE BaiViet (
     ngay_cap_nhat DATETIME DEFAULT GETDATE()
 );
 
--- [Bảng 9] DanhGia: Phản hồi của khách hàng về sản phẩm
-CREATE TABLE DanhGia (
-    id INT PRIMARY KEY IDENTITY(1,1),
-    id_san_pham INT FOREIGN KEY REFERENCES SanPham(id) ON DELETE CASCADE,
-    id_nguoi_dung INT FOREIGN KEY REFERENCES NguoiDung(id),
-    so_sao INT CHECK (so_sao BETWEEN 1 AND 5),
     noi_dung NVARCHAR(MAX),
     ngay_viet DATETIME DEFAULT GETDATE()
+);
+
+-- [Bảng 10] LienHe: Thông tin liên hệ từ khách hàng
+CREATE TABLE LienHe (
+    id INT PRIMARY KEY IDENTITY(1,1),
+    ho_ten NVARCHAR(255) NOT NULL,
+    email NVARCHAR(255) NOT NULL,
+    tin_nhan NVARCHAR(MAX) NOT NULL,
+    ngay_gui DATETIME DEFAULT GETDATE(),
+    trang_thai NVARCHAR(50) DEFAULT N'Chưa xử lý' -- 'Chưa xử lý', 'Đã xử lý'
 );
 GO
 

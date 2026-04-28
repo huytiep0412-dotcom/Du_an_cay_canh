@@ -27,10 +27,14 @@ import ReviewManager from './pages/Admin/ReviewManager'
 import BugReportManager from './pages/Admin/BugReportManager'
 import PaymentConfig from './pages/Admin/ConfigManager/PaymentConfig'
 import AccountConfig from './pages/Admin/ConfigManager/AccountConfig'
+import FeedbackManager from './pages/Admin/FeedbackManager'
 import CartDrawer from './components/CartDrawer/CartDrawer'
 import Chatbot from './components/Chatbot/Chatbot'
 import MyOrdersModal from './components/MyOrdersModal/MyOrdersModal'
 import UserProfileModal from './components/UserProfileModal/UserProfileModal'
+import AboutUs from './pages/AboutUs/AboutUs'
+import Contact from './pages/Contact/Contact'
+import ExpertManager from './pages/Admin/ExpertManager'
 import { useAuth } from './context/AuthContext'
 import { useCart } from './context/CartContext'
 import './App.css'
@@ -150,6 +154,9 @@ function App() {
         <Route path="/checkout" element={<UserRoute><Checkout /></UserRoute>} />
         <Route path="/my-orders" element={<UserRoute><MyOrders /></UserRoute>} />
         <Route path="/profile" element={<UserRoute><Profile /></UserRoute>} />
+        <Route path="/about" element={<AboutUs />} />
+        <Route path="/about-us" element={<Navigate to="/about" replace />} />
+        <Route path="/contact" element={<Contact />} />
         
         {/* Route Đăng nhập/Đăng ký */}
         <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
@@ -167,6 +174,8 @@ function App() {
           <Route path="suppliers" element={<SupplierManager />} />
           <Route path="users" element={<UserManager />} />
           <Route path="reviews" element={<ReviewManager />} />
+          <Route path="experts" element={<ExpertManager />} />
+          <Route path="feedbacks" element={<FeedbackManager />} />
           <Route path="config">
             <Route index element={<Navigate to="/admin/config/payment" replace />} />
             <Route path="payment" element={<PaymentConfig />} />

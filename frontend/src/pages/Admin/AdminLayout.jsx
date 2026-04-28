@@ -4,7 +4,7 @@ import {
   FiPackage, FiLogOut, FiMenu, FiX, FiFileText, FiShoppingBag,
   FiUsers, FiStar, FiRefreshCw, FiChevronDown, FiBell,
   FiDollarSign, FiBox, FiPieChart, FiTruck, FiAlertOctagon, FiSettings,
-  FiCreditCard, FiShield
+  FiCreditCard, FiShield, FiMessageSquare
 } from 'react-icons/fi'
 import { useAuth } from '../../context/AuthContext'
 import './AdminLayout.css'
@@ -60,6 +60,7 @@ function AdminLayout() {
     if (isActive('/admin/inventory')) return 'Quản lý kho'
     if (isActive('/admin/suppliers')) return 'Nhà cung cấp'
     if (isActive('/admin/users')) return 'Quản lý người dùng'
+    if (isActive('/admin/feedbacks')) return 'Quản lý phản hồi'
     if (isActive('/admin/config/payment')) return 'Cấu hình — Thanh toán'
     if (isActive('/admin/config/accounts')) return 'Cấu hình — Tài khoản'
     if (isActive('/admin/config')) return 'Cấu hình hệ thống'
@@ -79,6 +80,8 @@ function AdminLayout() {
       links: [
         { to: '/admin/blogs', icon: <FiFileText size={18} />, label: 'Bài viết (Blog)' },
         { to: '/admin/reviews', icon: <FiStar size={18} />, label: 'Đánh giá' },
+        { to: '/admin/feedbacks', icon: <FiMessageSquare size={18} />, label: 'Phản hồi khách hàng' },
+        { to: '/admin/experts', icon: <FiUsers size={18} />, label: 'Chuyên gia' },
       ]
     },
     {
