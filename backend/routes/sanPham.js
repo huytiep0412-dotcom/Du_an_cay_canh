@@ -35,6 +35,25 @@ router.get('/', async (req, res) => {
   }
 })
 
+// GET /api/san-pham/top-rated - Lấy 2 sản phẩm có đánh giá cao nhất
+router.get('/top-rated', async (req, res) => {
+  try {
+    const result = await query(`
+      SELECT TOP 2
+        s.id, s.ten_san_pham, s.duong_dan_seo, s.gia_ban, s.diem_danh_gia_tb,
+        (SELECT TOP 1 duong_dan_anh FROM AnhSanPham 
+         WHERE id_san_pham = s.id AND la_anh_chinh = 1) AS anh_bia
+      FROM SanPham s
+      WHERE s.trang_thai NOT IN (N'Ẩn', N'Hết hàng')
+      ORDER BY s.diem_danh_gia_tb DESC, s.tong_luot_danh_gia DESC
+    `)
+    res.json(result.recordset)
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ error: 'Lỗi lấy sản phẩm nổi bật' })
+  }
+})
+
 // GET /api/san-pham/:id - Lấy 1 sản phẩm
 router.get('/:id', async (req, res) => {
   try {

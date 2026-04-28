@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { FiArrowRight, FiStar, FiPlus } from 'react-icons/fi'
 import { useCart } from '../../context/CartContext'
+import InteractiveStarRating from '../InteractiveStarRating/InteractiveStarRating'
 import './FeaturedProducts.css'
 
 const API = 'http://localhost:5000'
@@ -80,23 +81,7 @@ function FeaturedProducts() {
                 <div className="product-card__info">
                   <span className="product-card__category">{product.category || product.ten_danh_muc}</span>
                   <h3 className="product-card__name">{product.ten_san_pham}</h3>
-                  <div className="product-card__rating">
-                    <div className="product-card__stars">
-                      {[...Array(5)].map((_, i) => {
-                        const rating = product.diem_danh_gia_tb || 0
-                        return (
-                          <FiStar
-                            key={i}
-                            size={12}
-                            fill={i < Math.floor(rating) ? "#ffc107" : "none"}
-                            className={`product-card__star ${i < Math.floor(rating) ? 'product-card__star--filled' : ''}`}
-                          />
-                        )
-                      })}
-                    </div>
-                    <span className="product-card__reviews">({product.tong_luot_danh_gia || 0})</span>
-                    <span className="product-card__sold">| Đã bán {product.da_ban || 0}</span>
-                  </div>
+                  <InteractiveStarRating product={product} />
                   <div className="product-card__price-row">
                     <span className="product-card__price">{formatVND(product.gia_ban)}</span>
                     {product.gia_cu && (

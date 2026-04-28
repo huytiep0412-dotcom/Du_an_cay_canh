@@ -1,28 +1,50 @@
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { FiArrowUpRight, FiPlay, FiPlus, FiStar } from 'react-icons/fi'
+import { useCart } from '../../context/CartContext'
 import heroPlant from '../../assets/images/hero_plantt.png'
 import chineseMoney from '../../assets/images/chinese_money_plant.png'
 import hyperfresh from '../../assets/images/hyperfresh_plant.png'
 import './Hero.css'
 
-const featuredCards = [
-  {
-    id: 1,
-    name: 'Chinese Money plant',
-    rating: '4.9/5',
-    price: '$35',
-    image: chineseMoney,
-  },
-  {
-    id: 2,
-    name: 'HyperFresh plant',
-    rating: '4.9/5',
-    price: '$45',
-    image: hyperfresh,
-  },
-]
-
 function Hero() {
+  const [featuredCards, setFeaturedCards] = useState([
+    {
+      id: 1,
+      name: 'Chinese Money plant',
+      rating: '4.9/5',
+      price: '$35',
+      image: chineseMoney,
+    },
+    {
+      id: 2,
+      name: 'HyperFresh plant',
+      rating: '4.9/5',
+      price: '$45',
+      image: hyperfresh,
+    },
+  ])
+  const { addToCart } = useCart()
+
+  useEffect(() => {
+    fetch('http://localhost:5000/api/san-pham/top-rated')
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data) && data.length >= 2) {
+          const mapped = data.map((item, index) => ({
+            ...item,
+            id: item.id,
+            name: item.ten_san_pham,
+            rating: (item.diem_danh_gia_tb || 5).toFixed(1) + '/5',
+            price: item.gia_ban.toLocaleString('vi-VN') + 'đ',
+            image: item.anh_bia || (index === 0 ? chineseMoney : hyperfresh)
+          }))
+          setFeaturedCards(mapped)
+        }
+      })
+      .catch((err) => console.error('Lỗi lấy sản phẩm nổi bật:', err))
+  }, [])
+
   return (
     <section className="hero" id="hero">
       {/* Background decoration */}
@@ -74,7 +96,11 @@ function Hero() {
                 </div>
                 <span className="hero__product-price">{card.price}</span>
               </div>
-              <button className="hero__product-add" aria-label={`Add ${card.name} to cart`}>
+              <button 
+                className="hero__product-add" 
+                aria-label={`Add ${card.name} to cart`}
+                onClick={() => addToCart(card)}
+              >
                 <FiPlus size={18} />
               </button>
             </div>

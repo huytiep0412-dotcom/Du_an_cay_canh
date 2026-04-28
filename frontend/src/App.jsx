@@ -58,7 +58,7 @@ const ScrollToHash = () => {
   return null
 }
 
-// Thành phần bảo vệ route cho Người dùng (Phải đăng nhập, Admin không được vào shop)
+// Thành phần bảo vệ route cho Người dùng (Phải đăng nhập mới xem được)
 const UserRoute = ({ children }) => {
   const { currentUser, loading } = useAuth()
   
@@ -69,11 +69,7 @@ const UserRoute = ({ children }) => {
     return <Navigate to="/login" replace />
   }
 
-  // Nếu là admin, chuyển sang trang admin dashboard
-  if (currentUser.la_admin) {
-    return <Navigate to="/admin" replace />
-  }
-
+  // Admin vẫn được xem trang người dùng (không redirect về /admin)
   return children
 }
 
