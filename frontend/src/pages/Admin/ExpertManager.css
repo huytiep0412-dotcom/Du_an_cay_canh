@@ -1,0 +1,119 @@
+.expert-manager {
+  padding: 24px;
+}
+
+.manager-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.manager-header h1 {
+  font-size: 1.5rem;
+  color: var(--color-text-dark);
+}
+
+.add-btn {
+  background-color: var(--color-accent);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.add-btn:hover {
+  background-color: var(--color-primary-light);
+  transform: translateY(-2px);
+}
+
+.expert-table-container {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+
+.expert-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.expert-table th {
+  background-color: #f8fafc;
+  padding: 16px;
+  font-weight: 600;
+  color: #64748b;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.expert-table td {
+  padding: 16px;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+.table-img {
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.edit-details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.edit-details-grid input, 
+.edit-details-grid textarea {
+  font-size: 0.85rem;
+}
+
+.edit-details-grid textarea {
+  grid-column: span 2;
+  height: 60px;
+}
+
+.view-details-info p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.view-details-info strong {
+  color: var(--color-text-dark);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.actions button {
+  padding: 8px;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.edit-btn { color: #3b82f6; background: #eff6ff; }
+.edit-btn:hover { background: #dbeafe; }
+
+.delete-btn { color: #ef4444; background: #fef2f2; }
+.delete-btn:hover { background: #fee2e2; }
+
+.save-btn { color: #10b981; background: #ecfdf5; }
+.save-btn:hover { background: #d1fae5; }
+
+.cancel-btn { color: #6b7280; background: #f3f4f6; }
+.cancel-btn:hover { background: #e5e7eb; }
+
+.adding-row {
+  background-color: #f0fdf4;
+}

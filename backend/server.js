@@ -30,6 +30,9 @@ app.use('/api/bai-viet',  require('./routes/baiViet'))
 app.use('/api/kho',       require('./routes/kho'))
 app.use('/api/ocr',       require('./routes/ocr'))
 app.use('/api/thong-ke',  require('./routes/thongKe'))
+app.use('/api/contact',   require('./routes/contact'))
+app.use('/api/experts',   require('./routes/experts'))
+app.use('/api/notifications', require('./routes/notifications'))
 
 // ─── Health check ───
 app.get('/', (req, res) => {

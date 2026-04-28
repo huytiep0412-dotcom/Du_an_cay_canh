@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { FiSearch, FiShoppingCart, FiChevronDown, FiMenu, FiX, FiRefreshCw, FiLogOut, FiUser, FiShoppingBag, FiHeart } from 'react-icons/fi'
+import { FiSearch, FiShoppingCart, FiChevronDown, FiMenu, FiX, FiRefreshCw, FiLogOut, FiUser, FiShoppingBag, FiHeart, FiBell } from 'react-icons/fi'
 import { useCart } from '../../context/CartContext'
 import { useAuth } from '../../context/AuthContext'
 import './Header.css'
@@ -15,8 +15,8 @@ const navLinks = [
     to: '#',
     dropdown: true,
     children: [
-      { label: 'About us', href: '#about' },
-      { label: 'Contact', href: '#contact' },
+      { label: 'About us', to: '/about' },
+      { label: 'Contact', to: '/contact' },
     ],
   },
 ]
@@ -53,7 +53,13 @@ function Header({ onOpenOrders, onOpenProfile }) {
   const location = useLocation()
   const navigate = useNavigate()
   const { cartCount, setIsCartOpen } = useCart()
-  const { currentUser, logout } = useAuth()
+  const { currentUser, logout, token } = useAuth()
+
+  // Notification states
+  const [notifications, setNotifications] = useState([])
+  const [unreadCount, setUnreadCount] = useState(0)
+  const [showNotifications, setShowNotifications] = useState(false)
+  const notificationRef = useRef(null)
 
   // Xử lý tìm kiếm Debounce
   useEffect(() => {
@@ -78,6 +84,54 @@ function Header({ onOpenOrders, onOpenProfile }) {
     return () => clearTimeout(delayDebounceFn)
   }, [searchQuery])
 
+  // Fetch Notifications
+  useEffect(() => {
+    if (currentUser) {
+      fetchNotifications()
+      const interval = setInterval(fetchNotifications, 60000) // Cập nhật mỗi phút
+      return () => clearInterval(interval)
+    }
+  }, [currentUser])
+
+  const fetchNotifications = async () => {
+    try {
+      const res = await fetch('http://localhost:5000/api/notifications', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      })
+      const data = await res.json()
+      if (data.success) {
+        setNotifications(data.data)
+        setUnreadCount(data.data.filter(n => !n.da_doc).length)
+      }
+    } catch (err) {
+      console.error('Fetch notifications error:', err)
+    }
+  }
+
+  const markAsRead = async (id) => {
+    try {
+      await fetch(`http://localhost:5000/api/notifications/${id}/read`, {
+        method: 'PUT',
+        headers: { 'Authorization': `Bearer ${token}` }
+      })
+      fetchNotifications()
+    } catch (err) {
+      console.error('Mark as read error:', err)
+    }
+  }
+
+  const markAllAsRead = async () => {
+    try {
+      await fetch('http://localhost:5000/api/notifications/read-all', {
+        method: 'PUT',
+        headers: { 'Authorization': `Bearer ${token}` }
+      })
+      fetchNotifications()
+    } catch (err) {
+      console.error('Mark all as read error:', err)
+    }
+  }
+
   useEffect(() => {
     setIsAdmin(sessionStorage.getItem('adminAuth') === 'true')
   }, [location])
@@ -86,6 +140,9 @@ function Header({ onOpenOrders, onOpenProfile }) {
     const handleClickOutside = (e) => {
       if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
         setUserMenuOpen(false)
+      }
+      if (notificationRef.current && !notificationRef.current.contains(e.target)) {
+        setShowNotifications(false)
       }
     }
     document.addEventListener('mousedown', handleClickOutside)
@@ -247,6 +304,47 @@ function Header({ onOpenOrders, onOpenProfile }) {
             <FiShoppingCart size={20} />
             <span className="header__cart-count">{cartCount}</span>
           </button>
+
+          {/* Notification Bell */}
+          {currentUser && (
+            <div className="header__notification-wrapper" ref={notificationRef}>
+              <button 
+                className="header__action-btn header__bell-btn"
+                onClick={() => setShowNotifications(!showNotifications)}
+              >
+                <FiBell size={20} />
+                {unreadCount > 0 && <span className="header__bell-count">{unreadCount}</span>}
+              </button>
+
+              {showNotifications && (
+                <div className="header__notif-dropdown">
+                  <div className="header__notif-header">
+                    <h3>Thông báo</h3>
+                    {unreadCount > 0 && (
+                      <button onClick={markAllAsRead}>Đánh dấu đã đọc hết</button>
+                    )}
+                  </div>
+                  <div className="header__notif-list">
+                    {notifications.length > 0 ? (
+                      notifications.map(n => (
+                        <div 
+                          key={n.id} 
+                          className={`header__notif-item ${!n.da_doc ? 'unread' : ''}`}
+                          onClick={() => markAsRead(n.id)}
+                        >
+                          <div className="notif-title">{n.tieu_de}</div>
+                          <div className="notif-content">{n.noi_dung}</div>
+                          <div className="notif-time">{new Date(n.ngay_tao).toLocaleString('vi-VN')}</div>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="header__notif-empty">Không có thông báo mới</div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
           {currentUser || isAdmin ? (
             <div className="header__user-menu" ref={userMenuRef}>

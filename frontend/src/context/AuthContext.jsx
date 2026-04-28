@@ -6,6 +6,7 @@ export const useAuth = () => useContext(AuthContext)
 
 export const AuthProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null)
+  const [token, setToken] = useState(sessionStorage.getItem('token') || null)
   const [loading, setLoading] = useState(true)
   
   // Kiểm tra Session khi khởi tạo ứng dụng (Thay localStorage bằng sessionStorage)
@@ -23,6 +24,9 @@ export const AuthProvider = ({ children }) => {
         sessionStorage.removeItem('currentUser')
       }
     }
+    const storedToken = sessionStorage.getItem('token')
+    if (storedToken) setToken(storedToken)
+    
     setLoading(false)
   }, [])
 
@@ -30,18 +34,20 @@ export const AuthProvider = ({ children }) => {
     setCurrentUser(user)
     sessionStorage.setItem('currentUser', JSON.stringify(user))
     if (user.token) {
+      setToken(user.token)
       sessionStorage.setItem('token', user.token)
     }
   }
 
   const logout = () => {
     setCurrentUser(null)
+    setToken(null)
     sessionStorage.removeItem('currentUser')
     sessionStorage.removeItem('token')
   }
 
   return (
-    <AuthContext.Provider value={{ currentUser, login, logout, loading }}>
+    <AuthContext.Provider value={{ currentUser, token, login, logout, loading }}>
       {children}
     </AuthContext.Provider>
   )

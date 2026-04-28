@@ -70,6 +70,12 @@ router.get('/my-orders', verifyToken, async (req, res) => {
               );
               order.trang_thai_don_hang = 'Chờ xác nhận';
               console.log(`✅ Tự động cập nhật PAID cho đơn #${order.id} khi tải danh sách`);
+              
+              // Thông báo thanh toán thành công
+              await query(`
+                INSERT INTO ThongBao (id_nguoi_dung, tieu_de, noi_dung, loai, ngay_tao)
+                VALUES (@userId, N'Thanh toán thành công', N'Đơn hàng #${order.id} đã được thanh toán thành công qua PayOS.', 'DonHang', GETUTCDATE())
+              `, { userId });
             }
           } catch (e) {
             // Lỗi thì thôi, do link chưa tạo hoặc hết hạn
@@ -139,6 +145,16 @@ router.post('/checkout', verifyToken, async (req, res) => {
     }
 
     await transaction.commit()
+
+    // --- THÊM THÔNG BÁO TỰ ĐỘNG ---
+    try {
+      await query(`
+        INSERT INTO ThongBao (id_nguoi_dung, tieu_de, noi_dung, loai, ngay_tao)
+        VALUES (@userId, N'Đặt hàng thành công', N'Đơn hàng #${orderId} của bạn đã được khởi tạo thành công.', 'DonHang', GETUTCDATE())
+      `, { userId })
+    } catch (notifErr) {
+      console.error('Lỗi tạo thông báo checkout:', notifErr)
+    }
 
     // 5. Nếu là chuyển khoản -> Tạo link PayOS
     if (phuong_thuc_thanh_toan === 'Chuyển khoản') {
@@ -225,6 +241,20 @@ router.put('/:id/status', async (req, res) => {
 
     if (result.rowsAffected[0] === 0) {
       return res.status(404).json({ error: 'Không tìm thấy đơn hàng' })
+    }
+
+    // --- THÊM THÔNG BÁO CẬP NHẬT TRẠNG THÁI ---
+    try {
+      const orderInfo = await query("SELECT id_nguoi_dung FROM DonHang WHERE id = @id", { id })
+      if (orderInfo.recordset.length > 0) {
+        const userId = orderInfo.recordset[0].id_nguoi_dung
+        await query(`
+          INSERT INTO ThongBao (id_nguoi_dung, tieu_de, noi_dung, loai, ngay_tao)
+          VALUES (@userId, N'Cập nhật đơn hàng', N'Đơn hàng #${id} đã được chuyển sang trạng thái: ${status}', 'DonHang', GETUTCDATE())
+        `, { userId })
+      }
+    } catch (notifErr) {
+      console.error('Lỗi tạo thông báo cập nhật status:', notifErr)
     }
 
     res.json({ success: true, message: 'Cập nhật trạng thái thành công' })
