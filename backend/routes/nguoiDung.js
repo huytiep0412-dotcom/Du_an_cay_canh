@@ -64,31 +64,35 @@ router.get('/profile/:id', async (req, res) => {
 router.put('/profile/:id', async (req, res) => {
   const { ho_ten, so_dien_thoai, dia_chi, anh_dai_dien, so_cccd, ngay_sinh, gioi_tinh, que_quan } = req.body
   try {
+    // Không lưu Base64 vào DB (quá lớn), chỉ lưu nếu là URL
+    const anhToSave = (anh_dai_dien && !anh_dai_dien.startsWith('data:')) ? anh_dai_dien : null
+
     await query(`
       UPDATE NguoiDung SET
-        ho_ten = ISNULL(@ho_ten, ho_ten),
-        so_dien_thoai = ISNULL(@so_dien_thoai, so_dien_thoai),
-        dia_chi = ISNULL(@dia_chi, dia_chi),
-        anh_dai_dien = ISNULL(@anh_dai_dien, anh_dai_dien),
-        so_cccd = ISNULL(@so_cccd, so_cccd),
-        ngay_sinh = ISNULL(@ngay_sinh, ngay_sinh),
-        gioi_tinh = ISNULL(@gioi_tinh, gioi_tinh),
-        que_quan = ISNULL(@que_quan, que_quan)
+        ho_ten         = CASE WHEN @ho_ten IS NOT NULL THEN @ho_ten ELSE ho_ten END,
+        so_dien_thoai  = CASE WHEN @so_dien_thoai IS NOT NULL THEN @so_dien_thoai ELSE so_dien_thoai END,
+        dia_chi        = CASE WHEN @dia_chi IS NOT NULL THEN @dia_chi ELSE dia_chi END,
+        anh_dai_dien   = CASE WHEN @anh_dai_dien IS NOT NULL THEN @anh_dai_dien ELSE anh_dai_dien END,
+        so_cccd        = CASE WHEN @so_cccd IS NOT NULL THEN @so_cccd ELSE so_cccd END,
+        ngay_sinh      = CASE WHEN @ngay_sinh IS NOT NULL THEN @ngay_sinh ELSE ngay_sinh END,
+        gioi_tinh      = CASE WHEN @gioi_tinh IS NOT NULL THEN @gioi_tinh ELSE gioi_tinh END,
+        que_quan       = CASE WHEN @que_quan IS NOT NULL THEN @que_quan ELSE que_quan END
       WHERE id = @id
-    `, { 
-      id: req.params.id, 
-      ho_ten: ho_ten || null, 
-      so_dien_thoai: so_dien_thoai || null, 
-      dia_chi: dia_chi || null,
-      anh_dai_dien: anh_dai_dien || null,
-      so_cccd: so_cccd || null,
-      ngay_sinh: ngay_sinh || null,
-      gioi_tinh: gioi_tinh || null,
-      que_quan: que_quan || null
+    `, {
+      id: req.params.id,
+      ho_ten:         ho_ten          ? ho_ten.trim()          : null,
+      so_dien_thoai:  so_dien_thoai   ? so_dien_thoai.replace(/\s/g, '') : null,
+      dia_chi:        dia_chi         ? dia_chi.trim()         : null,
+      anh_dai_dien:   anhToSave,
+      so_cccd:        so_cccd         ? so_cccd.trim()         : null,
+      ngay_sinh:      ngay_sinh       ? ngay_sinh              : null,
+      gioi_tinh:      gioi_tinh       ? gioi_tinh              : null,
+      que_quan:       que_quan        ? que_quan.trim()        : null,
     })
     res.json({ message: 'Cập nhật hồ sơ thành công!' })
   } catch (err) {
-    res.status(500).json({ error: 'Lỗi cập nhật hồ sơ' })
+    console.error('Lỗi cập nhật hồ sơ:', err)
+    res.status(500).json({ error: 'Lỗi cập nhật hồ sơ: ' + err.message })
   }
 })
 

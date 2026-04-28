@@ -8,15 +8,6 @@ import '../Admin/ProductManager.css'
 
 const generateId = () => 'NCC' + String(Date.now()).slice(-4) + Math.random().toString(36).slice(-2).toUpperCase()
 
-const SAMPLE = [
-  { id: 'NCC001', name: 'Vườn Hoa Đà Lạt', contact: 'Nguyễn Minh Tú', phone: '0901234567', email: 'info@vuonhoadalat.vn', address: '45 Trần Phú, Đà Lạt, Lâm Đồng', products: 'Sen đá, Xương rồng, Hoa chậu', status: 'Hoạt động', totalOrders: 24, totalSpent: 45000000, lastOrder: '2026-04-05', note: 'Nhà cung cấp chính mảng sen đá và xương rồng' },
-  { id: 'NCC002', name: 'Trang trại Cây Xanh Bình Dương', contact: 'Trần Văn Hùng', phone: '0912345678', email: 'cayxanhbd@gmail.com', address: '123 Quốc lộ 13, Thủ Dầu Một, Bình Dương', products: 'Monstera, Trầu Bà, Cây phong thủy', status: 'Hoạt động', totalOrders: 18, totalSpent: 62000000, lastOrder: '2026-04-01', note: 'Chất lượng tốt, giao hàng đúng hẹn' },
-  { id: 'NCC003', name: 'Cây Cảnh Sài Gòn', contact: 'Lê Thị Hương', phone: '0923456789', email: 'caycanhsg@email.com', address: '789 Nguyễn Văn Linh, Q.7, TP.HCM', products: 'Lan Hồ Điệp, Bonsai, Cây văn phòng', status: 'Hoạt động', totalOrders: 12, totalSpent: 38000000, lastOrder: '2026-04-08', note: '' },
-  { id: 'NCC004', name: 'Vật tư Nông nghiệp Phú Thọ', contact: 'Phạm Đức Anh', phone: '0934567890', email: 'vattupt@email.com', address: '56 Lê Hồng Phong, TP.Việt Trì, Phú Thọ', products: 'Chậu, Đất trồng, Phân bón', status: 'Hoạt động', totalOrders: 8, totalSpent: 15000000, lastOrder: '2026-03-20', note: 'Cung cấp vật tư phụ kiện' },
-  { id: 'NCC005', name: 'Hoa Kiểng Miền Tây', contact: 'Võ Thanh Tâm', phone: '0945678901', email: 'hoakiengmt@email.com', address: '321 Trần Hưng Đạo, Cần Thơ', products: 'Kim Tiền, Phát Tài, Lưỡi Hổ', status: 'Tạm ngưng', totalOrders: 6, totalSpent: 18000000, lastOrder: '2026-02-15', note: 'Tạm ngưng do hết mùa vụ' },
-  { id: 'NCC006', name: 'Green Garden Import', contact: 'David Nguyễn', phone: '0956789012', email: 'david@greengarden.vn', address: '99 Pasteur, Q.1, TP.HCM', products: 'Cây nhập khẩu, Giống cây mới', status: 'Hoạt động', totalOrders: 4, totalSpent: 85000000, lastOrder: '2026-04-06', note: 'Nhập khẩu cây từ Hà Lan, Thái Lan' },
-]
-
 const STATUS_COLORS = {
   'Hoạt động': { bg: '#e8f5e9', color: '#4caf50' },
   'Tạm ngưng': { bg: '#fff3e0', color: '#e65100' },
@@ -25,8 +16,23 @@ const STATUS_COLORS = {
 
 const formatPrice = (n) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(n)
 
+const STORAGE_KEY = 'aether_suppliers'
+
+function loadSuppliers() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY)
+    return saved ? JSON.parse(saved) : []
+  } catch {
+    return []
+  }
+}
+
+function saveSuppliers(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+}
+
 function SupplierManager() {
-  const [data, setData] = useState(SAMPLE)
+  const [data, setData] = useState(loadSuppliers)
   const [searchQuery, setSearchQuery] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
   const [perPage] = useState(10)
@@ -56,10 +62,14 @@ function SupplierManager() {
 
   const handleSave = (item) => {
     if (modal.mode === 'add') {
-      setData(prev => [item, ...prev])
+      const updated = [item, ...data]
+      setData(updated)
+      saveSuppliers(updated)
       showToast('Đã thêm nhà cung cấp!')
     } else {
-      setData(prev => prev.map(d => d.id === item.id ? item : d))
+      const updated = data.map(d => d.id === item.id ? item : d)
+      setData(updated)
+      saveSuppliers(updated)
       showToast('Đã cập nhật nhà cung cấp!')
     }
     setModal({ open: false, mode: 'view', item: null })
@@ -67,7 +77,9 @@ function SupplierManager() {
 
   const handleDelete = (id) => {
     if (!window.confirm('Xóa nhà cung cấp này?')) return
-    setData(prev => prev.filter(d => d.id !== id))
+    const updated = data.filter(d => d.id !== id)
+    setData(updated)
+    saveSuppliers(updated)
     showToast('Đã xóa nhà cung cấp!')
   }
 

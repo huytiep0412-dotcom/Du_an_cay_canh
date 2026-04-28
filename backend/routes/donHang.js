@@ -53,37 +53,6 @@ router.get('/my-orders', verifyToken, async (req, res) => {
 
     let orders = result.recordset;
 
-    // TỰ ĐỘNG CẬP NHẬT TRẠNG THÁI CHO CÁC ĐƠN "CHỜ THANH TOÁN"
-    if (payos) {
-      for (let order of orders) {
-        if (order.trang_thai_don_hang === 'Chờ thanh toán' && order.PayOSOrderCode) {
-          try {
-            const paymentInfo = await payos.paymentRequests.get(order.PayOSOrderCode);
-            if (paymentInfo.status === 'PAID' || paymentInfo.status === 'paid') {
-              await query(
-                `UPDATE DonHang SET 
-                  trang_thai_don_hang = N'Chờ xác nhận', 
-                  PaymentStatus = 'Paid', 
-                  PaymentDate = GETUTCDATE() 
-                 WHERE id = @id`, 
-                { id: order.id }
-              );
-              order.trang_thai_don_hang = 'Chờ xác nhận';
-              console.log(`✅ Tự động cập nhật PAID cho đơn #${order.id} khi tải danh sách`);
-              
-              // Thông báo thanh toán thành công
-              await query(`
-                INSERT INTO ThongBao (id_nguoi_dung, tieu_de, noi_dung, loai, ngay_tao)
-                VALUES (@userId, N'Thanh toán thành công', N'Đơn hàng #${order.id} đã được thanh toán thành công qua PayOS.', 'DonHang', GETUTCDATE())
-              `, { userId });
-            }
-          } catch (e) {
-            // Lỗi thì thôi, do link chưa tạo hoặc hết hạn
-          }
-        }
-      }
-    }
-
     res.json(orders)
   } catch (err) {
     console.error('Fetch My Orders Error:', err)
@@ -185,10 +154,11 @@ router.post('/checkout', verifyToken, async (req, res) => {
 
         const paymentLinkResponse = await payos.paymentRequests.create(body);
 
-        // Lưu cả mã và link vào DB
-        await query("UPDATE DonHang SET PayOSOrderCode = @code, PayOSCheckoutUrl = @url WHERE id = @id", { 
+        // Lưu cả mã, link và QR code vào DB
+        await query("UPDATE DonHang SET PayOSOrderCode = @code, PayOSCheckoutUrl = @url, PayOSQrCode = @qrCode WHERE id = @id", { 
           code: paymentLinkResponse.orderCode, 
           url: paymentLinkResponse.checkoutUrl,
+          qrCode: paymentLinkResponse.qrCode || '',
           id: orderId 
         });
 
@@ -285,17 +255,25 @@ router.get('/vouchers', async (req, res) => {
 router.get('/checkout-data', async (req, res) => {
   const userId = req.query.userId || 1;
   try {
-    const userRes = await query(`SELECT ho_ten, so_dien_thoai, dia_chi FROM NguoiDung WHERE id = @userId`, { userId })
-    const voucherRes = await query(`SELECT * FROM Vouchers WHERE ngay_het_han > GETDATE()`)
-    
+    const userRes = await query(
+      `SELECT ho_ten, so_dien_thoai, dia_chi, so_cccd, ngay_sinh, gioi_tinh, que_quan
+       FROM NguoiDung WHERE id = @userId`,
+      { userId }
+    )
+    const voucherRes = await query(`
+      SELECT * FROM Vouchers 
+      WHERE ngay_het_han > GETDATE() OR ngay_ket_thuc > GETDATE()
+    `).catch(() => ({ recordset: [] }))
+
     res.json({
       user: userRes.recordset[0],
       vouchers: voucherRes.recordset,
       shippingFee: 15000,
-      deliveryDate: "29 Th04 - 06 Th05"
+      deliveryDate: "3-5 ngày làm việc"
     })
   } catch (err) {
-    res.status(500).json({ error: 'Lỗi lấy dữ liệu checkout' })
+    console.error('Lỗi checkout-data:', err.message)
+    res.status(500).json({ error: 'Lỗi lấy dữ liệu checkout', detail: err.message })
   }
 })
 
@@ -411,10 +389,18 @@ router.post('/create-payment-link', async (req, res) => {
     const order = result.recordset[0];
     const totalAmount = order.tong_tien_hang || order.tong_tien;
 
-    // NẾU ĐÃ CÓ LINK TRONG DB THÌ TRẢ VỀ LUÔN
-    if (order.PayOSCheckoutUrl) {
+    // NẾU ĐÃ CÓ LINK TRONG DB THÌ LẤY LẠI TỪ PAYOS
+    if (order.PayOSOrderCode) {
       console.log(`♻️ Dùng lại link cũ cho đơn #${orderId}`);
-      return res.json({ checkoutUrl: order.PayOSCheckoutUrl, orderCode: order.PayOSOrderCode });
+      try {
+        const paymentInfo = await payos.paymentRequests.get(order.PayOSOrderCode);
+        // Gắn thêm qrCode từ DB vì paymentRequests.get không trả về qrCode
+        paymentInfo.qrCode = order.PayOSQrCode || '';
+        return res.json(paymentInfo);
+      } catch (e) {
+        console.error("Lỗi lấy lại link PayOS:", e);
+        // Nếu lỗi (ví dụ hết hạn), tạo mới bỏ qua
+      }
     }
 
     // Nếu chưa có, tạo mới
@@ -433,9 +419,10 @@ router.post('/create-payment-link', async (req, res) => {
     const paymentLinkResponse = await payos.paymentRequests.create(body);
 
     // Cập nhật vào DB
-    await query("UPDATE DonHang SET PayOSOrderCode = @code, PayOSCheckoutUrl = @url WHERE id = @id", { 
+    await query("UPDATE DonHang SET PayOSOrderCode = @code, PayOSCheckoutUrl = @url, PayOSQrCode = @qrCode WHERE id = @id", { 
       code: paymentLinkResponse.orderCode, 
       url: paymentLinkResponse.checkoutUrl,
+      qrCode: paymentLinkResponse.qrCode || '',
       id: orderId 
     });
 

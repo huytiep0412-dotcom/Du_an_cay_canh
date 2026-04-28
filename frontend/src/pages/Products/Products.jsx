@@ -4,6 +4,7 @@ import { FiChevronLeft, FiChevronRight, FiSearch, FiStar, FiPlus } from 'react-i
 import { useCart } from '../../context/CartContext'
 import './Products.css'
 import '../../components/FeaturedProducts/FeaturedProducts.css'
+import InteractiveStarRating from '../../components/InteractiveStarRating/InteractiveStarRating'
 
 const API_BASE = 'http://localhost:5000/api'
 
@@ -252,23 +253,7 @@ function Products() {
                       <div className="product-card__info">
                         <span className="product-card__category">{product.category}</span>
                         <h3 className="product-card__name">{product.ten_san_pham}</h3>
-                        <div className="product-card__rating">
-                          <div className="product-card__stars">
-                            {[...Array(5)].map((_, i) => {
-                              const rating = product.diem_danh_gia_tb || 0
-                              return (
-                                <FiStar
-                                  key={i}
-                                  size={12}
-                                  fill={i < Math.floor(rating) ? "var(--color-accent)" : "none"}
-                                  className={`product-card__star ${i < Math.floor(rating) ? 'product-card__star--filled' : ''}`}
-                                />
-                              )
-                            })}
-                          </div>
-                          <span className="product-card__reviews">({product.tong_luot_danh_gia || 0})</span>
-                          <span className="product-card__sold">| Đã bán {product.da_ban || 0}</span>
-                        </div>
+                        <InteractiveStarRating product={product} />
                         <div className="product-card__price-row">
                           <span className="product-card__price">{formatVND(product.gia_ban)}</span>
                           {product.gia_cu && (

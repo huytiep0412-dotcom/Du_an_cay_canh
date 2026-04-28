@@ -20,40 +20,65 @@ GO
 
 -- 2. XOÁ CÁC BẢNG CŨ (Để đảm bảo tính nhất quán khi chạy lại script)
 -- Thứ tự xoá quan trọng để tránh lỗi Foreign Key
+IF OBJECT_ID('ChiTietDonHang', 'U') IS NOT NULL DROP TABLE ChiTietDonHang;
 IF OBJECT_ID('DanhGia', 'U') IS NOT NULL DROP TABLE DanhGia;
 IF OBJECT_ID('BaiViet', 'U') IS NOT NULL DROP TABLE BaiViet;
-IF OBJECT_ID('DanhMucBlog', 'U') IS NOT NULL DROP TABLE DanhMucBlog;
-IF OBJECT_ID('ChiTietDonHang', 'U') IS NOT NULL DROP TABLE ChiTietDonHang;
+IF OBJECT_ID('ThongBao', 'U') IS NOT NULL DROP TABLE ThongBao;
+IF OBJECT_ID('PhanHoiKhachHang', 'U') IS NOT NULL DROP TABLE PhanHoiKhachHang;
+IF OBJECT_ID('LienHe', 'U') IS NOT NULL DROP TABLE LienHe;
 IF OBJECT_ID('DonHang', 'U') IS NOT NULL DROP TABLE DonHang;
 IF OBJECT_ID('AnhSanPham', 'U') IS NOT NULL DROP TABLE AnhSanPham;
 IF OBJECT_ID('SanPham', 'U') IS NOT NULL DROP TABLE SanPham;
+IF OBJECT_ID('DanhMucBlog', 'U') IS NOT NULL DROP TABLE DanhMucBlog;
 IF OBJECT_ID('DanhMuc', 'U') IS NOT NULL DROP TABLE DanhMuc;
+IF OBJECT_ID('DiaChiNguoiDung', 'U') IS NOT NULL DROP TABLE DiaChiNguoiDung;
 IF OBJECT_ID('NguoiDung', 'U') IS NOT NULL DROP TABLE NguoiDung;
+IF OBJECT_ID('Vouchers', 'U') IS NOT NULL DROP TABLE Vouchers;
+IF OBJECT_ID('ChuyenGia', 'U') IS NOT NULL DROP TABLE ChuyenGia;
+IF OBJECT_ID('TaiKhoanThuHuong', 'U') IS NOT NULL DROP TABLE TaiKhoanThuHuong;
 GO
 
 -- 3. ĐỊNH NGHĨA CÁC BẢNG VỚI ĐẦY ĐỦ CÁC TRƯỜNG TRONG DỰ ÁN
 
 -- [Bảng 1] NguoiDung: Quản lý khách hàng và nhân viên/admin
 CREATE TABLE NguoiDung (
+    id              INT PRIMARY KEY IDENTITY(1,1),
+    email           NVARCHAR(255) UNIQUE NOT NULL,
+    mat_khau_hash   NVARCHAR(255) NOT NULL,
+    ho_ten          NVARCHAR(255) NOT NULL,
+    so_dien_thoai   NVARCHAR(20),
+    vai_tro         NVARCHAR(50)  DEFAULT N'Khách hàng', -- 'Khách hàng', 'Admin', 'Admin Tổng'
+    la_admin        BIT           DEFAULT 0,              -- 1 = Admin, 0 = Khách hàng
+    anh_dai_dien    NVARCHAR(500),
+    dang_hoat_dong  BIT           DEFAULT 1,
+    -- Thông tin hồ sơ cá nhân
+    dia_chi         NVARCHAR(500),                        -- Địa chỉ nhận hàng mặc định
+    so_cccd         NVARCHAR(20),                         -- Số căn cước công dân
+    ngay_sinh       DATE,                                 -- Ngày sinh
+    gioi_tinh       NVARCHAR(10),                         -- 'Nam', 'Nữ'
+    que_quan        NVARCHAR(500),                        -- Nguyên quán
+    ngay_tao        DATETIME      DEFAULT GETDATE()
+);
+
+-- [Bảng 2] DiaChiNguoiDung: Danh bạ địa chỉ giao hàng của người dùng
+CREATE TABLE DiaChiNguoiDung (
     id INT PRIMARY KEY IDENTITY(1,1),
-    email NVARCHAR(255) UNIQUE NOT NULL,
-    mat_khau_hash NVARCHAR(255) NOT NULL,
+    user_id INT FOREIGN KEY REFERENCES NguoiDung(id) ON DELETE CASCADE,
     ho_ten NVARCHAR(255) NOT NULL,
-    so_dien_thoai NVARCHAR(20),
-    vai_tro NVARCHAR(50) DEFAULT N'Khách hàng', -- 'Khách hàng', 'Admin', 'Admin Tổng'
-    anh_dai_dien NVARCHAR(500),
-    dang_hoat_dong BIT DEFAULT 1,
+    so_dien_thoai NVARCHAR(20) NOT NULL,
+    dia_chi NVARCHAR(500) NOT NULL,
+    is_default BIT DEFAULT 0,
     ngay_tao DATETIME DEFAULT GETDATE()
 );
 
--- [Bảng 2] DanhMuc: Phân loại sản phẩm
+-- [Bảng 3] DanhMuc: Phân loại sản phẩm
 CREATE TABLE DanhMuc (
     id INT PRIMARY KEY IDENTITY(1,1),
     ten_danh_muc NVARCHAR(255) NOT NULL,
     duong_dan_seo NVARCHAR(255) UNIQUE NOT NULL
 );
 
--- [Bảng 3] SanPham: Thông tin chi tiết sản phẩm
+-- [Bảng 4] SanPham: Thông tin chi tiết sản phẩm
 CREATE TABLE SanPham (
     id INT PRIMARY KEY IDENTITY(1,1),
     ten_san_pham NVARCHAR(255) NOT NULL,
@@ -78,7 +103,7 @@ CREATE TABLE SanPham (
     ngay_cap_nhat DATETIME DEFAULT GETDATE()
 );
 
--- [Bảng 4] AnhSanPham: Hình ảnh chi tiết cho từng sản phẩm
+-- [Bảng 5] AnhSanPham: Hình ảnh chi tiết cho từng sản phẩm
 CREATE TABLE AnhSanPham (
     id INT PRIMARY KEY IDENTITY(1,1),
     id_san_pham INT FOREIGN KEY REFERENCES SanPham(id) ON DELETE CASCADE,
@@ -86,7 +111,7 @@ CREATE TABLE AnhSanPham (
     la_anh_chinh BIT DEFAULT 0
 );
 
--- [Bảng 5] DonHang: Thông tin đơn đặt hàng
+-- [Bảng 6] DonHang: Thông tin đơn đặt hàng
 CREATE TABLE DonHang (
     id INT PRIMARY KEY IDENTITY(1,1),
     id_nguoi_dung INT FOREIGN KEY REFERENCES NguoiDung(id),
@@ -94,10 +119,15 @@ CREATE TABLE DonHang (
     dia_chi_giao_hang NVARCHAR(500) NOT NULL,
     phuong_thuc_thanh_toan NVARCHAR(50) DEFAULT 'COD', -- 'COD', 'VietQR', 'Chuyển khoản'
     trang_thai_don_hang NVARCHAR(50) DEFAULT N'Chờ xác nhận',
+    PayOSOrderCode BIGINT,
+    PayOSCheckoutUrl NVARCHAR(500),
+    PayOSQrCode NVARCHAR(MAX),
+    PaymentStatus VARCHAR(50),
+    PaymentDate DATETIME,
     ngay_dat DATETIME DEFAULT GETDATE()
 );
 
--- [Bảng 6] ChiTietDonHang: Sản phẩm trong mỗi đơn hàng
+-- [Bảng 7] ChiTietDonHang: Sản phẩm trong mỗi đơn hàng
 CREATE TABLE ChiTietDonHang (
     id INT PRIMARY KEY IDENTITY(1,1),
     id_don_hang INT FOREIGN KEY REFERENCES DonHang(id) ON DELETE CASCADE,
@@ -106,13 +136,13 @@ CREATE TABLE ChiTietDonHang (
     gia_don_vi DECIMAL(18,2) NOT NULL
 );
 
--- [Bảng 7] DanhMucBlog: Phân loại bài viết
+-- [Bảng 8] DanhMucBlog: Phân loại bài viết
 CREATE TABLE DanhMucBlog (
     id INT PRIMARY KEY IDENTITY(1,1),
     ten NVARCHAR(255) NOT NULL
 );
 
--- [Bảng 8] BaiViet: Tin tức, hướng dẫn chăm sóc cây
+-- [Bảng 9] BaiViet: Tin tức, hướng dẫn chăm sóc cây
 CREATE TABLE BaiViet (
     id INT PRIMARY KEY IDENTITY(1,1),
     ma_bai_viet NVARCHAR(50) UNIQUE,
@@ -128,18 +158,76 @@ CREATE TABLE BaiViet (
     ngay_cap_nhat DATETIME DEFAULT GETDATE()
 );
 
+-- [Bảng 10] DanhGia: Đánh giá sản phẩm từ khách hàng
+CREATE TABLE DanhGia (
+    id INT PRIMARY KEY IDENTITY(1,1),
+    id_san_pham INT FOREIGN KEY REFERENCES SanPham(id) ON DELETE CASCADE,
+    id_nguoi_dung INT FOREIGN KEY REFERENCES NguoiDung(id),
+    so_sao INT CHECK (so_sao BETWEEN 1 AND 5),
     noi_dung NVARCHAR(MAX),
     ngay_viet DATETIME DEFAULT GETDATE()
 );
 
--- [Bảng 10] LienHe: Thông tin liên hệ từ khách hàng
-CREATE TABLE LienHe (
+-- [Bảng 11] PhanHoiKhachHang: Liên hệ/Feedback từ khách hàng
+CREATE TABLE PhanHoiKhachHang (
     id INT PRIMARY KEY IDENTITY(1,1),
     ho_ten NVARCHAR(255) NOT NULL,
     email NVARCHAR(255) NOT NULL,
     tin_nhan NVARCHAR(MAX) NOT NULL,
     ngay_gui DATETIME DEFAULT GETDATE(),
-    trang_thai NVARCHAR(50) DEFAULT N'Chưa xử lý' -- 'Chưa xử lý', 'Đã xử lý'
+    trang_thai NVARCHAR(50) DEFAULT N'Chờ phản hồi',
+    phan_hoi_admin NVARCHAR(MAX),
+    ngay_phan_hoi DATETIME
+);
+
+-- [Bảng 12] ThongBao: Thông báo gửi đến người dùng
+CREATE TABLE ThongBao (
+    id INT PRIMARY KEY IDENTITY(1,1),
+    id_nguoi_dung INT FOREIGN KEY REFERENCES NguoiDung(id) ON DELETE CASCADE,
+    tieu_de NVARCHAR(255) NOT NULL,
+    noi_dung NVARCHAR(MAX) NOT NULL,
+    loai NVARCHAR(50) DEFAULT 'HeThong', -- 'DonHang', 'HeThong', 'KhuyenMai'
+    da_doc BIT DEFAULT 0,
+    ngay_tao DATETIME DEFAULT GETDATE()
+);
+
+-- [Bảng 13] Vouchers: Mã giảm giá
+CREATE TABLE Vouchers (
+    id INT PRIMARY KEY IDENTITY(1,1),
+    ma_voucher NVARCHAR(50) UNIQUE NOT NULL,
+    mo_ta NVARCHAR(255),
+    loai_giam_gia NVARCHAR(50) DEFAULT 'PhanTram', -- 'PhanTram', 'TienMat'
+    gia_tri DECIMAL(18,2) NOT NULL,
+    gia_tri_don_hang_toi_thieu DECIMAL(18,2) DEFAULT 0,
+    giam_toi_da DECIMAL(18,2),
+    so_luong INT DEFAULT 0,
+    ngay_bat_dau DATETIME DEFAULT GETDATE(),
+    ngay_ket_thuc DATETIME,
+    trang_thai BIT DEFAULT 1
+);
+
+-- [Bảng 14] ChuyenGia: Danh sách chuyên gia
+CREATE TABLE ChuyenGia (
+    id INT PRIMARY KEY IDENTITY(1,1),
+    ho_ten NVARCHAR(255) NOT NULL,
+    vai_tro NVARCHAR(100),
+    hinh_anh NVARCHAR(500),
+    mo_ta NVARCHAR(MAX),
+    kinh_nghiem NVARCHAR(100),
+    chuyen_mon NVARCHAR(255),
+    email NVARCHAR(255),
+    social_fb NVARCHAR(255),
+    social_ig NVARCHAR(255)
+);
+
+-- [Bảng 15] TaiKhoanThuHuong: Tài khoản ngân hàng nhận tiền
+CREATE TABLE TaiKhoanThuHuong (
+    id INT PRIMARY KEY IDENTITY(1,1),
+    ten_ngan_hang NVARCHAR(255) NOT NULL,
+    so_tai_khoan NVARCHAR(50) NOT NULL,
+    chu_tai_khoan NVARCHAR(255) NOT NULL,
+    is_mac_dinh BIT DEFAULT 0,
+    trang_thai BIT DEFAULT 1
 );
 GO
 
@@ -192,7 +280,11 @@ INSERT INTO AnhSanPham (id_san_pham, duong_dan_anh, la_anh_chinh)
 SELECT s.id, b.img, 1
 FROM SanPham s
 JOIN @BulkPlants b ON s.ma_sku = b.sku;
+GO
 
+-- Chèn Tài khoản thụ hưởng mẫu (Hỗ trợ PayOS / VietQR)
+INSERT INTO TaiKhoanThuHuong (ten_ngan_hang, so_tai_khoan, chu_tai_khoan, is_mac_dinh, trang_thai) VALUES 
+(N'MB Bank', '0366448294', N'Aether Shop', 1, 1);
 GO
 
 -- 5. KIỂM TRA SAU KHI CHÈN

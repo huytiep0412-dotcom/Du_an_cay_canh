@@ -159,7 +159,8 @@ function Profile() {
         if (login) login({ ...currentUser, ...formData })
         setTimeout(() => setMessage({ type: '', text: '' }), 3000)
       } else {
-        setMessage({ type: 'error', text: 'Lỗi từ phía máy chủ' })
+        const errData = await res.json().catch(() => ({}))
+        setMessage({ type: 'error', text: errData.error || 'Lỗi từ phía máy chủ' })
       }
     } catch (err) {
       setMessage({ type: 'error', text: `Lỗi kết nối: ${err.message}` })
@@ -281,10 +282,7 @@ function Profile() {
                     <input 
                       type="text" 
                       value={formData.ho_ten} 
-                      onChange={e => {
-                        const val = e.target.value.replace(/\b\w/g, char => char.toUpperCase());
-                        setFormData({...formData, ho_ten: val})
-                      }} 
+                      onChange={e => setFormData({...formData, ho_ten: e.target.value})} 
                       placeholder="Nguyễn Văn A"
                     />
                   </div>
@@ -367,6 +365,37 @@ function Profile() {
                       placeholder="Số nhà, tên đường..." 
                       value={addrQue.chi_tiet}
                       onChange={e => setAddrQue({...addrQue, chi_tiet: e.target.value})}
+                    />
+                  </div>
+                </div>
+
+                {/* PHẦN ĐỊA CHỈ NHẬN HÀNG */}
+                <div className="address-sub-section">
+                  <p className="sub-label"><FiMapPin /> Địa chỉ hiện tại (Giao hàng)</p>
+                  <div className="address-grid-v3">
+                    <input 
+                      list="provinces-list" 
+                      placeholder="Tỉnh/Thành phố" 
+                      value={addrNhan.tinh}
+                      onChange={e => handleProvinceChange(e.target.value, 'nhan')}
+                    />
+                    <input 
+                      list="districts-nhan" 
+                      placeholder="Quận/Huyện" 
+                      value={addrNhan.huyen}
+                      onChange={e => handleDistrictChange(e.target.value, 'nhan')}
+                    />
+                    <input 
+                      list="wards-nhan" 
+                      placeholder="Phường/Xã" 
+                      value={addrNhan.xa}
+                      onChange={e => setAddrNhan({...addrNhan, xa: e.target.value})}
+                    />
+                    <input 
+                      type="text" 
+                      placeholder="Số nhà, tên đường..." 
+                      value={addrNhan.chi_tiet}
+                      onChange={e => setAddrNhan({...addrNhan, chi_tiet: e.target.value})}
                     />
                   </div>
                 </div>
