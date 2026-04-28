@@ -2,6 +2,34 @@ const express = require('express')
 const router = express.Router()
 const { query } = require('../db')
 
+// GET /api/danh-gia - Lấy tất cả đánh giá (Admin)
+router.get('/', async (req, res) => {
+  try {
+    const result = await query(`
+      SELECT dg.id, dg.so_sao, dg.noi_dung, dg.ngay_viet,
+             n.ho_ten AS ten_khach, n.vai_tro,
+             sp.ten_san_pham
+      FROM DanhGia dg
+      INNER JOIN NguoiDung n ON dg.id_nguoi_dung = n.id
+      INNER JOIN SanPham sp ON dg.id_san_pham = sp.id
+      ORDER BY dg.ngay_viet DESC
+    `)
+    res.json(result.recordset)
+  } catch (err) {
+    res.status(500).json({ error: 'Lỗi lấy đánh giá' })
+  }
+})
+
+// DELETE /api/danh-gia/:id - Xóa đánh giá (Admin)
+router.delete('/:id', async (req, res) => {
+  try {
+    await query(`DELETE FROM DanhGia WHERE id = @id`, { id: req.params.id })
+    res.json({ message: 'Đã xóa đánh giá!' })
+  } catch (err) {
+    res.status(500).json({ error: 'Lỗi xóa đánh giá' })
+  }
+})
+
 // GET /api/danh-gia/:id_san_pham - Lấy đánh giá của 1 sản phẩm
 router.get('/:id_san_pham', async (req, res) => {
   try {

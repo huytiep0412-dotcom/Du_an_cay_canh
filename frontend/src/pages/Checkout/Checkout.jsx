@@ -83,10 +83,12 @@ function Checkout() {
   const [paymentMethod, setPaymentMethod] = useState('COD')
 
   useEffect(() => {
-    fetchCheckoutData()
+    if (currentUser?.id) {
+      fetchCheckoutData()
+    }
     fetchVouchers()
     fetchBankInfo()
-  }, [])
+  }, [currentUser])
 
   const fetchBankInfo = async () => {
     try {
@@ -118,25 +120,14 @@ function Checkout() {
       const data = await res.json()
       setCheckoutData(data)
 
-      // Lấy danh sách địa chỉ từ "Tài khoản của tôi"
-      const addrRes = await fetch(`${API}/nguoi-dung/addresses?userId=${currentUser?.id}`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      })
-      const addresses = await addrRes.json()
-      setAllAddresses(addresses || [])
-
-      if (addresses && addresses.length > 0) {
-        const defaultAddr = addresses.find(a => a.is_default) || addresses[0]
-        setSelectedAddress(defaultAddr)
-      } else {
-        const fallback = {
-          ho_ten: data.user?.ho_ten || currentUser?.ho_ten,
-          so_dien_thoai: data.user?.so_dien_thoai || currentUser?.so_dien_thoai,
-          dia_chi: data.user?.dia_chi
-        }
-        setSelectedAddress(fallback)
-        if (fallback.dia_chi) setAllAddresses([fallback])
+      // Dùng thông tin profile user làm địa chỉ mặc định
+      const fallback = {
+        ho_ten: data.user?.ho_ten || currentUser?.ho_ten,
+        so_dien_thoai: data.user?.so_dien_thoai || currentUser?.so_dien_thoai,
+        dia_chi: data.user?.dia_chi || ''
       }
+      setSelectedAddress(fallback)
+      setAllAddresses([fallback])
     } catch (err) {
       console.error('Lỗi tải dữ liệu checkout:', err)
     }
@@ -263,26 +254,39 @@ function Checkout() {
   const discountAmount = calculateDiscount();
   const finalTotal = cartTotal + (selectedShipping?.cost || 0) - discountAmount;
 
-  // ─── Logic VietQR (Countdown & Polling) ───
+  // ─── Logic VietQR (Countdown) ───
   useEffect(() => {
     let timer;
-    let pollInterval;
-
     if (showQRModal && timeLeft > 0) {
-      // 1. Đồng hồ đếm ngược
       timer = setInterval(() => {
         setTimeLeft(prev => prev - 1);
       }, 1000);
+    }
 
-      // 2. Polling kiểm tra trạng thái mỗi 5s
+    if (timeLeft === 0 && showQRModal) {
+      // Gọi API báo thanh toán thất bại khi hết thời gian
+      fetch(`${API}/don-hang/payment-failed/${paymentOrderId}`, { method: 'POST' })
+        .catch(err => console.error('Lỗi báo thất bại:', err));
+
+      alert('Giao dịch đã hết hạn thanh toán (10 phút). Trạng thái: Thanh toán thất bại.');
+      setShowQRModal(false);
+    }
+
+    return () => {
+      if (timer) clearInterval(timer);
+    };
+  }, [showQRModal, timeLeft, paymentOrderId]);
+
+  // ─── Logic Polling kiểm tra thanh toán ───
+  useEffect(() => {
+    let pollInterval;
+    if (showQRModal && paymentOrderId) {
       pollInterval = setInterval(async () => {
         try {
           const res = await fetch(`${API}/don-hang/status/${paymentOrderId}`);
           const data = await res.json();
-          // Kiểm tra theo trạng thái 'Chờ xác nhận' như mày yêu cầu
+          // Kiểm tra theo trạng thái 'Chờ xác nhận'
           if (data.trang_thai === 'Chờ xác nhận' || data.status === 'Paid') {
-            clearInterval(timer);
-            clearInterval(pollInterval);
             setShowQRModal(false);
             alert('Thanh toán thành công! Đơn hàng đang được chờ xác nhận.');
             clearCart();
@@ -291,24 +295,13 @@ function Checkout() {
         } catch (err) {
           console.error('Lỗi kiểm tra thanh toán:', err);
         }
-      }, 5000);
-    }
-
-    if (timeLeft === 0 && showQRModal) {
-      // Gọi API báo thanh toán thất bại khi hết thời gian
-      fetch(`${API}/don-hang/payment-failed/${paymentOrderId}`, { method: 'POST' })
-        .catch(err => console.error('Lỗi báo thất bại:', err));
-
-      alert('Giao dịch đã hết hạn thanh toán (3 phút). Trạng thái: Thanh toán thất bại.');
-      setShowQRModal(false);
-      clearInterval(pollInterval);
+      }, 3000); // Rút ngắn xuống 3s để phản hồi nhanh hơn
     }
 
     return () => {
-      clearInterval(timer);
-      clearInterval(pollInterval);
+      if (pollInterval) clearInterval(pollInterval);
     };
-  }, [showQRModal, timeLeft, paymentOrderId]);
+  }, [showQRModal, paymentOrderId, clearCart, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -385,32 +378,6 @@ function Checkout() {
     return `${m}:${s < 10 ? '0' : ''}${s}`;
   }
 
-  // [RESTORED] Polling check trạng thái đơn hàng
-  useEffect(() => {
-    let pollInterval;
-    if (showQRModal && paymentOrderId) {
-      console.log('🚀 Bắt đầu Polling cho đơn hàng:', paymentOrderId);
-      pollInterval = setInterval(async () => {
-        try {
-          const res = await fetch(`${API}/don-hang/status/${paymentOrderId}`);
-          const data = await res.json();
-          console.log('[Polling Check]:', data.trang_thai, data.status);
-          
-          if (data.trang_thai === 'Chờ xác nhận' || data.status === 'Paid') {
-            console.log('✅ Thanh toán thành công! Đang chuyển hướng...');
-            clearInterval(pollInterval);
-            setShowQRModal(false);
-            setSuccess(true);
-            clearCart();
-            setTimeout(() => navigate('/my-orders'), 1500);
-          }
-        } catch (err) {
-          console.error('Polling error:', err);
-        }
-      }, 3000); // Kiểm tra mỗi 3 giây
-    }
-    return () => clearInterval(pollInterval);
-  }, [showQRModal, paymentOrderId, navigate, clearCart]);
 
   if (cartItems.length === 0) {
     return (
@@ -443,7 +410,7 @@ function Checkout() {
                   <div className="icon-wrapper"><FiMapPin /></div>
                   <h3>Địa chỉ nhận hàng</h3>
                 </div>
-                <button type="button" className="edit-btn" onClick={() => setShowAddressList(true)}>Thay đổi</button>
+                <button type="button" className="edit-btn" onClick={() => navigate('/profile')}>Thay đổi</button>
               </div>
 
               <div className="address-display-box">
@@ -781,15 +748,39 @@ function Checkout() {
                 <div className="countdown">{formatTimer(timeLeft)}</div>
               </div>
 
-              <div className="payos-instruction">
-                <p>Mày vui lòng nhấn vào nút bên dưới để mở trang thanh toán an toàn của PayOS và thực hiện quét mã VietQR.</p>
-                
-                <a 
-                  href={bankInfo?.checkoutUrl} 
-                  className="payos-button"
-                >
-                  Mở trang thanh toán PayOS (VietQR)
-                </a>
+              <div className="vietqr-display" style={{ textAlign: 'center', margin: '20px 0' }}>
+                <p>Vui lòng quét mã QR dưới đây để thanh toán:</p>
+                {bankInfo?.qrCode ? (
+                  <img 
+                    src={`https://api.qrserver.com/v1/create-qr-code/?size=350x350&data=${encodeURIComponent(bankInfo.qrCode)}`} 
+                    alt="VietQR" 
+                    style={{ maxWidth: '100%', maxHeight: '350px', borderRadius: '8px', border: '1px solid #ddd', padding: '10px', backgroundColor: 'white' }} 
+                    onError={(e) => {
+                      e.target.style.display = 'none';
+                      e.target.nextSibling.style.display = 'block';
+                    }}
+                  />
+                ) : (
+                  <p style={{ color: 'red', fontStyle: 'italic' }}>Không thể lấy mã QR trực tiếp.</p>
+                )}
+                <div style={{ display: (!bankInfo?.qrCode) ? 'block' : 'none', marginTop: '15px' }}>
+                  <a 
+                    href={bankInfo?.checkoutUrl} 
+                    className="payos-button"
+                    style={{
+                      display: 'inline-block',
+                      backgroundColor: 'var(--aether-green)',
+                      color: 'white',
+                      padding: '12px 24px',
+                      borderRadius: '8px',
+                      textDecoration: 'none',
+                      fontWeight: 'bold',
+                      marginTop: '10px'
+                    }}
+                  >
+                    Mở trang thanh toán PayOS
+                  </a>
+                </div>
               </div>
 
               <div className="qr-details">
@@ -803,9 +794,44 @@ function Checkout() {
                 </div>
               </div>
 
-              <div className="qr-loading">
-                <div className="spinner"></div>
-                <span>Đang chờ mày thanh toán bên PayOS...</span>
+              <div className="qr-actions" style={{ textAlign: 'center', marginTop: '20px' }}>
+                <button 
+                  onClick={async () => {
+                    if (window.confirm('Bạn có chắc chắn đã thanh toán thành công? (Dành cho trường hợp hệ thống chậm cập nhật)')) {
+                      try {
+                        const res = await fetch(`${API}/don-hang/${paymentOrderId}/status`, {
+                          method: 'PUT',
+                          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${sessionStorage.getItem('token')}` },
+                          body: JSON.stringify({ status: 'Chờ xác nhận' })
+                        });
+                        if (res.ok) {
+                          setShowQRModal(false);
+                          alert('Xác nhận thủ công thành công! Đơn hàng đang chờ xử lý.');
+                          clearCart();
+                          navigate('/my-orders');
+                        }
+                      } catch(e) {}
+                    }
+                  }}
+                  style={{
+                    backgroundColor: 'var(--aether-green)',
+                    color: 'white',
+                    padding: '12px 24px',
+                    border: 'none',
+                    borderRadius: '8px',
+                    fontSize: '16px',
+                    fontWeight: 'bold',
+                    cursor: 'pointer',
+                    width: '100%',
+                    marginBottom: '10px'
+                  }}
+                >
+                  Tôi đã chuyển khoản thành công
+                </button>
+                <div className="qr-loading">
+                  <div className="spinner"></div>
+                  <span>Hệ thống đang tự động kiểm tra thanh toán (PayOS)...</span>
+                </div>
               </div>
             </div>
           </div>

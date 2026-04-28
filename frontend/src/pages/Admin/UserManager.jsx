@@ -5,20 +5,12 @@ import {
 } from 'react-icons/fi'
 import '../Admin/ProductManager.css'
 
-const SAMPLE_USERS = [
-  { UserID: 'U001', FullName: 'Nguyễn Văn A', Email: 'vana@email.com', Phone: '0901234567', Role: 'Khách hàng', Status: 'Active', OrderCount: 5, TotalSpent: 3250000, CreateDate: '2026-01-10' },
-  { UserID: 'U002', FullName: 'Trần Thị B', Email: 'thib@email.com', Phone: '0912345678', Role: 'Khách hàng', Status: 'Active', OrderCount: 3, TotalSpent: 1575000, CreateDate: '2026-02-05' },
-  { UserID: 'U003', FullName: 'Lê Văn C', Email: 'vanc@email.com', Phone: '0923456789', Role: 'Khách hàng', Status: 'Active', OrderCount: 1, TotalSpent: 1200000, CreateDate: '2026-03-15' },
-  { UserID: 'U004', FullName: 'Phạm Thị D', Email: 'thid@email.com', Phone: '0934567890', Role: 'Khách hàng', Status: 'Inactive', OrderCount: 0, TotalSpent: 0, CreateDate: '2026-03-20' },
-  { UserID: 'U005', FullName: 'Hoàng Văn E', Email: 'vane@email.com', Phone: '0945678901', Role: 'VIP', Status: 'Active', OrderCount: 12, TotalSpent: 8800000, CreateDate: '2025-11-01' },
-  { UserID: 'U006', FullName: 'Võ Thị F', Email: 'thif@email.com', Phone: '0956789012', Role: 'Khách hàng', Status: 'Active', OrderCount: 2, TotalSpent: 750000, CreateDate: '2026-04-01' },
-  { UserID: 'U007', FullName: 'Admin', Email: 'admin@aether.com', Phone: '0900000000', Role: 'Admin', Status: 'Active', OrderCount: 0, TotalSpent: 0, CreateDate: '2025-01-01' },
-]
-
+const API = 'http://localhost:5000'
 const formatPrice = (price) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price)
 
 function UserManager() {
-  const [users, setUsers] = useState(SAMPLE_USERS)
+  const [users, setUsers] = useState([])
+  const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
   const [perPage] = useState(10)
@@ -26,6 +18,26 @@ function UserManager() {
   const [toast, setToast] = useState(null)
 
   const showToast = useCallback((msg, type = 'success') => { setToast({ message: msg, type }); setTimeout(() => setToast(null), 3000) }, [])
+
+  useEffect(() => {
+    setLoading(true)
+    fetch(`${API}/api/nguoi-dung`)
+      .then(r => r.json())
+      .then(data => setUsers(data.map(u => ({
+        UserID: u.id,
+        FullName: u.ho_ten || '(Chưa có tên)',
+        Email: u.email || '',
+        Phone: u.so_dien_thoai || '',
+        Role: u.vai_tro || 'Khách hàng',
+        Status: u.dang_hoat_dong ? 'Active' : 'Inactive',
+        OrderCount: 0,
+        TotalSpent: 0,
+        CreateDate: u.ngay_tao ? u.ngay_tao.split('T')[0] : '',
+      }))))
+      .catch(() => showToast('Không thể tải người dùng!', 'error'))
+      .finally(() => setLoading(false))
+  }, [showToast])
+
 
   const filtered = users.filter(u => {
     if (!searchQuery) return true
