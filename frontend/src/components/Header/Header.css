@@ -584,16 +584,29 @@
   font-size: 1rem;
   font-weight: 700;
   color: #1a1a1a;
-  margin: 0;
+  margin: 0 0 2px 0;
 }
 
-.header__notif-header button {
+.header__notif-subtitle {
+  font-size: 0.75rem;
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.header__notif-read-all {
   font-size: 0.8rem;
   color: var(--color-accent);
   background: none;
   border: none;
   cursor: pointer;
   font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  transition: background 0.2s;
+}
+
+.header__notif-read-all:hover {
+  background: var(--color-green-soft);
 }
 
 .header__notif-list {
@@ -602,10 +615,14 @@
 }
 
 .header__notif-item {
-  padding: 15px 20px;
-  border-bottom: 1px solid #f9f9f9;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #f5f5f5;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background 0.2s;
+  position: relative;
 }
 
 .header__notif-item:hover {
@@ -616,23 +633,45 @@
   background: #f0fdf4;
 }
 
+.notif-icon-wrap {
+  font-size: 1.4rem;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.notif-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.notif-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--color-accent);
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 6px;
+}
+
 .notif-title {
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   font-weight: 700;
   color: #1a1a1a;
-  margin-bottom: 4px;
+  margin-bottom: 3px;
 }
 
 .notif-content {
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   color: #64748b;
-  line-height: 1.4;
-  margin-bottom: 6px;
+  line-height: 1.45;
+  margin-bottom: 5px;
+  word-break: break-word;
 }
 
 .notif-time {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   color: #94a3b8;
+  font-weight: 500;
 }
 
 .header__notif-empty {
@@ -647,4 +686,108 @@
     right: -120px;
     width: 280px;
   }
+}
+
+/* ─── Feedback Modal ─── */
+.header-feedback-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  backdrop-filter: blur(4px);
+}
+
+.header-feedback-modal {
+  background: #fff;
+  width: 90%;
+  max-width: 500px;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+  animation: dropdownFadeIn 0.3s ease;
+}
+
+.header-feedback-modal__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid #f1f5f9;
+  background: #f8fafc;
+}
+
+.header-feedback-modal__header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.header-feedback-modal__header button {
+  background: none;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 50%;
+  transition: all 0.2s;
+}
+
+.header-feedback-modal__header button:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.header-feedback-modal__body {
+  padding: 24px;
+}
+
+.feedback-section {
+  margin-bottom: 20px;
+}
+
+.feedback-section:last-child {
+  margin-bottom: 0;
+}
+
+.feedback-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #475569;
+  margin-bottom: 8px;
+}
+
+.feedback-content {
+  padding: 14px 16px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #1e293b;
+}
+
+.user-message {
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+}
+
+.admin-message {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+}
+
+.feedback-time {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  margin-top: 6px;
+  text-align: right;
 }

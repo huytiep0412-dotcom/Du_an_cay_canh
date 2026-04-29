@@ -3,8 +3,11 @@ import './Contact.css';
 import { motion, AnimatePresence } from 'framer-motion';
 import axios from 'axios';
 import { FiMail, FiPhone, FiMapPin, FiSend } from 'react-icons/fi';
+import { useAuth } from '../../context/AuthContext';
 
 const Contact = () => {
+  const { currentUser } = useAuth();
+  
   const [formData, setFormData] = useState({
     ho_ten: '',
     email: '',
@@ -13,6 +16,17 @@ const Contact = () => {
   const [status, setStatus] = useState({ type: '', message: '' });
   const [loading, setLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+
+  // Tự động điền thông tin nếu người dùng đã đăng nhập
+  React.useEffect(() => {
+    if (currentUser) {
+      setFormData(prev => ({
+        ...prev,
+        ho_ten: currentUser.ho_ten || '',
+        email: currentUser.email || ''
+      }));
+    }
+  }, [currentUser]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.id]: e.target.value });
@@ -36,7 +50,11 @@ const Contact = () => {
 
       if (data.success) {
         setShowSuccess(true);
-        setFormData({ ho_ten: '', email: '', tin_nhan: '' });
+        setFormData({ 
+          ho_ten: currentUser ? currentUser.ho_ten : '', 
+          email: currentUser ? currentUser.email : '', 
+          tin_nhan: '' 
+        });
         // Tự động đóng thông báo sau 5 giây
         setTimeout(() => setShowSuccess(false), 5000);
       } else {

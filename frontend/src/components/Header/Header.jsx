@@ -60,6 +60,22 @@ function Header({ onOpenOrders, onOpenProfile }) {
   const [unreadCount, setUnreadCount] = useState(0)
   const [showNotifications, setShowNotifications] = useState(false)
   const notificationRef = useRef(null)
+  
+  // Feedback Modal states
+  const [feedbackModal, setFeedbackModal] = useState({ open: false, data: null })
+  const [loadingFeedback, setLoadingFeedback] = useState(false)
+
+  // Real-time ticker cho thông báo
+  const [ticker, setTicker] = useState(0)
+
+  useEffect(() => {
+    let timer;
+    if (showNotifications) {
+      // Cập nhật giao diện mỗi 5 giây để thay đổi số giây "trước"
+      timer = setInterval(() => setTicker(t => t + 1), 5000)
+    }
+    return () => clearInterval(timer)
+  }, [showNotifications])
 
   // Xử lý tìm kiếm Debounce
   useEffect(() => {
@@ -88,7 +104,7 @@ function Header({ onOpenOrders, onOpenProfile }) {
   useEffect(() => {
     if (currentUser) {
       fetchNotifications()
-      const interval = setInterval(fetchNotifications, 60000) // Cập nhật mỗi phút
+      const interval = setInterval(fetchNotifications, 30000) // Cập nhật mỗi 30 giây
       return () => clearInterval(interval)
     }
   }, [currentUser])
@@ -129,6 +145,39 @@ function Header({ onOpenOrders, onOpenProfile }) {
       fetchNotifications()
     } catch (err) {
       console.error('Mark all as read error:', err)
+    }
+  }
+
+  const handleNotificationClick = async (n) => {
+    // Luôn đánh dấu là đã đọc
+    if (!n.da_doc) {
+      markAsRead(n.id);
+    }
+    
+    // Đóng dropdown thông báo
+    setShowNotifications(false);
+
+    // Nếu là thông báo phản hồi từ admin
+    if (n.loai && n.loai.startsWith('PhanHoi:')) {
+      const feedbackId = n.loai.split(':')[1];
+      setLoadingFeedback(true);
+      try {
+        const res = await fetch(`http://localhost:5000/api/contact/feedback/${feedbackId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (data.success) {
+          setFeedbackModal({ open: true, data: data.data });
+        } else {
+          console.error(data.message);
+        }
+      } catch (error) {
+        console.error('Error fetching feedback details:', error);
+      } finally {
+        setLoadingFeedback(false);
+      }
+    } else if (n.loai === 'DonHang') {
+      navigate('/my-orders');
     }
   }
 
@@ -184,6 +233,7 @@ function Header({ onOpenOrders, onOpenProfile }) {
   }
 
   return (
+    <>
     <header className="header" id="header">
       <div className="header__inner container">
         {/* Nav Left */}
@@ -310,35 +360,63 @@ function Header({ onOpenOrders, onOpenProfile }) {
             <div className="header__notification-wrapper" ref={notificationRef}>
               <button 
                 className="header__action-btn header__bell-btn"
-                onClick={() => setShowNotifications(!showNotifications)}
+                onClick={() => { setShowNotifications(!showNotifications); if (!showNotifications) fetchNotifications(); }}
               >
                 <FiBell size={20} />
-                {unreadCount > 0 && <span className="header__bell-count">{unreadCount}</span>}
+                {unreadCount > 0 && <span className="header__bell-count">{unreadCount > 9 ? '9+' : unreadCount}</span>}
               </button>
 
               {showNotifications && (
                 <div className="header__notif-dropdown">
                   <div className="header__notif-header">
-                    <h3>Thông báo</h3>
+                    <div>
+                      <h3>Thông báo</h3>
+                      {unreadCount > 0 && <span className="header__notif-subtitle">{unreadCount} chưa đọc</span>}
+                    </div>
                     {unreadCount > 0 && (
-                      <button onClick={markAllAsRead}>Đánh dấu đã đọc hết</button>
+                      <button onClick={markAllAsRead} className="header__notif-read-all">Đọc hết</button>
                     )}
                   </div>
                   <div className="header__notif-list">
                     {notifications.length > 0 ? (
-                      notifications.map(n => (
-                        <div 
-                          key={n.id} 
-                          className={`header__notif-item ${!n.da_doc ? 'unread' : ''}`}
-                          onClick={() => markAsRead(n.id)}
-                        >
-                          <div className="notif-title">{n.tieu_de}</div>
-                          <div className="notif-content">{n.noi_dung}</div>
-                          <div className="notif-time">{new Date(n.ngay_tao).toLocaleString('vi-VN')}</div>
-                        </div>
-                      ))
+                      notifications.map(n => {
+                        const isOrder = n.loai === 'DonHang'
+                        const icon = isOrder ? '🛍️' : '🔔'
+                        const now = new Date(Date.now() + (ticker * 0))
+                        const created = new Date(n.ngay_tao)
+                        const diffMs = Math.max(0, now - created)
+                        const diffSecs = Math.floor(diffMs / 1000)
+                        const diffMins = Math.floor(diffSecs / 60)
+                        const diffHours = Math.floor(diffMins / 60)
+                        const diffDays = Math.floor(diffHours / 24)
+                        let timeAgo
+                        if (diffSecs < 10) timeAgo = 'Vừa xong'
+                        else if (diffSecs < 60) timeAgo = `${diffSecs} giây trước`
+                        else if (diffMins < 60) timeAgo = `${diffMins} phút trước`
+                        else if (diffHours < 24) timeAgo = `${diffHours} giờ trước`
+                        else timeAgo = `${diffDays} ngày trước`
+
+                        return (
+                          <div 
+                            key={n.id} 
+                            className={`header__notif-item ${!n.da_doc ? 'unread' : ''}`}
+                            onClick={() => handleNotificationClick(n)}
+                          >
+                            <div className="notif-icon-wrap">{icon}</div>
+                            <div className="notif-body">
+                              <div className="notif-title">{n.tieu_de}</div>
+                              <div className="notif-content">{n.noi_dung}</div>
+                              <div className="notif-time">{timeAgo}</div>
+                            </div>
+                            {!n.da_doc && <div className="notif-dot"></div>}
+                          </div>
+                        )
+                      })
                     ) : (
-                      <div className="header__notif-empty">Không có thông báo mới</div>
+                      <div className="header__notif-empty">
+                     
+                        <div>Chưa có thông báo nào</div>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -406,6 +484,42 @@ function Header({ onOpenOrders, onOpenProfile }) {
         </div>
       </div>
     </header>
+
+      {/* Feedback Modal */}
+      {feedbackModal.open && feedbackModal.data && (
+        <div className="header-feedback-modal-overlay" onClick={() => setFeedbackModal({ open: false, data: null })}>
+          <div className="header-feedback-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="header-feedback-modal__header">
+              <h3>Chi tiết phản hồi</h3>
+              <button onClick={() => setFeedbackModal({ open: false, data: null })}><FiX size={20} /></button>
+            </div>
+            <div className="header-feedback-modal__body">
+              <div className="feedback-section">
+                <div className="feedback-label">Tin nhắn của bạn:</div>
+                <div className="feedback-content user-message">
+                  {feedbackModal.data.tin_nhan}
+                </div>
+                <div className="feedback-time">
+                  Gửi lúc: {new Date(feedbackModal.data.ngay_gui).toLocaleString('vi-VN')}
+                </div>
+              </div>
+              
+              <div className="feedback-section admin-response-section">
+                <div className="feedback-label">Phản hồi từ Admin:</div>
+                <div className="feedback-content admin-message">
+                  {feedbackModal.data.phan_hoi_admin || 'Chưa có phản hồi'}
+                </div>
+                {feedbackModal.data.ngay_phan_hoi && (
+                  <div className="feedback-time">
+                    Phản hồi lúc: {new Date(feedbackModal.data.ngay_phan_hoi).toLocaleString('vi-VN')}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   )
 }
 

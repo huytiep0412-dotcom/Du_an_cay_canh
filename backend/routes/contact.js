@@ -94,8 +94,8 @@ router.post('/:id/respond', verifyToken, requireAdmin, async (req, res) => {
             if (user.recordset.length > 0) {
                 await query(`
                     INSERT INTO ThongBao (id_nguoi_dung, tieu_de, noi_dung, loai, ngay_tao)
-                    VALUES (@userId, N'Admin đã phản hồi', N'Chúng tôi đã trả lời tin nhắn của bạn. Vui lòng kiểm tra email hoặc mục hỗ trợ.', 'HeThong', GETUTCDATE())
-                `, { userId: user.recordset[0].id });
+                    VALUES (@userId, N'Admin đã phản hồi', N'Chúng tôi đã trả lời tin nhắn của bạn. Click để xem chi tiết.', @loai, GETUTCDATE())
+                `, { userId: user.recordset[0].id, loai: `PhanHoi:${id}` });
             }
         }
 
@@ -106,3 +106,26 @@ router.post('/:id/respond', verifyToken, requireAdmin, async (req, res) => {
 });
 
 module.exports = router;
+
+/**
+ * @route   GET /api/contact/feedback/:id
+ * @desc    Lấy chi tiết phản hồi theo ID cho người dùng hiện tại
+ */
+router.get('/feedback/:id', verifyToken, async (req, res) => {
+    try {
+        const { id } = req.params;
+        // Lấy email của user hiện tại
+        const userEmail = req.user.email;
+        
+        // Chỉ cho phép lấy nếu email trong phản hồi trùng với email user đang đăng nhập
+        const result = await query('SELECT * FROM PhanHoiKhachHang WHERE id = @id AND email = @email', { id, email: userEmail });
+        
+        if (result.recordset.length === 0) {
+            return res.status(404).json({ success: false, message: 'Không tìm thấy phản hồi hoặc bạn không có quyền xem' });
+        }
+        
+        res.json({ success: true, data: result.recordset[0] });
+    } catch (error) {
+        res.status(500).json({ success: false, message: error.message });
+    }
+});
