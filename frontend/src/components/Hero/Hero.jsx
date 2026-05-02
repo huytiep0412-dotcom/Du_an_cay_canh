@@ -105,7 +105,7 @@ function Hero() {
               </button>
             </div>
           ))}
-          <a href="#shop" className="hero__view-all">View All</a>
+          <Link to="/shop" className="hero__view-all">View All</Link>
         </div>
 
         {/* Bottom CTA Section */}
@@ -125,7 +125,7 @@ function Hero() {
           <div className="hero__bottom-main">
             <h2 className="hero__bottom-title">Transform Your Space with Greenery</h2>
             <p className="hero__bottom-subtitle">Last month, over 50,000 plants were sold</p>
-            <a href="#shop" className="hero__shop-btn" id="shop-now-btn">Shop Now</a>
+            <Link to="/shop" className="hero__shop-btn" id="shop-now-btn">Shop Now</Link>
           </div>
 
           {/* Newsletter */}

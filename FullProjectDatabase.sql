@@ -174,6 +174,7 @@ CREATE TABLE PhanHoiKhachHang (
     ho_ten NVARCHAR(255) NOT NULL,
     email NVARCHAR(255) NOT NULL,
     tin_nhan NVARCHAR(MAX) NOT NULL,
+    so_sao INT DEFAULT 5,
     ngay_gui DATETIME DEFAULT GETDATE(),
     trang_thai NVARCHAR(50) DEFAULT N'Chờ phản hồi',
     phan_hoi_admin NVARCHAR(MAX),
@@ -287,10 +288,18 @@ INSERT INTO TaiKhoanThuHuong (ten_ngan_hang, so_tai_khoan, chu_tai_khoan, is_mac
 (N'MB Bank', '0366448294', N'Aether Shop', 1, 1);
 GO
 
+
+-- [Bảng 14] ChuyenGia: Dữ liệu mẫu
+INSERT INTO ChuyenGia (ho_ten, vai_tro, hinh_anh, mo_ta, kinh_nghiem, chuyen_mon, email, social_fb) VALUES 
+(N'TS. Nguyễn Văn Thảo', N'Chuyên gia Thực vật học', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400', N'Hơn 15 năm nghiên cứu về các loài cây nhiệt đới và hệ sinh thái đô thị.', N'15 Năm', N'Thực vật học, Hệ sinh thái', 'thao.nguyen@aether.vn', 'fb.com/drthao.plant'),
+(N'ThS. Lê Thị Mai', N'Nghệ nhân Bonsai', 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400', N'Chuyên gia về nghệ thuật Bonsai Nhật Bản và tạo dáng cây cảnh nghệ thuật.', N'10 Năm', N'Bonsai, Cây cảnh nghệ thuật', 'mai.le@aether.vn', 'fb.com/maibonsai'),
+(N'KTS. Trần Hoàng Nam', N'Kiến trúc sư Cảnh quan', 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400', N'Thiết kế giải pháp không gian xanh cho căn hộ chung cư và văn phòng hiện đại.', N'8 Năm', N'Thiết kế cảnh quan, Urban Jungle', 'nam.tran@aether.vn', 'fb.com/namlandscape');
+
 -- 5. KIỂM TRA SAU KHI CHÈN
 SELECT 'Bảng' AS [Đối tượng], 'Số lượng' AS [Kết quả]
 UNION ALL SELECT N'Người dùng', CAST(COUNT(*) AS NVARCHAR) FROM NguoiDung
 UNION ALL SELECT N'Danh mục SP', CAST(COUNT(*) AS NVARCHAR) FROM DanhMuc
 UNION ALL SELECT N'Sản phẩm', CAST(COUNT(*) AS NVARCHAR) FROM SanPham
-UNION ALL SELECT N'Bài viết Blog', CAST(COUNT(*) AS NVARCHAR) FROM BaiViet;
+UNION ALL SELECT N'Bài viết Blog', CAST(COUNT(*) AS NVARCHAR) FROM BaiViet
+UNION ALL SELECT N'Chuyên gia', CAST(COUNT(*) AS NVARCHAR) FROM ChuyenGia;
 GO

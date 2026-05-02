@@ -101,6 +101,40 @@ router.post('/checkout', verifyToken, async (req, res) => {
     const orderId = orderResult.recordset[0].id;
 
     for (const item of cartItems) {
+      // ── Kiểm tra & trừ tồn kho (dùng WITH (UPDLOCK) để tránh race condition) ──
+      const stockRequest = new sql.Request(transaction)
+      stockRequest.input('productId', sql.Int, item.id)
+      stockRequest.input('quantity', sql.Int, item.quantity)
+
+      const stockResult = await stockRequest.query(`
+        SELECT ten_san_pham, so_luong_kho
+        FROM SanPham WITH (UPDLOCK)
+        WHERE id = @productId
+      `)
+
+      if (stockResult.recordset.length === 0) {
+        await transaction.rollback()
+        return res.status(400).json({ success: false, message: `Sản phẩm ID ${item.id} không tồn tại!` })
+      }
+
+      const { ten_san_pham, so_luong_kho } = stockResult.recordset[0]
+      if (so_luong_kho < item.quantity) {
+        await transaction.rollback()
+        return res.status(400).json({
+          success: false,
+          message: `Sản phẩm "${ten_san_pham}" không đủ hàng! Tồn kho: ${so_luong_kho}, bạn đặt: ${item.quantity}.`
+        })
+      }
+
+      // Trừ tồn kho
+      const deductRequest = new sql.Request(transaction)
+      deductRequest.input('productId', sql.Int, item.id)
+      deductRequest.input('quantity', sql.Int, item.quantity)
+      await deductRequest.query(`
+        UPDATE SanPham SET so_luong_kho = so_luong_kho - @quantity WHERE id = @productId
+      `)
+
+      // Insert chi tiết đơn hàng
       const itemRequest = new sql.Request(transaction)
       itemRequest.input('orderId', sql.Int, orderId)
       itemRequest.input('productId', sql.Int, item.id)
@@ -117,10 +151,11 @@ router.post('/checkout', verifyToken, async (req, res) => {
 
     // --- THÊM THÔNG BÁO TỰ ĐỘNG ---
     try {
+      const noiDungCheckout = `Đơn hàng #${orderId} của bạn đã được đặt thành công. Phương thức: ${phuong_thuc_thanh_toan || 'COD'}. Chúng tôi sẽ xử lý sớm nhất!`
       await query(`
         INSERT INTO ThongBao (id_nguoi_dung, tieu_de, noi_dung, loai, ngay_tao)
-        VALUES (@userId, N'Đặt hàng thành công', N'Đơn hàng #${orderId} của bạn đã được khởi tạo thành công.', 'DonHang', GETUTCDATE())
-      `, { userId })
+        VALUES (@userId, N'Đặt hàng thành công', @noiDung, 'DonHang', GETUTCDATE())
+      `, { userId, noiDung: noiDungCheckout })
     } catch (notifErr) {
       console.error('Lỗi tạo thông báo checkout:', notifErr)
     }
@@ -218,14 +253,17 @@ router.put('/:id/status', async (req, res) => {
       const orderInfo = await query("SELECT id_nguoi_dung FROM DonHang WHERE id = @id", { id })
       if (orderInfo.recordset.length > 0) {
         const userId = orderInfo.recordset[0].id_nguoi_dung
+        const tieuDeStatus = `Cập nhật đơn hàng #${id}`
+        const noiDungStatus = `Đơn hàng #${id} của bạn đã được cập nhật sang trạng thái: "${status}".`
         await query(`
           INSERT INTO ThongBao (id_nguoi_dung, tieu_de, noi_dung, loai, ngay_tao)
-          VALUES (@userId, N'Cập nhật đơn hàng', N'Đơn hàng #${id} đã được chuyển sang trạng thái: ${status}', 'DonHang', GETUTCDATE())
-        `, { userId })
+          VALUES (@userId, @tieuDe, @noiDung, 'DonHang', GETUTCDATE())
+        `, { userId, tieuDe: tieuDeStatus, noiDung: noiDungStatus })
       }
     } catch (notifErr) {
       console.error('Lỗi tạo thông báo cập nhật status:', notifErr)
     }
+
 
     res.json({ success: true, message: 'Cập nhật trạng thái thành công' })
   } catch (err) {
