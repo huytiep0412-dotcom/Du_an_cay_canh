@@ -365,3 +365,40 @@
 }
 
 
+
+/* Star Rating Styles */
+.rating-group {
+  margin-top: 10px;
+}
+
+.star-rating {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.star-icon {
+  font-size: 24px;
+  color: #e2e8f0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  fill: transparent;
+}
+
+.star-icon.active {
+  color: #fbbf24;
+  fill: #fbbf24;
+}
+
+.star-icon:hover {
+  transform: scale(1.2);
+  color: #fbbf24;
+}
+
+.rating-text {
+  font-size: 0.9rem;
+  color: #64748b;
+  font-weight: 600;
+  margin-left: 5px;
+}

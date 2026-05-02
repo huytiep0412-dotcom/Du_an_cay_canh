@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import './Contact.css';
 import { motion, AnimatePresence } from 'framer-motion';
 import axios from 'axios';
-import { FiMail, FiPhone, FiMapPin, FiSend } from 'react-icons/fi';
+import { FiMail, FiPhone, FiMapPin, FiSend, FiStar } from 'react-icons/fi';
 import { useAuth } from '../../context/AuthContext';
 
 const Contact = () => {
@@ -11,7 +11,8 @@ const Contact = () => {
   const [formData, setFormData] = useState({
     ho_ten: '',
     email: '',
-    tin_nhan: ''
+    tin_nhan: '',
+    so_sao: 5
   });
   const [status, setStatus] = useState({ type: '', message: '' });
   const [loading, setLoading] = useState(false);
@@ -30,6 +31,10 @@ const Contact = () => {
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.id]: e.target.value });
+  };
+
+  const handleRatingChange = (rating) => {
+    setFormData({ ...formData, so_sao: rating });
   };
 
   const handleSubmit = async (e) => {
@@ -182,6 +187,20 @@ const Contact = () => {
                       onChange={handleChange}
                       required
                     ></textarea>
+                  </div>
+
+                  <div className="form-group full rating-group">
+                    <label>Đánh giá trải nghiệm của bạn</label>
+                    <div className="star-rating">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <FiStar
+                          key={star}
+                          className={`star-icon ${formData.so_sao >= star ? 'active' : ''}`}
+                          onClick={() => handleRatingChange(star)}
+                        />
+                      ))}
+                      <span className="rating-text">({formData.so_sao}/5 sao)</span>
+                    </div>
                   </div>
                 </div>
 

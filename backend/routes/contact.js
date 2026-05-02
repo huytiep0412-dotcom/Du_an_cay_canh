@@ -31,16 +31,16 @@ router.post('/', async (req, res) => {
     try {
         // 2. Lưu vào cơ sở dữ liệu (Bảng Phản hồi trải nghiệm người dùng)
         const sql = `
-            INSERT INTO PhanHoiKhachHang (ho_ten, email, tin_nhan, ngay_gui, trang_thai)
-            VALUES (@ho_ten, @email, @tin_nhan, GETUTCDATE(), N'Chờ phản hồi')
+            INSERT INTO PhanHoiKhachHang (ho_ten, email, tin_nhan, so_sao, ngay_gui, trang_thai)
+            VALUES (@ho_ten, @email, @tin_nhan, @so_sao, GETUTCDATE(), N'Chờ phản hồi')
         `;
 
-        await query(sql, { ho_ten, email, tin_nhan });
+        await query(sql, { ho_ten, email, tin_nhan, so_sao: req.body.so_sao || 5 });
 
         // 3. Trả về phản hồi thành công
         res.status(201).json({
             success: true,
-            message: 'Gửi tin nhắn thành công! Cảm ơn bạn đã chia sẻ trải nghiệm với Aether. Chúng tôi sẽ sớm phản hồi qua email của bạn.'
+            message: 'Gửi đánh giá thành công! Cảm ơn bạn đã chia sẻ trải nghiệm với Aether.'
         });
     } catch (error) {
         console.error('Lỗi khi lưu thông tin liên hệ:', error);
@@ -105,8 +105,6 @@ router.post('/:id/respond', verifyToken, requireAdmin, async (req, res) => {
     }
 });
 
-module.exports = router;
-
 /**
  * @route   GET /api/contact/feedback/:id
  * @desc    Lấy chi tiết phản hồi theo ID cho người dùng hiện tại
@@ -129,3 +127,31 @@ router.get('/feedback/:id', verifyToken, async (req, res) => {
         res.status(500).json({ success: false, message: error.message });
     }
 });
+
+/**
+ * @route   GET /api/contact/testimonials
+ * @desc    Lấy các đánh giá tiêu biểu cho trang chủ
+ */
+router.get('/testimonials', async (req, res) => {
+    try {
+        const result = await query('SELECT TOP 3 ho_ten, tin_nhan, so_sao, ngay_gui FROM PhanHoiKhachHang ORDER BY ngay_gui DESC');
+        res.json({ success: true, data: result.recordset });
+    } catch (error) {
+        res.status(500).json({ success: false, message: error.message });
+    }
+});
+
+/**
+ * @route   GET /api/contact/all-testimonials
+ * @desc    Lấy tất cả đánh giá cho trang Review
+ */
+router.get('/all-testimonials', async (req, res) => {
+    try {
+        const result = await query('SELECT ho_ten, tin_nhan, so_sao, ngay_gui FROM PhanHoiKhachHang ORDER BY ngay_gui DESC');
+        res.json({ success: true, data: result.recordset });
+    } catch (error) {
+        res.status(500).json({ success: false, message: error.message });
+    }
+});
+
+module.exports = router;

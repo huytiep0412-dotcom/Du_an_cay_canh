@@ -34,6 +34,7 @@ import MyOrdersModal from './components/MyOrdersModal/MyOrdersModal'
 import UserProfileModal from './components/UserProfileModal/UserProfileModal'
 import AboutUs from './pages/AboutUs/AboutUs'
 import Contact from './pages/Contact/Contact'
+import AllReviews from './pages/AllReviews/AllReviews'
 import ExpertManager from './pages/Admin/ExpertManager'
 import { useAuth } from './context/AuthContext'
 import { useCart } from './context/CartContext'
@@ -153,6 +154,7 @@ function App() {
         <Route path="/about" element={<AboutUs />} />
         <Route path="/about-us" element={<Navigate to="/about" replace />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/all-reviews" element={<AllReviews />} />
         
         {/* Route Đăng nhập/Đăng ký */}
         <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
