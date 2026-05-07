@@ -3,7 +3,6 @@ import {
   FiSearch, FiCheck, FiX, FiEye, FiStar, FiTrash2,
   FiChevronLeft, FiChevronRight, FiAlertCircle
 } from 'react-icons/fi'
-import { FaHeart } from 'react-icons/fa'
 import '../Admin/ProductManager.css'
 
 const API = 'http://localhost:5000'
@@ -103,24 +102,18 @@ function ReviewManager() {
       <div className="pm-table-wrap">
         <div className="pm-table-scroll">
           <table className="pm-table">
-            <thead><tr><th>Mã</th><th>Khách hàng</th><th>Sản phẩm</th><th>Điểm</th><th>Nhận xét</th><th>Lượt tương tác</th><th>Ngày</th><th style={{ width: '80px' }}>Thao tác</th></tr></thead>
+            <thead><tr><th>Mã</th><th>Khách hàng</th><th>Sản phẩm</th><th>Điểm</th><th>Ngày</th><th style={{ width: '80px' }}>Thao tác</th></tr></thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={8} style={{ textAlign: 'center', padding: '40px' }}>Đang tải...</td></tr>
+                <tr><td colSpan={6} style={{ textAlign: 'center', padding: '40px' }}>Đang tải...</td></tr>
               ) : paginated.length === 0 ? (
-                <tr><td colSpan={8}><div className="pm-empty"><FiStar className="pm-empty__icon" size={48} /><div className="pm-empty__title">Không có đánh giá</div></div></td></tr>
+                <tr><td colSpan={6}><div className="pm-empty"><FiStar className="pm-empty__icon" size={48} /><div className="pm-empty__title">Không có đánh giá</div></div></td></tr>
               ) : paginated.map(review => (
                 <tr key={review.ReviewID}>
                   <td>{review.ReviewID}</td>
                   <td><span className="pm-table__product-name">{review.CustomerName}</span></td>
                   <td>{review.ProductName}</td>
                   <td>{renderStars(review.Rating)}</td>
-                  <td style={{ maxWidth: '250px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{review.Comment}</td>
-                  <td>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '5px', color: '#e91e63', fontWeight: 600, width: '100%' }}>
-                      <FaHeart size={14} color="#e91e63" /> {review.Likes || 0}
-                    </span>
-                  </td>
                   <td>{review.CreateDate}</td>
                   <td>
                     <div className="pm-table__actions" style={{ justifyContent: 'center' }}>
@@ -159,8 +152,7 @@ function ReviewManager() {
                 <div className="pm-detail__item"><span className="pm-detail__label">Vai trò</span><span className="pm-detail__value">{modal.review.Role}</span></div>
                 <div className="pm-detail__item"><span className="pm-detail__label">Sản phẩm</span><span className="pm-detail__value">{modal.review.ProductName}</span></div>
                 <div className="pm-detail__item"><span className="pm-detail__label">Điểm đánh giá</span><span className="pm-detail__value">{renderStars(modal.review.Rating)} ({modal.review.Rating}/5)</span></div>
-                <div className="pm-detail__item"><span className="pm-detail__label">Lượt tương tác</span><span className="pm-detail__value" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#e91e63' }}><FaHeart size={14} /> {modal.review.Likes || 0}</span></div>
-                <div className="pm-detail__item pm-detail--full"><span className="pm-detail__label">Nhận xét</span><span className="pm-detail__value">{modal.review.Comment}</span></div>
+
                 <div className="pm-detail__item"><span className="pm-detail__label">Ngày đánh giá</span><span className="pm-detail__value">{modal.review.CreateDate}</span></div>
               </div>
             </div>

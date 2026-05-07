@@ -30,8 +30,8 @@ function UserManager() {
         Phone: u.so_dien_thoai || '',
         Role: u.vai_tro || 'Khách hàng',
         Status: u.dang_hoat_dong ? 'Active' : 'Inactive',
-        OrderCount: 0,
-        TotalSpent: 0,
+        OrderCount: u.so_don_hang || 0,
+        TotalSpent: u.tong_chi_tieu || 0,
         CreateDate: u.ngay_tao ? u.ngay_tao.split('T')[0] : '',
       }))))
       .catch(() => showToast('Không thể tải người dùng!', 'error'))
