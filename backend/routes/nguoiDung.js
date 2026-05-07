@@ -2,12 +2,18 @@ const express = require('express')
 const router = express.Router()
 const { query } = require('../db')
 
-// GET /api/nguoi-dung - Lấy danh sách user (Admin)
+// GET /api/nguoi-dung - Lấy danh sách user (Admin) kèm số đơn hàng và tổng chi
 router.get('/', async (req, res) => {
   try {
     const result = await query(`
-      SELECT id, email, ho_ten, so_dien_thoai, vai_tro, dang_hoat_dong, ngay_tao
-      FROM NguoiDung ORDER BY ngay_tao DESC
+      SELECT 
+        n.id, n.email, n.ho_ten, n.so_dien_thoai, n.vai_tro, n.dang_hoat_dong, n.ngay_tao,
+        COUNT(d.id) AS so_don_hang,
+        ISNULL(SUM(d.tong_tien_hang), 0) AS tong_chi_tieu
+      FROM NguoiDung n
+      LEFT JOIN DonHang d ON d.id_nguoi_dung = n.id
+      GROUP BY n.id, n.email, n.ho_ten, n.so_dien_thoai, n.vai_tro, n.dang_hoat_dong, n.ngay_tao
+      ORDER BY n.ngay_tao DESC
     `)
     res.json(result.recordset)
   } catch (err) {

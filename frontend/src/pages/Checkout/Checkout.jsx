@@ -731,15 +731,19 @@ function Checkout() {
       {/* MODAL THANH TOÁN PAYOS */}
       {showQRModal && (
         <div className="qr-modal-overlay">
-          <div className="qr-modal-content">
-            <div className="qr-header">
-              <h3>Thanh toán đơn hàng #{paymentOrderId}</h3>
-              <button className="close-qr" onClick={async () => {
+          <div className="qr-modal-content" style={{ position: 'relative' }}>
+            <button
+              className="close-qr"
+              style={{ position: 'absolute', top: '12px', right: '12px', zIndex: 10 }}
+              onClick={async () => {
                 try {
                   await fetch(`${API}/don-hang/payment-failed/${paymentOrderId}`, { method: 'POST' });
                 } catch(err) {}
                 setShowQRModal(false);
-              }}><FiX /></button>
+              }}
+            ><FiX /></button>
+            <div className="qr-header">
+              <h3>Thanh toán đơn hàng #{paymentOrderId}</h3>
             </div>
             
             <div className="qr-body">
@@ -795,39 +799,6 @@ function Checkout() {
               </div>
 
               <div className="qr-actions" style={{ textAlign: 'center', marginTop: '20px' }}>
-                <button 
-                  onClick={async () => {
-                    if (window.confirm('Bạn có chắc chắn đã thanh toán thành công? (Dành cho trường hợp hệ thống chậm cập nhật)')) {
-                      try {
-                        const res = await fetch(`${API}/don-hang/${paymentOrderId}/status`, {
-                          method: 'PUT',
-                          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${sessionStorage.getItem('token')}` },
-                          body: JSON.stringify({ status: 'Chờ xác nhận' })
-                        });
-                        if (res.ok) {
-                          setShowQRModal(false);
-                          alert('Xác nhận thủ công thành công! Đơn hàng đang chờ xử lý.');
-                          clearCart();
-                          navigate('/my-orders');
-                        }
-                      } catch(e) {}
-                    }
-                  }}
-                  style={{
-                    backgroundColor: 'var(--aether-green)',
-                    color: 'white',
-                    padding: '12px 24px',
-                    border: 'none',
-                    borderRadius: '8px',
-                    fontSize: '16px',
-                    fontWeight: 'bold',
-                    cursor: 'pointer',
-                    width: '100%',
-                    marginBottom: '10px'
-                  }}
-                >
-                  Tôi đã chuyển khoản thành công
-                </button>
                 <div className="qr-loading">
                   <div className="spinner"></div>
                   <span>Hệ thống đang tự động kiểm tra thanh toán (PayOS)...</span>

@@ -6,31 +6,16 @@ import {
 } from 'react-icons/fi'
 import '../Admin/ProductManager.css'
 
+const API = 'http://localhost:5000'
 const TYPES = ['Thu', 'Chi']
 const CATEGORIES_THU = ['Bán hàng', 'Dịch vụ', 'Khác']
 const CATEGORIES_CHI = ['Nhập hàng', 'Vận chuyển', 'Marketing', 'Nhân sự', 'Tiện ích', 'Khác']
 
 const formatPrice = (n) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(n)
 
-const generateId = () => 'TC' + String(Date.now()).slice(-6) + Math.random().toString(36).slice(-3).toUpperCase()
-
-const SAMPLE = [
-  { id: 'TC001', type: 'Thu', category: 'Bán hàng', description: 'Đơn hàng DH001 - Monstera Deliciosa x2', amount: 1250000, date: '2026-04-01', note: '' },
-  { id: 'TC002', type: 'Chi', category: 'Nhập hàng', description: 'Nhập Sen Đá Echeveria 50 chậu', amount: 2500000, date: '2026-04-02', note: 'NCC: Vườn Hoa Đà Lạt' },
-  { id: 'TC003', type: 'Thu', category: 'Bán hàng', description: 'Đơn hàng DH002 - Sen Đá x5', amount: 425000, date: '2026-04-05', note: '' },
-  { id: 'TC004', type: 'Chi', category: 'Vận chuyển', description: 'Phí vận chuyển GHN tháng 3', amount: 850000, date: '2026-04-03', note: '' },
-  { id: 'TC005', type: 'Thu', category: 'Bán hàng', description: 'Đơn hàng DH005 - Phát Tài + Lưỡi Hổ', amount: 880000, date: '2026-04-02', note: '' },
-  { id: 'TC006', type: 'Chi', category: 'Marketing', description: 'Quảng cáo Facebook tháng 4', amount: 1500000, date: '2026-04-01', note: 'Campaign: Spring Sale' },
-  { id: 'TC007', type: 'Chi', category: 'Tiện ích', description: 'Tiền điện nước tháng 3', amount: 620000, date: '2026-04-05', note: '' },
-  { id: 'TC008', type: 'Thu', category: 'Bán hàng', description: 'Đơn hàng DH004 - Lan Hồ Điệp x2', amount: 1500000, date: '2026-04-09', note: '' },
-  { id: 'TC009', type: 'Chi', category: 'Nhân sự', description: 'Lương nhân viên tháng 3', amount: 8000000, date: '2026-04-05', note: '2 nhân viên' },
-  { id: 'TC010', type: 'Thu', category: 'Dịch vụ', description: 'Dịch vụ chăm sóc cây tháng', amount: 500000, date: '2026-04-10', note: '' },
-  { id: 'TC011', type: 'Chi', category: 'Nhập hàng', description: 'Nhập Monstera 10 chậu', amount: 3000000, date: '2026-04-08', note: '' },
-  { id: 'TC012', type: 'Thu', category: 'Bán hàng', description: 'Đơn hàng DH007 - Trầu Bà + Xương Rồng', amount: 445000, date: '2026-04-10', note: '' },
-]
-
 function FinanceManager() {
-  const [data, setData] = useState(SAMPLE)
+  const [data, setData] = useState([])
+  const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const [filterType, setFilterType] = useState('all')
   const [currentPage, setCurrentPage] = useState(1)
@@ -40,11 +25,31 @@ function FinanceManager() {
 
   const showToast = useCallback((msg, type = 'success') => { setToast({ message: msg, type }); setTimeout(() => setToast(null), 3000) }, [])
 
+  const loadData = useCallback(() => {
+    setLoading(true)
+    fetch(`${API}/api/thu-chi`)
+      .then(r => r.json())
+      .then(rows => setData(rows.map(r => ({
+        id: r.id,
+        displayId: r.ma_giao_dich || `TC${String(r.id).padStart(3, '0')}`,
+        type: r.loai,
+        category: r.danh_muc,
+        description: r.mo_ta,
+        amount: Number(r.so_tien),
+        date: r.ngay_giao_dich ? r.ngay_giao_dich.split('T')[0] : '',
+        note: r.ghi_chu || ''
+      }))))
+      .catch(() => showToast('Không thể tải dữ liệu thu chi!', 'error'))
+      .finally(() => setLoading(false))
+  }, [showToast])
+
+  useEffect(() => { loadData() }, [loadData])
+
   const filtered = data.filter(d => {
     if (filterType !== 'all' && d.type !== filterType) return false
     if (!searchQuery) return true
     const q = searchQuery.toLowerCase()
-    return d.description.toLowerCase().includes(q) || d.category.toLowerCase().includes(q) || d.id.toLowerCase().includes(q)
+    return d.description.toLowerCase().includes(q) || d.category.toLowerCase().includes(q) || d.displayId.toLowerCase().includes(q)
   })
 
   const totalThu = data.filter(d => d.type === 'Thu').reduce((s, d) => s + d.amount, 0)
@@ -59,25 +64,54 @@ function FinanceManager() {
   const handleAdd = () => {
     setModal({
       open: true, mode: 'add',
-      item: { id: generateId(), type: 'Thu', category: 'Bán hàng', description: '', amount: 0, date: new Date().toISOString().split('T')[0], note: '' }
+      item: { id: null, displayId: '', type: 'Thu', category: 'Bán hàng', description: '', amount: 0, date: new Date().toISOString().split('T')[0], note: '' }
     })
   }
 
-  const handleSave = (item) => {
-    if (modal.mode === 'add') {
-      setData(prev => [item, ...prev])
-      showToast('Đã thêm giao dịch!')
-    } else {
-      setData(prev => prev.map(d => d.id === item.id ? item : d))
-      showToast('Đã cập nhật giao dịch!')
+  const handleSave = async (item) => {
+    const payload = {
+      loai: item.type,
+      danh_muc: item.category,
+      mo_ta: item.description,
+      so_tien: item.amount,
+      ngay_giao_dich: item.date,
+      ghi_chu: item.note
     }
-    setModal({ open: false, mode: 'add', item: null })
+
+    try {
+      if (modal.mode === 'add') {
+        const res = await fetch(`${API}/api/thu-chi`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        })
+        if (!res.ok) throw new Error()
+        showToast('Đã thêm giao dịch!')
+      } else {
+        const res = await fetch(`${API}/api/thu-chi/${item.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        })
+        if (!res.ok) throw new Error()
+        showToast('Đã cập nhật giao dịch!')
+      }
+      setModal({ open: false, mode: 'add', item: null })
+      loadData()
+    } catch {
+      showToast('Lỗi lưu giao dịch!', 'error')
+    }
   }
 
-  const handleDelete = (id) => {
+  const handleDelete = async (id) => {
     if (!window.confirm('Xóa giao dịch này?')) return
-    setData(prev => prev.filter(d => d.id !== id))
-    showToast('Đã xóa giao dịch!')
+    try {
+      await fetch(`${API}/api/thu-chi/${id}`, { method: 'DELETE' })
+      showToast('Đã xóa giao dịch!')
+      loadData()
+    } catch {
+      showToast('Lỗi xóa giao dịch!', 'error')
+    }
   }
 
   const getPageNumbers = () => {
@@ -134,11 +168,13 @@ function FinanceManager() {
           <table className="pm-table">
             <thead><tr><th>Mã</th><th>Loại</th><th>Danh mục</th><th>Mô tả</th><th>Số tiền</th><th>Ngày</th><th style={{ width: '90px' }}>Thao tác</th></tr></thead>
             <tbody>
-              {paginated.length === 0 ? (
+              {loading ? (
+                <tr><td colSpan={7} style={{ textAlign: 'center', padding: '40px' }}>Đang tải...</td></tr>
+              ) : paginated.length === 0 ? (
                 <tr><td colSpan={7}><div className="pm-empty"><FiDollarSign className="pm-empty__icon" size={48} /><div className="pm-empty__title">Không có giao dịch</div></div></td></tr>
               ) : paginated.map(item => (
                 <tr key={item.id}>
-                  <td>{item.id}</td>
+                  <td>{item.displayId}</td>
                   <td>
                     <span className="pm-table__type-badge" style={item.type === 'Thu' ? { background: '#e8f5e9', color: '#4caf50' } : { background: '#fef2f2', color: '#ef4444' }}>
                       {item.type === 'Thu' ? <><FiTrendingUp size={12} /> Thu</> : <><FiTrendingDown size={12} /> Chi</>}
@@ -202,7 +238,6 @@ function FinanceForm({ item, onSave, onCancel, mode }) {
     <form onSubmit={(e) => { e.preventDefault(); if (!form.description.trim()) { alert('Nhập mô tả!'); return }; onSave(form) }}>
       <div className="pm-modal__body">
         <div className="pm-form-grid">
-          <div className="pm-form__group"><label className="pm-form__label">Mã</label><input className="pm-form__input" value={form.id} readOnly /></div>
           <div className="pm-form__group"><label className="pm-form__label">Loại *</label>
             <select className="pm-form__select" value={form.type} onChange={(e) => handleChange('type', e.target.value)}>
               {TYPES.map(t => <option key={t} value={t}>{t}</option>)}

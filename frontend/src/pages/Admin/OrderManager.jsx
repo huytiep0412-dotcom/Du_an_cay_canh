@@ -1,17 +1,19 @@
 import { useState, useEffect, useCallback } from 'react'
 import {
-  FiSearch, FiCheck, FiX, FiEye, FiTrash2, FiPackage,
+  FiSearch, FiCheck, FiX, FiEye, FiPackage,
   FiChevronLeft, FiChevronRight, FiShoppingBag, FiAlertCircle
 } from 'react-icons/fi'
 import '../Admin/ProductManager.css'
 
-const STATUSES = ['Chờ xác nhận', 'Đang xử lý', 'Đang giao', 'Đã giao', 'Đã hủy']
+const STATUSES = ['Chờ thanh toán', 'Chờ xác nhận', 'Đang xử lý', 'Đang giao', 'Đã giao', 'Đã hủy', 'Thanh toán thất bại']
 const STATUS_COLORS = {
   'Chờ xác nhận': { bg: '#fff3e0', color: '#e65100' },
   'Đang xử lý': { bg: '#e3f2fd', color: '#1565c0' },
   'Đang giao': { bg: '#f3e5f5', color: '#7b1fa2' },
   'Đã giao': { bg: '#e8f5e9', color: '#4caf50' },
   'Đã hủy': { bg: '#fef2f2', color: '#dc2626' },
+  'Chờ thanh toán': { bg: '#fef9c3', color: '#ca8a04' },
+  'Thanh toán thất bại': { bg: '#fee2e2', color: '#991b1b' },
 }
 
 const API = 'http://localhost:5000'
@@ -38,10 +40,10 @@ function OrderManager() {
       .then(data => setOrders(data.map(d => ({
         OrderID: `DH${String(d.id).padStart(3, '0')}`,
         CustomerName: d.ten_khach,
-        Phone: d.so_dien_thoai || '',
+        Phone: d.so_dien_thoai || '—',
         Email: d.email || '',
         Address: d.dia_chi_giao_hang,
-        Items: '—', // Cần call API chi tiết nếu muốn hiển thị
+        Items: d.ten_san_pham_list || '—',
         Total: d.tong_tien_hang,
         Status: d.trang_thai_don_hang,
         CreateDate: d.ngay_dat ? d.ngay_dat.split('T')[0] : '',
@@ -50,7 +52,7 @@ function OrderManager() {
       }))))
       .catch(() => showToast('Không thể tải đơn hàng!', 'error'))
       .finally(() => setLoading(false))
-  }, [])
+  }, [showToast])
 
 
   const filteredOrders = orders.filter(o => {
@@ -82,7 +84,6 @@ function OrderManager() {
         setOrders(prev => prev.map(o => o._dbId === dbId ? { ...o, Status: newStatus, UpdateDate: new Date().toISOString().split('T')[0] } : o))
         showToast(`Đã cập nhật đơn hàng thành ${newStatus}!`)
       } else {
-        // Nếu không phải JSON (trả về HTML), lấy text thay thế
         const contentType = response.headers.get('content-type')
         if (contentType && contentType.includes('application/json')) {
           const errorData = await response.json()
@@ -132,10 +133,12 @@ function OrderManager() {
       <div className="pm-table-wrap">
         <div className="pm-table-scroll">
           <table className="pm-table">
-            <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>SĐT</th><th>Sản phẩm</th><th>Tổng tiền</th><th>Trạng thái</th><th>Ngày đặt</th><th style={{ width: '80px' }}>Chi tiết</th></tr></thead>
+            <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>SĐT</th><th>Tổng tiền</th><th>Trạng thái</th><th>Ngày đặt</th><th style={{ width: '80px' }}>Chi tiết</th></tr></thead>
             <tbody>
-              {paginatedOrders.length === 0 ? (
-                <tr><td colSpan={8}>
+              {loading ? (
+                <tr><td colSpan={7} style={{ textAlign: 'center', padding: '40px' }}>Đang tải...</td></tr>
+              ) : paginatedOrders.length === 0 ? (
+                <tr><td colSpan={7}>
                   <div className="pm-empty"><FiShoppingBag className="pm-empty__icon" size={48} /><div className="pm-empty__title">Không có đơn hàng</div></div>
                 </td></tr>
               ) : paginatedOrders.map(order => (
@@ -143,29 +146,43 @@ function OrderManager() {
                   <td><span className="pm-table__product-name">{order.OrderID}</span></td>
                   <td>{order.CustomerName}</td>
                   <td>{order.Phone}</td>
-                  <td style={{ maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{order.Items}</td>
                   <td><strong>{formatPrice(order.Total)}</strong></td>
                   <td>
-                    <select
-                      value={order.Status}
-                      onChange={(e) => handleStatusChange(order.OrderID, e.target.value, order._dbId)}
-                      style={{
-                        background: STATUS_COLORS[order.Status]?.bg,
-                        color: STATUS_COLORS[order.Status]?.color,
-                        border: `1.5px solid ${STATUS_COLORS[order.Status]?.color}40`,
+                    {order.Status === 'Thanh toán thất bại' ? (
+                      <span style={{
+                        display: 'inline-block',
+                        background: STATUS_COLORS[order.Status]?.bg || '#f3f4f6',
+                        color: STATUS_COLORS[order.Status]?.color || '#374151',
+                        border: `1.5px solid ${STATUS_COLORS[order.Status]?.color || '#9ca3af'}40`,
                         padding: '5px 10px',
                         borderRadius: '20px',
                         fontSize: '12px',
                         fontWeight: 600,
-                        cursor: 'pointer',
-                        outline: 'none',
-                        appearance: 'auto',
-                      }}
-                    >
-                      {STATUSES.map(s => (
-                        <option key={s} value={s}>{s}</option>
-                      ))}
-                    </select>
+                      }}>
+                        {order.Status}
+                      </span>
+                    ) : (
+                      <select
+                        value={order.Status}
+                        onChange={(e) => handleStatusChange(order.OrderID, e.target.value, order._dbId)}
+                        style={{
+                          background: STATUS_COLORS[order.Status]?.bg || '#f3f4f6',
+                          color: STATUS_COLORS[order.Status]?.color || '#374151',
+                          border: `1.5px solid ${STATUS_COLORS[order.Status]?.color || '#9ca3af'}40`,
+                          padding: '5px 10px',
+                          borderRadius: '20px',
+                          fontSize: '12px',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          outline: 'none',
+                          appearance: 'auto',
+                        }}
+                      >
+                        {STATUSES.map(s => (
+                          <option key={s} value={s}>{s}</option>
+                        ))}
+                      </select>
+                    )}
                   </td>
                   <td>{order.CreateDate}</td>
                   <td>
@@ -202,36 +219,71 @@ function OrderManager() {
                 <div className="pm-detail__item">
                   <span className="pm-detail__label">Trạng thái</span>
                   <span className="pm-detail__value">
-                    <select
-                      value={modal.order.Status}
-                      onChange={(e) => {
-                        handleStatusChange(modal.order.OrderID, e.target.value, modal.order._dbId)
-                        setModal(prev => ({ ...prev, order: { ...prev.order, Status: e.target.value, UpdateDate: new Date().toISOString().split('T')[0] } }))
-                      }}
-                      style={{
-                        background: STATUS_COLORS[modal.order.Status]?.bg,
-                        color: STATUS_COLORS[modal.order.Status]?.color,
-                        border: `1.5px solid ${STATUS_COLORS[modal.order.Status]?.color}40`,
+                    {modal.order.Status === 'Thanh toán thất bại' ? (
+                      <span style={{
+                        display: 'inline-block',
+                        background: STATUS_COLORS[modal.order.Status]?.bg || '#f3f4f6',
+                        color: STATUS_COLORS[modal.order.Status]?.color || '#374151',
+                        border: `1.5px solid ${STATUS_COLORS[modal.order.Status]?.color || '#9ca3af'}40`,
                         padding: '6px 12px',
                         borderRadius: '20px',
                         fontSize: '13px',
                         fontWeight: 600,
-                        cursor: 'pointer',
-                        outline: 'none',
-                      }}
-                    >
-                      {STATUSES.map(s => (
-                        <option key={s} value={s}>{s}</option>
-                      ))}
-                    </select>
+                      }}>
+                        {modal.order.Status}
+                      </span>
+                    ) : (
+                      <select
+                        value={modal.order.Status}
+                        onChange={(e) => {
+                          handleStatusChange(modal.order.OrderID, e.target.value, modal.order._dbId)
+                          setModal(prev => ({ ...prev, order: { ...prev.order, Status: e.target.value, UpdateDate: new Date().toISOString().split('T')[0] } }))
+                        }}
+                        style={{
+                          background: STATUS_COLORS[modal.order.Status]?.bg || '#f3f4f6',
+                          color: STATUS_COLORS[modal.order.Status]?.color || '#374151',
+                          border: `1.5px solid ${STATUS_COLORS[modal.order.Status]?.color || '#9ca3af'}40`,
+                          padding: '6px 12px',
+                          borderRadius: '20px',
+                          fontSize: '13px',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          outline: 'none',
+                        }}
+                      >
+                        {STATUSES.map(s => (
+                          <option key={s} value={s}>{s}</option>
+                        ))}
+                      </select>
+                    )}
                   </span>
                 </div>
                 <div className="pm-detail__item"><span className="pm-detail__label">Khách hàng</span><span className="pm-detail__value">{modal.order.CustomerName}</span></div>
                 <div className="pm-detail__item"><span className="pm-detail__label">Số điện thoại</span><span className="pm-detail__value">{modal.order.Phone}</span></div>
                 <div className="pm-detail__item"><span className="pm-detail__label">Email</span><span className="pm-detail__value">{modal.order.Email}</span></div>
                 <div className="pm-detail__item"><span className="pm-detail__label">Tổng tiền</span><span className="pm-detail__value" style={{ fontWeight: 700, color: '#4caf50' }}>{formatPrice(modal.order.Total)}</span></div>
-                <div className="pm-detail__item pm-detail--full"><span className="pm-detail__label">Địa chỉ</span><span className="pm-detail__value">{modal.order.Address}</span></div>
-                <div className="pm-detail__item pm-detail--full"><span className="pm-detail__label">Sản phẩm</span><span className="pm-detail__value">{modal.order.Items}</span></div>
+                <div className="pm-detail__item pm-detail--full"><span className="pm-detail__label">Địa chỉ giao hàng</span><span className="pm-detail__value">{modal.order.Address}</span></div>
+                <div className="pm-detail__item pm-detail--full">
+                  <span className="pm-detail__label">Sản phẩm trong đơn</span>
+                  <span className="pm-detail__value">
+                    {modal.order.Items && modal.order.Items !== '—'
+                      ? modal.order.Items.split(', ').map((name, i) => (
+                          <span key={i} style={{
+                            display: 'inline-block',
+                            background: '#f0fdf4',
+                            color: '#166534',
+                            border: '1px solid #bbf7d0',
+                            borderRadius: '6px',
+                            padding: '2px 10px',
+                            fontSize: '13px',
+                            margin: '2px 4px 2px 0',
+                            fontWeight: 500
+                          }}>{name}</span>
+                        ))
+                      : <span style={{ color: '#9ca3af' }}>Không có sản phẩm</span>
+                    }
+                  </span>
+                </div>
                 <div className="pm-detail__item"><span className="pm-detail__label">Ngày đặt</span><span className="pm-detail__value">{modal.order.CreateDate}</span></div>
                 <div className="pm-detail__item"><span className="pm-detail__label">Cập nhật</span><span className="pm-detail__value">{modal.order.UpdateDate}</span></div>
               </div>

@@ -28,7 +28,16 @@ router.get('/', async (req, res) => {
   try {
     const result = await query(`
       SELECT 
-        d.*, n.ho_ten AS ten_khach, n.email
+        d.*, 
+        n.ho_ten AS ten_khach, 
+        n.email,
+        n.so_dien_thoai,
+        (
+          SELECT STRING_AGG(s.ten_san_pham, ', ')
+          FROM ChiTietDonHang c
+          INNER JOIN SanPham s ON c.id_san_pham = s.id
+          WHERE c.id_don_hang = d.id
+        ) AS ten_san_pham_list
       FROM DonHang d
       INNER JOIN NguoiDung n ON d.id_nguoi_dung = n.id
       ORDER BY d.ngay_dat DESC
@@ -149,15 +158,33 @@ router.post('/checkout', verifyToken, async (req, res) => {
 
     await transaction.commit()
 
-    // --- THÊM THÔNG BÁO TỰ ĐỘNG ---
+    // --- THÊM THÔNG BÁO TỚI NGƯỜI DÙNG ---
     try {
-      const noiDungCheckout = `Đơn hàng #${orderId} của bạn đã được đặt thành công. Phương thức: ${phuong_thuc_thanh_toan || 'COD'}. Chúng tôi sẽ xử lý sớm nhất!`
+      const laCK = phuong_thuc_thanh_toan === 'Chuyển khoản'
+      const tieuDe = laCK ? `Đơn hàng #${orderId} đang chờ thanh toán` : `Đặt hàng thành công`
+      const noiDungCheckout = laCK
+        ? `Đơn hàng #${orderId} đã được tạo. Vui lòng hoàn tất thanh toán chuyển khoản để chúng tôi xử lý.`
+        : `Đơn hàng #${orderId} của bạn đã được đặt thành công. Phương thức: ${phuong_thuc_thanh_toan || 'COD'}. Chúng tôi sẽ xử lý sớm nhất!`
       await query(`
         INSERT INTO ThongBao (id_nguoi_dung, tieu_de, noi_dung, loai, ngay_tao)
-        VALUES (@userId, N'Đặt hàng thành công', @noiDung, 'DonHang', GETUTCDATE())
-      `, { userId, noiDung: noiDungCheckout })
+        VALUES (@userId, @tieuDe, @noiDung, 'DonHang', GETUTCDATE())
+      `, { userId, tieuDe, noiDung: noiDungCheckout })
     } catch (notifErr) {
       console.error('Lỗi tạo thông báo checkout:', notifErr)
+    }
+
+    // --- GHI THU VÀO TU CHI (chỉ khi COD - thanh toán ngay) ---
+    if (phuong_thuc_thanh_toan !== 'Chuyển khoản') {
+      try {
+        const maThu = 'TN' + String(Date.now()).slice(-6) + orderId
+        const moTaThu = `Đơn hàng #${orderId} - ${cartItems.map(i => i.ten_san_pham).join(', ')}`
+        await query(`
+          INSERT INTO ThuChi (ma_giao_dich, loai, danh_muc, mo_ta, so_tien, ngay_giao_dich)
+          VALUES (@ma, N'Thu', N'Bán hàng', @moTa, @soTien, CAST(GETUTCDATE() AS DATE))
+        `, { ma: maThu, moTa: moTaThu, soTien: totalAmount })
+      } catch (thuChiErr) {
+        console.error('Lỗi ghi thu chi COD:', thuChiErr)
+      }
     }
 
     // 5. Nếu là chuyển khoản -> Tạo link PayOS
@@ -400,6 +427,24 @@ router.get('/status/:id', async (req, res) => {
           );
           order.trang_thai = 'Chờ xác nhận';
           order.status = 'Paid';
+          // Gửi thông báo thanh toán thành công
+          try {
+            const orderInfo = await query('SELECT id_nguoi_dung, tong_tien_hang FROM DonHang WHERE id = @id', { id })
+            if (orderInfo.recordset.length > 0) {
+              const uid = orderInfo.recordset[0].id_nguoi_dung
+              const tongTien = orderInfo.recordset[0].tong_tien_hang
+              await query(`
+                INSERT INTO ThongBao (id_nguoi_dung, tieu_de, noi_dung, loai, ngay_tao)
+                VALUES (@uid, N'Đặt hàng thành công', @msg, 'DonHang', GETUTCDATE())
+              `, { uid, msg: `Thanh toán đơn hàng #${id} đã được xác nhận. Chúng tôi sẽ xử lý và giao hàng sớm nhất!` })
+              // Ghi thu vào ThuChi khi CK xác nhận qua polling
+              const maThu = 'TN' + String(Date.now()).slice(-6) + id
+              await query(`
+                INSERT INTO ThuChi (ma_giao_dich, loai, danh_muc, mo_ta, so_tien, ngay_giao_dich)
+                VALUES (@ma, N'Thu', N'Bán hàng', @moTa, @soTien, CAST(GETUTCDATE() AS DATE))
+              `, { ma: maThu, moTa: `Đơn hàng #${id} (Chuyển khoản)`, soTien: tongTien })
+            }
+          } catch (nErr) { console.error('Lỗi thông báo thanh toán:', nErr) }
         }
       } catch (payosErr) {
         console.error(`❌ Lỗi khi hỏi PayOS cho đơn #${id}:`, payosErr.message);
@@ -489,6 +534,24 @@ router.post('/payment-webhook', async (req, res) => {
       );
       
       console.log(`✅ Đã nhận thanh toán PayOS cho mã code #${payosOrderCode}`);
+
+      // Gửi thông báo thanh toán thành công qua webhook
+      try {
+        const orderInfo = await query('SELECT id, id_nguoi_dung, tong_tien_hang FROM DonHang WHERE PayOSOrderCode = @payosOrderCode', { payosOrderCode })
+        if (orderInfo.recordset.length > 0) {
+          const { id: oid, id_nguoi_dung: uid, tong_tien_hang: tongTien } = orderInfo.recordset[0]
+          await query(`
+            INSERT INTO ThongBao (id_nguoi_dung, tieu_de, noi_dung, loai, ngay_tao)
+            VALUES (@uid, N'Đặt hàng thành công', @msg, 'DonHang', GETUTCDATE())
+          `, { uid, msg: `Thanh toán đơn hàng #${oid} đã được xác nhận. Chúng tôi sẽ xử lý và giao hàng sớm nhất!` })
+          // Ghi thu vào ThuChi khi webhook xác nhận
+          const maThu = 'TN' + String(Date.now()).slice(-6) + oid
+          await query(`
+            INSERT INTO ThuChi (ma_giao_dich, loai, danh_muc, mo_ta, so_tien, ngay_giao_dich)
+            VALUES (@ma, N'Thu', N'Bán hàng', @moTa, @soTien, CAST(GETUTCDATE() AS DATE))
+          `, { ma: maThu, moTa: `Đơn hàng #${oid} (Chuyển khoản)`, soTien: tongTien })
+        }
+      } catch (nErr) { console.error('Lỗi thông báo webhook:', nErr) }
     }
 
     res.json({ success: true });

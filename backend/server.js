@@ -33,6 +33,7 @@ app.use('/api/thong-ke',  require('./routes/thongKe'))
 app.use('/api/contact',   require('./routes/contact'))
 app.use('/api/experts',   require('./routes/experts'))
 app.use('/api/notifications', require('./routes/notifications'))
+app.use('/api/thu-chi',   require('./routes/thuChi'))
 
 // ─── Health check ───
 app.get('/', (req, res) => {
