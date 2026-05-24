@@ -54,6 +54,191 @@ router.get('/top-rated', async (req, res) => {
   }
 })
 
+// GET /api/san-pham/search - Tìm kiếm sản phẩm thông minh (BigData)
+// Hàm loại bỏ dấu tiếng Việt để so khớp không dấu
+function removeVietnameseTones(str) {
+  if (!str) return '';
+  return str
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'd')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// Hàm tính khoảng cách Levenshtein giữa 2 từ để phát hiện lỗi gõ sai (typo)
+function levenshteinDistance(a, b) {
+  const matrix = [];
+  for (let i = 0; i <= b.length; i++) matrix[i] = [i];
+  for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+
+  for (let i = 1; i <= b.length; i++) {
+    for (let j = 1; j <= a.length; j++) {
+      if (b.charAt(i - 1) === a.charAt(j - 1)) {
+        matrix[i][j] = matrix[i - 1][j - 1];
+      } else {
+        matrix[i][j] = Math.min(
+          matrix[i - 1][j - 1] + 1, // thay thế
+          matrix[i][j - 1] + 1,     // thêm
+          matrix[i - 1][j] + 1      // xoá
+        );
+      }
+    }
+  }
+  return matrix[b.length][a.length];
+}
+
+// Tính điểm trùng khớp thông minh (Higher score = Better match)
+function calculateMatchScore(productName, categoryName, queryText) {
+  const cleanName = removeVietnameseTones(productName);
+  const cleanCategory = removeVietnameseTones(categoryName || '');
+  const cleanQuery = removeVietnameseTones(queryText);
+
+  // 1. Khớp hoàn toàn tên sản phẩm
+  if (cleanName === cleanQuery) return 100;
+
+  // 2. Khớp bắt đầu bằng tên sản phẩm
+  if (cleanName.startsWith(cleanQuery)) return 90 - (cleanName.length - cleanQuery.length);
+
+  // 3. Khớp chuỗi con trong tên sản phẩm
+  if (cleanName.includes(cleanQuery)) return 80 - (cleanName.indexOf(cleanQuery) * 0.5);
+
+  // 4. Khớp tên danh mục
+  if (cleanCategory === cleanQuery) return 70;
+  if (cleanCategory.includes(cleanQuery)) return 60;
+
+  // 5. Khớp từng từ (Token matching) + Levenshtein từng từ (Cho phép gõ sai)
+  const nameWords = cleanName.split(' ');
+  const queryWords = cleanQuery.split(' ');
+  
+  let matchCount = 0;
+  let fuzzyMatchCount = 0;
+  
+  for (const qWord of queryWords) {
+    if (!qWord) continue;
+    
+    let foundExact = false;
+    let foundFuzzy = false;
+    
+    for (const nWord of nameWords) {
+      if (!nWord) continue;
+      if (nWord === qWord) {
+        foundExact = true;
+        break;
+      }
+      
+      // Tính Levenshtein giữa các từ
+      const dist = levenshteinDistance(qWord, nWord);
+      // Nếu từ ngắn (>=3 ký tự) sai khác 1 ký tự, hoặc từ dài (>=5 ký tự) sai khác <= 2 ký tự
+      if ((qWord.length >= 3 && dist <= 1) || (qWord.length >= 5 && dist <= 2)) {
+        foundFuzzy = true;
+      }
+    }
+    
+    if (foundExact) {
+      matchCount++;
+    } else if (foundFuzzy) {
+      fuzzyMatchCount++;
+    }
+  }
+  
+  const totalQueryWords = queryWords.filter(Boolean).length;
+  if (totalQueryWords === 0) return 0;
+
+  const matchRatio = (matchCount + fuzzyMatchCount * 0.7) / totalQueryWords;
+  if (matchRatio >= 0.5) {
+    return 50 * matchRatio;
+  }
+
+  // 6. Tính Levenshtein toàn cục cho từ khóa ngắn
+  const globalDist = levenshteinDistance(cleanQuery, cleanName);
+  if (globalDist <= 2) {
+    return 40 - globalDist * 5;
+  }
+  
+  return 0;
+}
+
+router.get('/search', async (req, res) => {
+  const { q } = req.query;
+  try {
+    // Nếu không có từ khoá, trả về gợi ý sản phẩm hot/mới nhất làm Trending
+    if (!q || q.trim() === '') {
+      const trending = await query(`
+        SELECT TOP 8 s.id, s.ten_san_pham, s.gia_ban, s.gia_cu, s.duong_dan_seo,
+          d.ten_danh_muc AS category,
+          (SELECT TOP 1 duong_dan_anh FROM AnhSanPham WHERE id_san_pham = s.id AND la_anh_chinh = 1) AS anh_bia
+        FROM SanPham s 
+        LEFT JOIN DanhMuc d ON s.id_danh_muc = d.id
+        WHERE s.trang_thai NOT IN (N'Ẩn') 
+        ORDER BY s.diem_danh_gia_tb DESC, s.id DESC
+      `);
+      
+      const formattedTrending = trending.recordset.map(p => ({
+        ...p,
+        categoryPath: p.category ? `${p.category} > ${p.ten_san_pham}` : p.ten_san_pham
+      }));
+      return res.json(formattedTrending);
+    }
+
+    const cleanQ = q.trim();
+    
+    // Bước 1: Thử truy vấn tối ưu từ Database bằng LIKE
+    const result = await query(`
+      SELECT TOP 100 s.id, s.ten_san_pham, s.gia_ban, s.gia_cu, s.duong_dan_seo,
+        d.ten_danh_muc AS category,
+        (SELECT TOP 1 duong_dan_anh FROM AnhSanPham WHERE id_san_pham = s.id AND la_anh_chinh = 1) AS anh_bia
+      FROM SanPham s
+      LEFT JOIN DanhMuc d ON s.id_danh_muc = d.id
+      WHERE s.trang_thai NOT IN (N'Ẩn')
+        AND (s.ten_san_pham LIKE @likeQ OR d.ten_danh_muc LIKE @likeQ OR s.ma_sku LIKE @likeQ)
+    `, { likeQ: `%${cleanQ}%` });
+    
+    let dbProducts = result.recordset;
+
+    // Bước 2: Dự phòng (Fallback) - Nếu kết quả ít (< 6), tải thêm các sản phẩm đang bán khác 
+    // để so khớp Fuzzy bằng Levenshtein (hỗ trợ trường hợp người dùng gõ sai chính tả trầm trọng)
+    if (dbProducts.length < 6) {
+      const fallbackResult = await query(`
+        SELECT TOP 200 s.id, s.ten_san_pham, s.gia_ban, s.gia_cu, s.duong_dan_seo,
+          d.ten_danh_muc AS category,
+          (SELECT TOP 1 duong_dan_anh FROM AnhSanPham WHERE id_san_pham = s.id AND la_anh_chinh = 1) AS anh_bia
+        FROM SanPham s
+        LEFT JOIN DanhMuc d ON s.id_danh_muc = d.id
+        WHERE s.trang_thai NOT IN (N'Ẩn')
+      `);
+      
+      const existingIds = new Set(dbProducts.map(p => p.id));
+      for (const p of fallbackResult.recordset) {
+        if (!existingIds.has(p.id)) {
+          dbProducts.push(p);
+        }
+      }
+    }
+
+    // Bước 3: So khớp và xếp hạng ở NodeJS Backend dùng Fuzzy & Levenshtein
+    const scoredProducts = dbProducts
+      .map(p => {
+        const score = calculateMatchScore(p.ten_san_pham, p.category, cleanQ);
+        return {
+          ...p,
+          score,
+          categoryPath: p.category ? `${p.category} > ${p.ten_san_pham}` : p.ten_san_pham
+        };
+      })
+      .filter(p => p.score > 0) // Chỉ giữ các sản phẩm khớp ở một mức độ nào đó
+      .sort((a, b) => b.score - a.score); // Sắp xếp độ khớp giảm dần
+
+    // Trả về Top 10 kết quả tốt nhất
+    res.json(scoredProducts.slice(0, 10));
+  } catch (err) {
+    console.error('[BigData Advanced Search Error]:', err.message);
+    res.status(500).json({ error: 'Lỗi tìm kiếm nâng cao' });
+  }
+})
+
 // GET /api/san-pham/:id - Lấy 1 sản phẩm
 router.get('/:id', async (req, res) => {
   try {
@@ -224,38 +409,6 @@ router.delete('/:id', async (req, res) => {
   }
 })
 
-// GET /api/san-pham/search - Tìm kiếm sản phẩm thông minh (BigData)
-router.get('/search', async (req, res) => {
-  const { q } = req.query
-  try {
-    // Nếu không có từ khoá, trả về gợi ý sản phẩm hot
-    if (!q || q.trim() === '') {
-      const trending = await query(`
-        SELECT TOP 5 s.id, s.ten_san_pham, s.gia_ban, s.duong_dan_seo,
-        (SELECT TOP 1 duong_dan_anh FROM AnhSanPham WHERE id_san_pham = s.id AND la_anh_chinh = 1) as anh_chinh
-        FROM SanPham s WHERE s.trang_thai NOT IN (N'Ẩn') ORDER BY s.id DESC
-      `)
-      return res.json(trending.recordset)
-    }
 
-    const result = await query(`
-      SELECT TOP 10 s.id, s.ten_san_pham, s.gia_ban, s.duong_dan_seo,
-      (SELECT TOP 1 duong_dan_anh FROM AnhSanPham WHERE id_san_pham = s.id AND la_anh_chinh = 1) as anh_chinh
-      FROM SanPham s
-      WHERE (s.ten_san_pham LIKE @q OR s.mo_ta LIKE @q OR s.ma_sku LIKE @q)
-        AND s.trang_thai NOT IN (N'Ẩn')
-      ORDER BY 
-        CASE 
-          WHEN s.ten_san_pham LIKE @exactQ THEN 1 
-          WHEN s.ten_san_pham LIKE @startQ THEN 2 
-          ELSE 3 
-        END, s.id DESC
-    `, { q: `%${q}%`, exactQ: `${q}`, startQ: `${q}%` })
-    res.json(result.recordset)
-  } catch (err) {
-    console.error('[BigData Search Error]:', err.message)
-    res.status(500).json({ error: 'Lỗi tìm kiếm' })
-  }
-})
 
 module.exports = router

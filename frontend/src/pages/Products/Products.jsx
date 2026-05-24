@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { FiChevronLeft, FiChevronRight, FiSearch, FiStar, FiPlus } from 'react-icons/fi'
 import { useCart } from '../../context/CartContext'
+import GoogleSearchBar from '../../components/GoogleSearchBar/GoogleSearchBar'
 import './Products.css'
 import '../../components/FeaturedProducts/FeaturedProducts.css'
 import InteractiveStarRating from '../../components/InteractiveStarRating/InteractiveStarRating'
@@ -148,17 +149,15 @@ function Products() {
 
         <div className="container products-layout">
           <aside className="products-sidebar">
-            <div className="products-sidebar__search">
-              <input
-                type="text"
+            <div className="products-sidebar__search" style={{ border: 'none', padding: 0, background: 'transparent' }}>
+              <GoogleSearchBar
                 placeholder="Search products..."
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value)
+                initialValue={searchQuery}
+                onSearchSelect={(val) => {
+                  setSearchQuery(val)
                   setCurrentPage(1)
                 }}
               />
-              <FiSearch className="products-sidebar__search-icon" />
             </div>
 
             <button
