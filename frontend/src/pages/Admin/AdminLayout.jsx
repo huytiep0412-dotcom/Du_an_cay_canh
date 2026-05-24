@@ -10,7 +10,7 @@ import { useAuth } from '../../context/AuthContext'
 import './AdminLayout.css'
 
 function AdminLayout() {
-  const { currentUser, logout } = useAuth()
+  const { currentUser, token, logout } = useAuth()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const [notiOpen, setNotiOpen] = useState(false)
@@ -20,23 +20,59 @@ function AdminLayout() {
   const navigate = useNavigate()
   const location = useLocation()
 
-  const notifications = [
-    { id: 1, text: 'Đơn hàng mới #DH008 cần xác nhận', time: '5 phút trước', unread: true },
-    { id: 2, text: 'Sản phẩm "Xương Rồng Mini" sắp hết hàng', time: '30 phút trước', unread: true },
-    { id: 3, text: 'Đánh giá mới từ Nguyễn Văn A cần duyệt', time: '1 giờ trước', unread: true },
-    { id: 4, text: 'Đơn hàng #DH005 đã giao thành công', time: '3 giờ trước', unread: false },
-    { id: 5, text: 'Bài viết "Plant Care Calendar" đã xuất bản', time: '5 giờ trước', unread: false },
-  ]
+  const [notifications, setNotifications] = useState([])
+
+  const fetchNotifications = async () => {
+    try {
+      if (!token) return
+      const res = await fetch('http://localhost:5000/api/notifications/admin', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      })
+      const result = await res.json()
+      if (result.success && Array.isArray(result.data)) {
+        setNotifications(result.data)
+      }
+    } catch (err) {
+      console.error('Error fetching admin notifications:', err)
+    }
+  }
+
   const unreadCount = notifications.filter(n => n.unread).length
 
   useEffect(() => {
+    if (!token) return
+    fetchNotifications()
+    const interval = setInterval(fetchNotifications, 30000) // Poll every 30 seconds
+
     const handleClickOutside = (e) => {
       if (profileRef.current && !profileRef.current.contains(e.target)) setProfileOpen(false)
       if (notiRef.current && !notiRef.current.contains(e.target)) setNotiOpen(false)
     }
     document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
+    return () => {
+      clearInterval(interval)
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [token])
+
+  const formatTime = (timeStr) => {
+    if (!timeStr) return ''
+    const date = new Date(timeStr)
+    const diffMs = new Date() - date
+    const diffMins = Math.floor(diffMs / 60000)
+    if (diffMins < 1) return 'Vừa xong'
+    if (diffMins < 60) return `${diffMins} phút trước`
+    const diffHours = Math.floor(diffMins / 60)
+    if (diffHours < 24) return `${diffHours} giờ trước`
+    return date.toLocaleDateString('vi-VN', {
+      day: '2-digit',
+      month: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
+    })
+  }
 
   const handleLogout = () => {
     logout()
@@ -224,15 +260,29 @@ function AdminLayout() {
                     <span className="admin-noti__dropdown-count">{unreadCount} mới</span>
                   </div>
                   <div className="admin-noti__dropdown-list">
-                    {notifications.map(n => (
-                      <div key={n.id} className={`admin-noti__dropdown-item ${n.unread ? 'admin-noti__dropdown-item--unread' : ''}`}>
-                        <div className="admin-noti__dropdown-item-dot"></div>
-                        <div>
-                          <div className="admin-noti__dropdown-item-text">{n.text}</div>
-                          <div className="admin-noti__dropdown-item-time">{n.time}</div>
-                        </div>
+                    {notifications.length === 0 ? (
+                      <div className="admin-noti__dropdown-empty" style={{ padding: '24px 16px', textAlign: 'center', color: '#888', fontSize: '13px' }}>
+                        Không có thông báo mới nào
                       </div>
-                    ))}
+                    ) : (
+                      notifications.map(n => (
+                        <div 
+                          key={n.id} 
+                          className={`admin-noti__dropdown-item ${n.unread ? 'admin-noti__dropdown-item--unread' : ''}`}
+                          onClick={() => {
+                            setNotiOpen(false);
+                            if (n.link) navigate(n.link);
+                          }}
+                          style={{ cursor: 'pointer' }}
+                        >
+                          <div className="admin-noti__dropdown-item-dot"></div>
+                          <div>
+                            <div className="admin-noti__dropdown-item-text">{n.text}</div>
+                            <div className="admin-noti__dropdown-item-time">{formatTime(n.time)}</div>
+                          </div>
+                        </div>
+                      ))
+                    )}
                   </div>
                   <button className="admin-noti__dropdown-viewall" onClick={() => setNotiOpen(false)}>
                     Xem tất cả thông báo
