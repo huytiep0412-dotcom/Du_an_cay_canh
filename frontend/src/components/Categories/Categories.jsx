@@ -53,7 +53,7 @@ function Categories() {
   const [products, setProducts] = useState([])
 
   useEffect(() => {
-    fetch('http://localhost:5000/api/san-pham')
+    fetch('https://moiiiiiii.onrender.com/api/san-pham')
       .then(res => res.json())
       .then(data => setProducts(data))
       .catch(err => console.error('Lỗi khi lấy dữ liệu danh mục:', err))
