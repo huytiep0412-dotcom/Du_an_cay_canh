@@ -5,7 +5,7 @@ import {
 } from 'react-icons/fi'
 import '../Admin/ProductManager.css'
 
-const API = 'https://moiiiiiiii.onrender.com'
+const API = 'https://moiiiiiii.onrender.com'
 const formatPrice = (n) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(n)
 
 function InventoryManager() {

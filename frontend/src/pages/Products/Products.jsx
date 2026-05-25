@@ -7,7 +7,7 @@ import './Products.css'
 import '../../components/FeaturedProducts/FeaturedProducts.css'
 import InteractiveStarRating from '../../components/InteractiveStarRating/InteractiveStarRating'
 
-const API_BASE = 'https://moiiiiiiii.onrender.com/api'
+const API_BASE = 'https://moiiiiiii.onrender.com/api'
 
 const BADGE_CLASS = {
   'Bán chạy': 'bestseller',
@@ -219,7 +219,7 @@ function Products() {
             ) : error ? (
               <div style={{ textAlign: 'center', padding: '60px', color: '#e53e3e' }}>
                 <p>❌ Error: {error}</p>
-                <p style={{ fontSize: 13, marginTop: 8 }}>Please check backend https://moiiiiiiii.onrender.com</p>
+                <p style={{ fontSize: 13, marginTop: 8 }}>Please check backend https://moiiiiiii.onrender.com</p>
               </div>
             ) : processedProducts.length > 0 ? (
               <>

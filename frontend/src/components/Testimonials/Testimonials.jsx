@@ -31,7 +31,7 @@ function Testimonials() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('https://moiiiiiiii.onrender.com/api/contact/testimonials')
+    fetch('https://moiiiiiii.onrender.com/api/contact/testimonials')
       .then(res => res.json())
       .then(data => {
         if (data.success && data.data.length > 0) {
