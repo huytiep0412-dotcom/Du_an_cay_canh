@@ -3,7 +3,7 @@ import { FiX, FiUser, FiPhone, FiMapPin, FiMail, FiSave, FiLoader, FiLock, FiCam
 import { useAuth } from '../../context/AuthContext'
 import './UserProfileModal.css'
 
-const API = 'http://localhost:5000/api'
+const API = 'https://moiiiiiii.onrender.com/api'
 
 function UserProfileModal({ isOpen, onClose }) {
   const { currentUser, login } = useAuth()

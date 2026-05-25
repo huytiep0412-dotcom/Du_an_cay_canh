@@ -4,7 +4,7 @@ import { useCart } from '../../context/CartContext'
 import InteractiveStarRating from '../InteractiveStarRating/InteractiveStarRating'
 import './FeaturedProducts.css'
 
-const API = 'http://localhost:5000'
+const API = 'https://moiiiiiii.onrender.com'
 
 const BADGE_CLASS = {
   'Bán chạy': 'bestseller',

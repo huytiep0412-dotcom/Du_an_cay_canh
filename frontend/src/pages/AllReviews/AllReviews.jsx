@@ -12,7 +12,7 @@ const AllReviews = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    fetch('http://localhost:5000/api/contact/all-testimonials')
+    fetch('https://moiiiiiii.onrender.com/api/contact/all-testimonials')
       .then(res => res.json())
       .then(data => {
         if (data.success) {

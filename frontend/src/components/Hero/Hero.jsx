@@ -27,7 +27,7 @@ function Hero() {
   const { addToCart } = useCart()
 
   useEffect(() => {
-    fetch('http://localhost:5000/api/san-pham/top-rated')
+    fetch('https://moiiiiiii.onrender.com/api/san-pham/top-rated')
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data) && data.length >= 2) {
