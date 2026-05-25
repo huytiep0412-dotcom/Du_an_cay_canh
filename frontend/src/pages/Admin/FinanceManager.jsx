@@ -6,7 +6,7 @@ import {
 } from 'react-icons/fi'
 import '../Admin/ProductManager.css'
 
-const API = 'https://moiiiiiii.onrender.com'
+const API = 'https://moiiiiiiii.onrender.com'
 const TYPES = ['Thu', 'Chi']
 const CATEGORIES_THU = ['Bán hàng', 'Dịch vụ', 'Khác']
 const CATEGORIES_CHI = ['Nhập hàng', 'Vận chuyển', 'Marketing', 'Nhân sự', 'Tiện ích', 'Khác']

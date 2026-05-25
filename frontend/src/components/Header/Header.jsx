@@ -82,7 +82,7 @@ function Header({ onOpenOrders, onOpenProfile }) {
     const delayDebounceFn = setTimeout(() => {
       if (searchQuery.trim()) {
         setIsSearching(true)
-        fetch(`https://moiiiiiii.onrender.com/api/san-pham/search?q=${encodeURIComponent(searchQuery)}`)
+        fetch(`https://moiiiiiiii.onrender.com/api/san-pham/search?q=${encodeURIComponent(searchQuery)}`)
           .then(res => res.json())
           .then(data => {
             setSearchResults(data)
@@ -111,7 +111,7 @@ function Header({ onOpenOrders, onOpenProfile }) {
 
   const fetchNotifications = async () => {
     try {
-      const res = await fetch('https://moiiiiiii.onrender.com/api/notifications', {
+      const res = await fetch('https://moiiiiiiii.onrender.com/api/notifications', {
         headers: { 'Authorization': `Bearer ${token}` }
       })
       const data = await res.json()
@@ -126,7 +126,7 @@ function Header({ onOpenOrders, onOpenProfile }) {
 
   const markAsRead = async (id) => {
     try {
-      await fetch(`https://moiiiiiii.onrender.com/api/notifications/${id}/read`, {
+      await fetch(`https://moiiiiiiii.onrender.com/api/notifications/${id}/read`, {
         method: 'PUT',
         headers: { 'Authorization': `Bearer ${token}` }
       })
@@ -138,7 +138,7 @@ function Header({ onOpenOrders, onOpenProfile }) {
 
   const markAllAsRead = async () => {
     try {
-      await fetch('https://moiiiiiii.onrender.com/api/notifications/read-all', {
+      await fetch('https://moiiiiiiii.onrender.com/api/notifications/read-all', {
         method: 'PUT',
         headers: { 'Authorization': `Bearer ${token}` }
       })
@@ -162,7 +162,7 @@ function Header({ onOpenOrders, onOpenProfile }) {
       const feedbackId = n.loai.split(':')[1];
       setLoadingFeedback(true);
       try {
-        const res = await fetch(`https://moiiiiiii.onrender.com/api/contact/feedback/${feedbackId}`, {
+        const res = await fetch(`https://moiiiiiiii.onrender.com/api/contact/feedback/${feedbackId}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await res.json();

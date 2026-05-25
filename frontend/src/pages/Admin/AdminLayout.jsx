@@ -25,7 +25,7 @@ function AdminLayout() {
   const fetchNotifications = async () => {
     try {
       if (!token) return
-      const res = await fetch('https://moiiiiiii.onrender.com/api/notifications/admin', {
+      const res = await fetch('https://moiiiiiiii.onrender.com/api/notifications/admin', {
         headers: {
           'Authorization': `Bearer ${token}`
         }

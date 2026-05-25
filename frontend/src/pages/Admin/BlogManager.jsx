@@ -7,7 +7,7 @@ import {
 import '../Admin/ProductManager.css'
 
 const CATEGORIES = ['Plant Care', 'Indoor Garden', 'Succulents', 'Plant Tips', 'Outdoor', 'DIY', 'News']
-const API = 'https://moiiiiiii.onrender.com'
+const API = 'https://moiiiiiiii.onrender.com'
 
 const generateId = () => 'BL' + String(Date.now()).slice(-6) + Math.random().toString(36).slice(-3).toUpperCase()
 

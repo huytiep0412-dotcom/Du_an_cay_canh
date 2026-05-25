@@ -17,7 +17,7 @@ function Dashboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('https://moiiiiiii.onrender.com/api/thong-ke')
+    fetch('https://moiiiiiiii.onrender.com/api/thong-ke')
       .then(res => res.json())
       .then(result => {
         setData(result);

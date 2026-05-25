@@ -11,7 +11,7 @@ import './ProductManager.css'
 /* ─── Sample Data ─── */
 const PRODUCT_TYPES = ['Cây Trong Nhà', 'Cây Ngoài Trời', 'Sen Đá & Xương Rồng', 'Chăm Sóc Cây', 'Chậu & Bình Hoa', 'Hạt Giống & Củ']
 const UNITS = ['Chậu', 'Cây', 'Bó', 'Set']
-const API = 'https://moiiiiiii.onrender.com'
+const API = 'https://moiiiiiiii.onrender.com'
 
 const generateId = () => 'SP' + String(Date.now()).slice(-6) + Math.random().toString(36).slice(-3).toUpperCase()
 
