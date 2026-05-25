@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useCart } from '../../context/CartContext'
 import './MyOrders.css'
 
-const API = 'https://moiiiiiii.onrender.com/api'
+const API = 'https://moiiiiiiii.onrender.com/api'
 
 function MyOrders() {
   const [orders, setOrders] = useState([])

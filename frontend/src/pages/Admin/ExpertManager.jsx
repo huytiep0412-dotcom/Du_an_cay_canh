@@ -27,7 +27,7 @@ const ExpertManager = () => {
 
   const fetchExperts = async () => {
     try {
-      const response = await axios.get('https://moiiiiiii.onrender.com/api/experts');
+      const response = await axios.get('https://moiiiiiiii.onrender.com/api/experts');
       if (response.data.success) {
         setExperts(response.data.data);
       }
@@ -66,10 +66,10 @@ const ExpertManager = () => {
 
     try {
       if (id === 'new') {
-        const res = await axios.post('https://moiiiiiii.onrender.com/api/experts', formData);
+        const res = await axios.post('https://moiiiiiiii.onrender.com/api/experts', formData);
         if (res.data.success) showNotification('success', 'Thêm chuyên gia thành công');
       } else {
-        const res = await axios.put(`https://moiiiiiii.onrender.com/api/experts/${id}`, formData);
+        const res = await axios.put(`https://moiiiiiiii.onrender.com/api/experts/${id}`, formData);
         if (res.data.success) showNotification('success', 'Cập nhật thông tin thành công');
       }
       setEditingId(null);
@@ -83,7 +83,7 @@ const ExpertManager = () => {
   const handleDelete = async (id) => {
     if (window.confirm('Bạn có chắc chắn muốn xóa chuyên gia này?')) {
       try {
-        await axios.delete(`https://moiiiiiii.onrender.com/api/experts/${id}`);
+        await axios.delete(`https://moiiiiiiii.onrender.com/api/experts/${id}`);
         showNotification('success', 'Đã xóa chuyên gia');
         fetchExperts();
       } catch (error) {

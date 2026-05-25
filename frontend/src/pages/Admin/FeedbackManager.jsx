@@ -28,7 +28,7 @@ function FeedbackManager() {
   const fetchFeedbacks = useCallback(async () => {
     setLoading(true)
     try {
-      const res = await axios.get('https://moiiiiiii.onrender.com/api/contact/admin', {
+      const res = await axios.get('https://moiiiiiiii.onrender.com/api/contact/admin', {
         headers: { Authorization: `Bearer ${token}` }
       })
       if (res.data.success) {
@@ -54,7 +54,7 @@ function FeedbackManager() {
     
     setIsSubmitting(true)
     try {
-      const res = await axios.post(`https://moiiiiiii.onrender.com/api/contact/${modal.item.id}/respond`, 
+      const res = await axios.post(`https://moiiiiiiii.onrender.com/api/contact/${modal.item.id}/respond`, 
         { phan_hoi_admin: response },
         { headers: { Authorization: `Bearer ${token}` } }
       )
