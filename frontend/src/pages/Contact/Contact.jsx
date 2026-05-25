@@ -43,7 +43,7 @@ const Contact = () => {
     setStatus({ type: '', message: '' });
 
     try {
-      const response = await fetch('https://moiiiiiiii.onrender.com/api/contact', {
+      const response = await fetch('https://moiiiiiii.onrender.com/api/contact', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
