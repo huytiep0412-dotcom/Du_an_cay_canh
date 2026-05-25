@@ -4,7 +4,7 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 const { query } = require('../db');
 require('dotenv').config();
 
-const modelName = "gemini-1.5-flash";
+const modelName = "gemini-flash-latest";
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
 
 router.post('/chat', async (req, res) => {
