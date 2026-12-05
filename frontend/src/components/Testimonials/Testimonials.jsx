@@ -1,117 +1,128 @@
 import { useState, useEffect } from 'react'
-import { FiStar } from 'react-icons/fi'
 import { Link } from 'react-router-dom'
-import './Testimonials.css'
-
-const COLORS = ['#a8e063', '#4facfe', '#f093fb', '#ff9a9e', '#fab1a0', '#00d2d3'];
+import { API_BASE } from '../../config'
+import Icon from '../Icon/Icon'
 
 const FALLBACK_TESTIMONIALS = [
   {
-    ho_ten: 'Sarah Johnson',
-    role: 'Interior Designer',
-    tin_nhan: 'Aether has completely transformed my approach to interior design. The quality of their plants is exceptional.',
+    ho_ten: 'Ngọc Hân',
+    role: 'Kiến trúc sư nội thất',
+    tin_nhan:
+      'Cây của Aether rất khỏe và thuần khí hậu, phối chậu gốm tinh tế giúp không gian căn hộ ấm áp hẳn lên.',
     so_sao: 5,
   },
   {
-    ho_ten: 'Michael Chen',
-    role: 'Plant Enthusiast',
-    tin_nhan: "I've ordered from many plant shops, but Aether stands out. Their packaging is sustainable and beautiful.",
+    ho_ten: 'Quốc Bảo',
+    role: 'Khách hàng tại TP. Thủ Đức',
+    tin_nhan:
+      'Đóng gói cực kỳ cẩn thận, có thẻ hướng dẫn tưới và ánh sáng rõ ràng. Mình đặt 4 chậu đều nguyên vẹn.',
     so_sao: 5,
   },
   {
-    ho_ten: 'Emma Williams',
-    role: 'Home Decorator',
-    tin_nhan: 'The variety of plants available is amazing. I especially love their rare collection and top-notch service.',
+    ho_ten: 'Thanh Trúc',
+    role: 'Người yêu cây cảnh',
+    tin_nhan:
+      'Nhờ bạn tư vấn chọn cây hợp góc phòng ít nắng, tới giờ cây vẫn ra lá non đều đặn.',
     so_sao: 5,
   },
-];
+]
 
 function Testimonials() {
-  const [testimonials, setTestimonials] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [testimonials, setTestimonials] = useState([])
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetch('https://moiiiiiii.onrender.com/api/contact/testimonials')
-      .then(res => res.json())
-      .then(data => {
-        if (data.success && data.data.length > 0) {
-          // Kết hợp dữ liệu thực tế với fallback nếu không đủ 3 cái
-          const realData = data.data;
-          const merged = [...realData, ...FALLBACK_TESTIMONIALS].slice(0, 3);
-          setTestimonials(merged);
+    fetch(`${API_BASE}/contact/testimonials`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.data) && data.data.length > 0) {
+          const merged = [...data.data, ...FALLBACK_TESTIMONIALS].slice(0, 3)
+          setTestimonials(merged)
         } else {
-          setTestimonials(FALLBACK_TESTIMONIALS);
+          setTestimonials(FALLBACK_TESTIMONIALS)
         }
-        setLoading(false);
       })
-      .catch(err => {
-        console.error('Error fetching testimonials:', err);
-        setTestimonials(FALLBACK_TESTIMONIALS);
-        setLoading(false);
-      });
-  }, []);
+      .catch((err) => {
+        console.error('Error fetching testimonials:', err)
+        setTestimonials(FALLBACK_TESTIMONIALS)
+      })
+      .finally(() => setLoading(false))
+  }, [])
 
   const getInitials = (name) => {
-    if (!name) return 'A';
-    const names = name.split(' ');
+    if (!name) return 'A'
+    const names = name.trim().split(/\s+/)
     if (names.length >= 2) {
-      return (names[0][0] + names[names.length - 1][0]).toUpperCase();
+      return (names[0][0] + names[names.length - 1][0]).toUpperCase()
     }
-    return name[0].toUpperCase();
-  };
+    return name[0].toUpperCase()
+  }
 
   return (
-    <section className="testimonials section-padding" id="blog">
-      <div className="container">
-        <div className="testimonials__header">
-          <span className="testimonials__tag">Testimonials</span>
-          <h2 className="testimonials__title">What Our Customers Say</h2>
-          <p className="testimonials__subtitle">
-            Join thousands of happy plant parents who trust Aether
-          </p>
+    <section
+      aria-labelledby="heading-testimonials"
+      className="bg-surface-container-low border-t border-outline-variant py-gutter-xl lg:py-section"
+    >
+      <div className="max-w-7xl mx-auto px-gutter-md lg:px-page-margin">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md mb-3">
+              Cảm Nhận Khách Hàng
+            </span>
+            <h2
+              id="heading-testimonials"
+              className="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface"
+            >
+              Khách Hàng Nói Gì Về Aether
+            </h2>
+            <p className="font-body text-body-md text-on-surface-variant mt-1">
+              Hàng nghìn góc xanh đã được đồng hành cùng khách hàng yêu thiên nhiên.
+            </p>
+          </div>
+          <Link
+            to="/all-reviews"
+            className="inline-flex items-center gap-1.5 font-label text-label-lg text-primary hover:text-secondary underline underline-offset-4 shrink-0"
+          >
+            <span>Xem tất cả đánh giá</span>
+            <Icon name="arrow_forward" className="text-[18px]" />
+          </Link>
         </div>
 
         {loading ? (
-          <div className="testimonials__loading">Đang tải đánh giá...</div>
+          <div className="py-12 text-center font-body text-body-md text-on-surface-variant">
+            Đang tải đánh giá...
+          </div>
         ) : (
-          <>
-            <div className="testimonials__grid">
-              {testimonials.map((t, index) => (
-                <div
-                  key={index}
-                  className="testimonial-card"
-                  style={{ animationDelay: `${index * 0.15}s` }}
-                >
-                  <div className="testimonial-card__stars">
-                    {[...Array(t.so_sao || 5)].map((_, i) => (
-                      <FiStar key={i} size={16} className="testimonial-card__star" />
-                    ))}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+            {testimonials.map((t, index) => (
+              <article
+                key={index}
+                className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 flex flex-col gap-4 h-full"
+              >
+                <div className="flex items-center gap-1 text-amber-500">
+                  {[...Array(t.so_sao || 5)].map((_, i) => (
+                    <Icon key={i} name="star" className="text-[18px]" />
+                  ))}
+                </div>
+                <p className="font-body text-body-md text-on-surface flex-1 text-pretty">
+                  “{t.tin_nhan}”
+                </p>
+                <div className="pt-3 border-t border-outline-variant flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-lg shrink-0">
+                    {getInitials(t.ho_ten)}
                   </div>
-                  <p className="testimonial-card__text">"{t.tin_nhan}"</p>
-                  <div className="testimonial-card__author">
-                    <div
-                      className="testimonial-card__avatar"
-                      style={{ 
-                        background: `linear-gradient(135deg, ${COLORS[index % COLORS.length]}, ${COLORS[index % COLORS.length]}88)` 
-                      }}
-                    >
-                      {getInitials(t.ho_ten)}
+                  <div className="min-w-0">
+                    <div className="font-title text-title-md text-on-surface truncate">
+                      {t.ho_ten}
                     </div>
-                    <div>
-                      <div className="testimonial-card__name">{t.ho_ten}</div>
-                      <div className="testimonial-card__role">{t.role || 'Khách hàng'}</div>
+                    <div className="font-body text-label-md text-on-surface-variant truncate">
+                      {t.role || 'Khách hàng'}
                     </div>
                   </div>
                 </div>
-              ))}
-            </div>
-            
-            <div className="testimonials__footer">
-              <Link to="/all-reviews" className="view-all-btn">
-                Xem tất cả đánh giá
-              </Link>
-            </div>
-          </>
+              </article>
+            ))}
+          </div>
         )}
       </div>
     </section>
@@ -119,5 +130,3 @@ function Testimonials() {
 }
 
 export default Testimonials
-
-

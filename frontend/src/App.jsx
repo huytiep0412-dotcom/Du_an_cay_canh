@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Header from './components/Header/Header'
 import Hero from './components/Hero/Hero'
+import Categories from './components/Categories/Categories'
+import FeaturedProducts from './components/FeaturedProducts/FeaturedProducts'
+import CareGuide from './components/CareGuide/CareGuide'
 import Blog from './components/Blog/Blog'
 import Testimonials from './components/Testimonials/Testimonials'
 import Footer from './components/Footer/Footer'
@@ -98,6 +101,9 @@ function HomePage() {
   return (
     <main className="flex-1">
       <Hero />
+      <Categories />
+      <FeaturedProducts />
+      <CareGuide />
       <Blog />
       <Testimonials />
     </main>

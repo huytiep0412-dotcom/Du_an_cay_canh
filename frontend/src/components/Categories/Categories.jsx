@@ -1,111 +1,79 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { FiArrowRight } from 'react-icons/fi'
-import { PiPlantFill, PiTreeFill, PiCactusFill, PiDropFill, PiPottedPlantFill, PiLeafFill } from 'react-icons/pi'
-import './Categories.css'
+import { API_BASE } from '../../config'
+import Icon from '../Icon/Icon'
 
-const categories = [
-  {
-    id: 1,
-    name: 'Indoor Plants',
-    dbValue: 'Cây Trong Nhà',
-    icon: <PiPlantFill size={28} />,
-    color: '#e8f5e9',
-  },
-  {
-    id: 2,
-    name: 'Outdoor Plants',
-    dbValue: 'Cây Ngoài Trời',
-    icon: <PiTreeFill size={28} />,
-    color: '#e3f2fd',
-  },
-  {
-    id: 3,
-    name: 'Succulents',
-    dbValue: 'Sen Đá & Xương Rồng',
-    icon: <PiCactusFill size={28} />,
-    color: '#fff3e0',
-  },
-  {
-    id: 4,
-    name: 'Plant Care',
-    dbValue: 'Chăm Sóc Cây',
-    icon: <PiDropFill size={28} />,
-    color: '#fce4ec',
-  },
-  {
-    id: 5,
-    name: 'Pots & Planters',
-    dbValue: 'Chậu & Bình Hoa',
-    icon: <PiPottedPlantFill size={28} />,
-    color: '#f3e5f5',
-  },
-  {
-    id: 6,
-    name: 'Seeds & Bulbs',
-    dbValue: 'Hạt Giống & Củ',
-    icon: <PiLeafFill size={28} />,
-    color: '#e0f7fa',
-  },
+const CATEGORY_ICON_MAP = {
+  'Cây Trong Nhà': 'potted_plant',
+  'Cây Ngoài Trời': 'park',
+  'Sen Đá & Xương Rồng': 'psychiatry',
+  'Chăm Sóc Cây': 'water_drop',
+  'Chậu & Bình Hoa': 'inventory_2',
+  'Hạt Giống & Củ': 'grain',
+}
+
+const FALLBACK_CATEGORIES = [
+  { id: 1, ten_danh_muc: 'Cây Trong Nhà' },
+  { id: 2, ten_danh_muc: 'Cây Ngoài Trời' },
+  { id: 3, ten_danh_muc: 'Sen Đá & Xương Rồng' },
+  { id: 4, ten_danh_muc: 'Chăm Sóc Cây' },
+  { id: 5, ten_danh_muc: 'Chậu & Bình Hoa' },
+  { id: 6, ten_danh_muc: 'Hạt Giống & Củ' },
 ]
 
 function Categories() {
-  const [products, setProducts] = useState([])
+  const [categories, setCategories] = useState(FALLBACK_CATEGORIES)
 
   useEffect(() => {
-    fetch('https://moiiiiiii.onrender.com/api/san-pham')
-      .then(res => res.json())
-      .then(data => setProducts(data))
-      .catch(err => console.error('Lỗi khi lấy dữ liệu danh mục:', err))
+    fetch(`${API_BASE}/danh-muc`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setCategories(data)
+        }
+      })
+      .catch((err) => console.error('Lỗi khi lấy dữ liệu danh mục:', err))
   }, [])
 
-  const categoryCounts = useMemo(() => {
-    const counts = {}
-    products.forEach(p => {
-      if (p.category) {
-        const catName = p.category.trim()
-        counts[catName] = (counts[catName] || 0) + 1
-      }
-    })
-    return counts
-  }, [products])
-
   return (
-    <section className="categories section-padding" id="products">
-      <div className="container">
-        <div className="categories__header">
-          <span className="categories__tag">Browse</span>
-          <h2 className="categories__title">Shop by Category</h2>
-          <p className="categories__subtitle">
-            Find the perfect plant for every space and lifestyle
-          </p>
-        </div>
+    <section
+      aria-labelledby="heading-danh-muc"
+      className="max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-gutter-lg"
+    >
+      <div className="flex items-baseline justify-between mb-5 gap-4">
+        <h2 id="heading-danh-muc" className="font-headline text-headline-md text-on-surface">
+          Danh Mục Tuyển Chọn
+        </h2>
+        <Link
+          to="/products"
+          className="text-label-lg font-label text-primary hover:text-secondary underline underline-offset-4 shrink-0"
+        >
+          Xem tất cả danh mục
+        </Link>
+      </div>
 
-        <div className="categories__grid">
-          {categories.map((cat, index) => (
+      <div className="flex flex-wrap items-center gap-3">
+        {categories.map((cat) => {
+          const iconName = CATEGORY_ICON_MAP[cat.ten_danh_muc?.trim()] || 'eco'
+          return (
             <Link
-              to="/products"
-              state={{ category: cat.dbValue }}
               key={cat.id}
-              className="category-card"
-              style={{
-                '--card-color': cat.color,
-                animationDelay: `${index * 0.1}s`,
-              }}
+              to="/products"
+              state={{ category: cat.ten_danh_muc }}
+              className="category-card bg-surface-container-lowest border border-outline-variant rounded-full px-5 py-3 flex items-center gap-2.5 text-left hover:border-primary hover:bg-secondary-container transition-colors duration-state-change ease-state-change"
             >
-              <div className="category-card__icon">{cat.icon}</div>
-              <div className="category-card__info">
-                <h3 className="category-card__name">{cat.name}</h3>
-                <span className="category-card__count">
-                  {categoryCounts[cat.dbValue] || 0} Products
+              <Icon name={iconName} className="text-primary text-[20px] shrink-0" />
+              <span className="font-label text-label-lg text-on-surface">
+                {cat.ten_danh_muc}
+              </span>
+              {typeof cat.so_luong_sp === 'number' && (
+                <span className="font-label text-label-md text-on-surface-variant">
+                  ({cat.so_luong_sp})
                 </span>
-              </div>
-              <div className="category-card__arrow">
-                <FiArrowRight size={18} />
-              </div>
+              )}
             </Link>
-          ))}
-        </div>
+          )
+        })}
       </div>
     </section>
   )
