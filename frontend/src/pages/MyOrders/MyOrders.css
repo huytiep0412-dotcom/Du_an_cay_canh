@@ -1,8 +1,8 @@
 .my-orders-page {
   min-height: 100vh;
-  background: #f8fafc;
+  background: #FAF9F6;
   padding: 40px 20px;
-  font-family: 'Inter', sans-serif;
+  font-family: "Plus Jakarta Sans", sans-serif;
 }
 
 .orders-container {
@@ -26,38 +26,40 @@
 
 .main-icon {
   font-size: 40px;
-  color: #4CAF50;
-  background: #e8f5e9;
-  padding: 15px;
-  border-radius: 20px;
+  color: #1B4332;
+  background: #EBF3EC;
+  padding: 14px;
+  border-radius: 16px;
 }
 
 .title-area h1 {
   margin: 0;
-  font-size: 28px;
-  color: #2d3436;
-  font-weight: 800;
+  font-family: "Playfair", serif;
+  font-size: 32px;
+  color: #1B4332;
+  font-weight: 600;
 }
 
 .title-area p {
   margin: 5px 0 0 0;
-  color: #636e72;
+  color: #4B5563;
 }
 
 .back-home-btn {
-  background: #2d3436;
-  color: #fff;
+  background: #1B4332;
+  color: #FFFFFF;
   border: none;
-  padding: 12px 25px;
-  border-radius: 14px;
+  padding: 12px 24px;
+  border-radius: 9999px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s;
+  transition: all 150ms ease-out;
 }
 
 .back-home-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+  background: #116C4A;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(27, 67, 50, 0.18);
 }
 
 .orders-list {
@@ -67,18 +69,18 @@
 }
 
 .order-card-v3 {
-  background: #fff;
-  border-radius: 24px;
-  padding: 25px;
-  border: 1px solid #edf2f7;
-  transition: all 0.3s;
+  background: #FFFFFF;
+  border-radius: 16px;
+  padding: 24px;
+  border: 1px solid #DDE4DE;
+  transition: all 150ms ease-out;
   animation: fadeInUp 0.6s ease;
 }
 
 .order-card-v3:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 20px 40px rgba(0,0,0,0.05);
-  border-color: #4CAF50;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(27, 67, 50, 0.08);
+  border-color: #1B4332;
 }
 
 .order-id-section {
@@ -89,12 +91,13 @@
 }
 
 .order-tag {
-  font-weight: 800;
-  font-size: 14px;
-  color: #4CAF50;
-  background: #e8f5e9;
-  padding: 6px 15px;
-  border-radius: 50px;
+  font-family: "Red Hat Mono", monospace;
+  font-weight: 600;
+  font-size: 13px;
+  color: #1B4332;
+  background: #EBF3EC;
+  padding: 6px 14px;
+  border-radius: 9999px;
 }
 
 .status-pill {
@@ -149,47 +152,53 @@
 }
 
 .total-info .price {
-  font-size: 22px;
-  font-weight: 800;
-  color: #2d3436;
+  font-size: 20px;
+  font-weight: 700;
+  color: #1B4332;
 }
 
 .view-detail-btn {
-  background: none;
-  border: 1.5px solid #f1f2f6;
-  color: #2d3436;
+  background: #FFFFFF;
+  border: 1.5px solid #DDE4DE;
+  color: #1F2937;
   padding: 10px 20px;
-  border-radius: 12px;
-  font-weight: 700;
+  border-radius: 9999px;
+  font-weight: 600;
   display: flex;
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 150ms ease-out;
 }
 
 .view-detail-btn:hover {
-  background: #f8fafc;
-  border-color: #2d3436;
+  background: #EBF3EC;
+  border-color: #1B4332;
+  color: #1B4332;
 }
 
 .empty-orders {
   text-align: center;
-  padding: 100px 20px;
-  background: #fff;
-  border-radius: 30px;
-  color: #636e72;
+  padding: 80px 24px;
+  background: #FFFFFF;
+  border: 1px solid #DDE4DE;
+  border-radius: 16px;
+  color: #4B5563;
 }
 
-.empty-orders h2 { color: #2d3436; margin-top: 20px; }
+.empty-orders h2 {
+  font-family: "Playfair", serif;
+  color: #1B4332;
+  margin-top: 20px;
+}
 .empty-orders button {
   margin-top: 20px;
-  background: #4CAF50;
-  color: #fff;
+  background: #1B4332;
+  color: #FFFFFF;
   border: none;
-  padding: 15px 40px;
-  border-radius: 16px;
-  font-weight: 700;
+  padding: 14px 32px;
+  border-radius: 9999px;
+  font-weight: 600;
   cursor: pointer;
 }
 

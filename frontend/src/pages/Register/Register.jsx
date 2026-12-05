@@ -62,13 +62,13 @@ function Register() {
             <path d="M12 2v10" />
             <path d="M8 6c2 2 6 2 8 0" />
           </svg>
-          <span>Aether</span>
+          <span>Aether Plant Shop</span>
         </Link>
 
         <div className="auth-page__form-wrapper">
           <div className="auth-page__heading">
-            <h1 className="auth-page__title">Create your account</h1>
-            <p className="auth-page__subtitle">Join our community of plant lovers today.</p>
+            <h1 className="auth-page__title">Tạo tài khoản</h1>
+            <p className="auth-page__subtitle">Tham gia cộng đồng yêu cây xanh cùng Aether ngay hôm nay.</p>
             {error && <div style={{ color: '#d32f2f', background: '#ffebee', padding: '10px', borderRadius: '8px', marginTop: '15px', fontSize: '14px', border: '1px solid #ffcdd2' }}>{error}</div>}
           </div>
 
@@ -81,7 +81,7 @@ function Register() {
                   type="text"
                   id="register-name"
                   className="auth-form__input"
-                  placeholder="Full name"
+                  placeholder="Họ và tên"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
@@ -98,7 +98,7 @@ function Register() {
                   type="email"
                   id="register-email"
                   className="auth-form__input"
-                  placeholder="Email address"
+                  placeholder="Email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -115,7 +115,7 @@ function Register() {
                   type={showPassword ? 'text' : 'password'}
                   id="register-password"
                   className="auth-form__input"
-                  placeholder="Password"
+                  placeholder="Mật khẩu"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -125,7 +125,7 @@ function Register() {
                   type="button"
                   className="auth-form__toggle-pw"
                   onClick={() => setShowPassword(!showPassword)}
-                  aria-label="Toggle password visibility"
+                  aria-label="Hiển thị hoặc ẩn mật khẩu"
                 >
                   {showPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
                 </button>
@@ -140,7 +140,7 @@ function Register() {
                   type={showConfirm ? 'text' : 'password'}
                   id="register-confirm-password"
                   className="auth-form__input"
-                  placeholder="Confirm password"
+                  placeholder="Xác nhận mật khẩu"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
@@ -150,7 +150,7 @@ function Register() {
                   type="button"
                   className="auth-form__toggle-pw"
                   onClick={() => setShowConfirm(!showConfirm)}
-                  aria-label="Toggle confirm password visibility"
+                  aria-label="Hiển thị hoặc ẩn mật khẩu xác nhận"
                 >
                   {showConfirm ? <FiEyeOff size={18} /> : <FiEye size={18} />}
                 </button>
@@ -159,14 +159,14 @@ function Register() {
 
             {/* Submit */}
             <button type="submit" className="auth-form__submit" id="register-submit-btn" disabled={loading}>
-              {loading ? 'Đang xử lý...' : 'Get Started'}
+              {loading ? 'Đang xử lý...' : 'Đăng ký'}
             </button>
           </form>
 
           {/* Switch to Login */}
           <p className="auth-page__switch">
-            Already have an account?{' '}
-            <Link to="/login" className="auth-page__switch-link">Log in</Link>
+            Đã có tài khoản?{' '}
+            <Link to="/login" className="auth-page__switch-link">Đăng nhập</Link>
           </p>
         </div>
       </div>

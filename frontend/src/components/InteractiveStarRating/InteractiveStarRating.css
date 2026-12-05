@@ -3,7 +3,8 @@
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  color: var(--color-text-light);
+  color: #4B5563;
+  font-family: "Plus Jakarta Sans", sans-serif;
 }
 
 .interactive-rating__stars {

@@ -62,13 +62,13 @@ function Login() {
             <path d="M12 2v10" />
             <path d="M8 6c2 2 6 2 8 0" />
           </svg>
-          <span>Aether</span>
+          <span>Aether Plant Shop</span>
         </Link>
 
         <div className="auth-page__form-wrapper">
           <div className="auth-page__heading">
-            <h1 className="auth-page__title">Hi there, good to see you back!</h1>
-            <p className="auth-page__subtitle">Log in to your account and start exploring plants.</p>
+            <h1 className="auth-page__title">Chào mừng bạn quay lại!</h1>
+            <p className="auth-page__subtitle">Đăng nhập để tiếp tục khám phá thế giới cây xanh.</p>
             {error && <div style={{ color: '#d32f2f', background: '#ffebee', padding: '10px', borderRadius: '8px', marginTop: '15px', fontSize: '14px', border: '1px solid #ffcdd2' }}>{error}</div>}
           </div>
 
@@ -81,7 +81,7 @@ function Login() {
                   type="email"
                   id="login-email"
                   className="auth-form__input"
-                  placeholder="Email address"
+                  placeholder="Email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -98,7 +98,7 @@ function Login() {
                   type={showPassword ? 'text' : 'password'}
                   id="login-password"
                   className="auth-form__input"
-                  placeholder="Password"
+                  placeholder="Mật khẩu"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -108,7 +108,7 @@ function Login() {
                   type="button"
                   className="auth-form__toggle-pw"
                   onClick={() => setShowPassword(!showPassword)}
-                  aria-label="Toggle password visibility"
+                  aria-label="Hiển thị hoặc ẩn mật khẩu"
                 >
                   {showPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
                 </button>
@@ -117,19 +117,19 @@ function Login() {
 
             {/* Forgot password */}
             <div className="auth-form__options">
-              <a href="#" className="auth-form__forgot">Forgot your password?</a>
+              <Link to="/ho-tro" className="auth-form__forgot">Quên mật khẩu?</Link>
             </div>
 
             {/* Submit */}
             <button type="submit" className="auth-form__submit" id="login-submit-btn" disabled={loading}>
-              {loading ? 'Đang đăng nhập...' : 'Log in'}
+              {loading ? 'Đang đăng nhập...' : 'Đăng nhập'}
             </button>
           </form>
 
           {/* Switch to Register */}
           <p className="auth-page__switch">
-            Don't have an account yet?{' '}
-            <Link to="/register" className="auth-page__switch-link">Get Started</Link>
+            Chưa có tài khoản?{' '}
+            <Link to="/register" className="auth-page__switch-link">Đăng ký ngay</Link>
           </p>
         </div>
       </div>

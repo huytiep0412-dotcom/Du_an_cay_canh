@@ -142,6 +142,13 @@
   border-radius: 8px;
 }
 
+@utility container {
+  width: 100%;
+  max-width: 1536px;
+  margin-inline: auto;
+  padding-inline: var(--space-xl, 32px);
+}
+
 .material-symbols-outlined {
   display: inline-block;
   width: 1em;

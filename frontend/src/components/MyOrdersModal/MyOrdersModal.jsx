@@ -115,17 +115,17 @@ function MyOrdersModal({ isOpen, onClose }) {
           {loading ? (
             <div className="aether-modal__loading">
               <div className="aether-spinner"></div>
-              <span>Preparing your orders...</span>
+              <span>Đang tải đơn hàng...</span>
             </div>
           ) : orders.length === 0 ? (
             <div className="aether-modal__empty">
               <div className="aether-modal__empty-icon-wrap">
                 <FiShoppingBag size={40} />
               </div>
-              <h3>No Orders Found</h3>
-              <p>Looks like you haven't made any purchases yet. Start your green journey today!</p>
+              <h3>Chưa có đơn hàng nào</h3>
+              <p>Có vẻ bạn chưa có đơn hàng nào. Hãy bắt đầu hành trình phủ xanh không gian ngay hôm nay!</p>
               <button className="aether-modal__shop-btn" onClick={onClose}>
-                Go to Shop <FiArrowRight />
+                Đến cửa hàng <FiArrowRight />
               </button>
             </div>
           ) : (
@@ -134,8 +134,8 @@ function MyOrdersModal({ isOpen, onClose }) {
                 <div key={order.id} className="aether-order-card">
                   <div className="aether-order-card__header">
                     <div className="aether-order-card__meta">
-                      <span className="aether-order-card__id">Order #DH{String(order.id).padStart(3, '0')}</span>
-                      <span className="aether-order-card__date">{new Date(order.ngay_dat).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                      <span className="aether-order-card__id">Đơn hàng #DH{String(order.id).padStart(3, '0')}</span>
+                      <span className="aether-order-card__date">{new Date(order.ngay_dat).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
                     </div>
                     <div className={`aether-order-card__status aether-order-card__status--${STATUS_CLASSES[order.trang_thai_don_hang] || 'waiting'}`}>
                       {STATUS_ICONS[order.trang_thai_don_hang]}
@@ -146,7 +146,7 @@ function MyOrdersModal({ isOpen, onClose }) {
                   <div className="aether-order-card__body">
                     <div className="aether-order-card__details">
                       <div className="aether-order-card__price">
-                        <span className="aether-order-card__label">Total Amount</span>
+                        <span className="aether-order-card__label">Tổng thanh toán</span>
                         <span className="aether-order-card__amount">{formatPrice(order.tong_tien_hang)}</span>
                       </div>
                       <div className="aether-order-card__address">

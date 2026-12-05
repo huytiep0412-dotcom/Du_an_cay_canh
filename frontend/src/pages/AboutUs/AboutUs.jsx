@@ -36,7 +36,7 @@ const AboutUs = () => {
       <section className="about-hero">
         <div className="about-hero__bg-blob"></div>
         <div className="container about-hero__content">
-          <h1 className="about-hero__title">Bring nature into <br /> your living space</h1>
+          <h1 className="about-hero__title">Mang thiên nhiên vào <br /> không gian sống</h1>
           <p className="about-hero__subtitle">
             Chúng tôi tin rằng mỗi cái cây đều mang trong mình một câu chuyện và sức mạnh chữa lành kỳ diệu giữa lòng thành phố.
           </p>
@@ -124,7 +124,7 @@ const AboutUs = () => {
                   <img src={selectedExpert.hinh_anh} alt={selectedExpert.ho_ten} />
                 </div>
                 <div className="modal-text">
-                  <span className="modal-tag">Expert Profile</span>
+                  <span className="modal-tag">Hồ sơ chuyên gia</span>
                   <h2>{selectedExpert.ho_ten}</h2>
                   <h4 className="modal-role">{selectedExpert.vai_tro}</h4>
                   

@@ -15,7 +15,7 @@ const removeVietnameseTones = (str) => {
     .trim();
 };
 
-const GoogleSearchBar = ({ placeholder = 'Search products...', initialValue = '', onSearchSelect }) => {
+const GoogleSearchBar = ({ placeholder = 'Tìm kiếm sản phẩm...', initialValue = '', onSearchSelect }) => {
   const [query, setQuery] = useState(initialValue);
   const [suggestions, setSuggestions] = useState([]);
   const [trending, setTrending] = useState([]);
@@ -204,7 +204,7 @@ const GoogleSearchBar = ({ placeholder = 'Search products...', initialValue = ''
             type="button" 
             className="google-search-clear-btn" 
             onClick={handleClear}
-            aria-label="Clear search"
+            aria-label="Xóa tìm kiếm"
           >
             <FiX size={16} />
           </button>

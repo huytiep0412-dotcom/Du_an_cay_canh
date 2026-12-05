@@ -64,7 +64,7 @@ function MyOrders() {
               <p>Theo dõi và quản lý các đơn hàng của bạn</p>
             </div>
           </div>
-          <button className="back-home-btn" onClick={() => navigate('/shop')}>
+          <button className="back-home-btn" onClick={() => navigate('/products')}>
             Tiếp tục mua sắm
           </button>
         </header>
@@ -74,14 +74,14 @@ function MyOrders() {
             <FiPackage size={80} />
             <h2>Bạn chưa có đơn hàng nào</h2>
             <p>Hãy khám phá các sản phẩm tuyệt vời của chúng tôi!</p>
-            <button onClick={() => navigate('/shop')}>Đến cửa hàng ngay</button>
+            <button onClick={() => navigate('/products')}>Đến cửa hàng ngay</button>
           </div>
         ) : (
           <div className="orders-list">
             {orders.map(order => (
               <div key={order.id} className="order-card-v3">
                 <div className="order-id-section">
-                  <span className="order-tag">Order #{order.id.toString().padStart(3, '0')}</span>
+                  <span className="order-tag">Đơn hàng #{order.id.toString().padStart(3, '0')}</span>
                   <span className={`status-pill ${order.trang_thai_don_hang.replace(/\s+/g, '-').toLowerCase()}`}>
                     {order.trang_thai_don_hang}
                   </span>
