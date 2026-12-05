@@ -1,16 +1,21 @@
 import { useNavigate } from 'react-router-dom'
-import { FiX, FiPlus, FiMinus, FiTrash2, FiShoppingBag } from 'react-icons/fi'
 import { useCart } from '../../context/CartContext'
 import { useAuth } from '../../context/AuthContext'
-import './CartDrawer.css'
-
-const formatVND = (n) =>
-  new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(n)
+import { formatVND, getImageUrl } from '../../utils/format'
+import Icon from '../Icon/Icon'
 
 function CartDrawer() {
   const navigate = useNavigate()
   const { currentUser } = useAuth()
-  const { isCartOpen, setIsCartOpen, setIsCheckoutOpen, cartItems, cartCount, cartTotal, updateQuantity, removeItem, clearCart } = useCart()
+  const {
+    isCartOpen,
+    setIsCartOpen,
+    cartItems,
+    cartCount,
+    cartTotal,
+    updateQuantity,
+    removeItem,
+  } = useCart()
 
   const handleCheckout = () => {
     if (!currentUser) {
@@ -26,58 +31,129 @@ function CartDrawer() {
     navigate('/checkout')
   }
 
+  if (!isCartOpen) return null
+
   return (
     <>
-      <div 
-        className={`cart-overlay ${isCartOpen ? 'open' : ''}`} 
+      <div
         onClick={() => setIsCartOpen(false)}
-      ></div>
-      
-      <div className={`cart-drawer ${isCartOpen ? 'open' : ''}`}>
-        <div className="cart-drawer__header">
-          <h2 className="cart-drawer__title">Giỏ hàng của bạn ({cartCount})</h2>
-          <button className="cart-drawer__close" onClick={() => setIsCartOpen(false)}>
-            <FiX size={24} strokeWidth={1.5} />
+        className="fixed inset-0 z-50 bg-charcoal/40 backdrop-blur-[2px] transition-opacity"
+      />
+
+      <aside
+        aria-label="Giỏ hàng của bạn"
+        className="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-surface border-l border-outline-variant shadow-2xl flex flex-col"
+      >
+        <div className="px-6 py-5 border-b border-outline-variant bg-surface-container-lowest flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <Icon name="shopping_bag" className="text-[22px] text-primary" />
+            <h2 className="font-headline text-headline-md text-primary">
+              Giỏ hàng ({cartCount})
+            </h2>
+          </div>
+          <button
+            type="button"
+            aria-label="Đóng giỏ hàng"
+            onClick={() => setIsCartOpen(false)}
+            className="w-9 h-9 rounded-full hover:bg-surface-container-low inline-flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors"
+          >
+            <Icon name="close" className="text-[22px]" />
           </button>
         </div>
 
-        <div className="cart-drawer__body">
+        <div className="flex-1 overflow-y-auto p-5">
           {cartItems.length === 0 ? (
-            <div className="cart-drawer__empty">
-              <FiShoppingBag size={48} strokeWidth={1} />
-              <p>Giỏ hàng của bạn đang trống</p>
+            <div className="h-full flex flex-col items-center justify-center text-center gap-4 py-12">
+              <div className="w-16 h-16 rounded-full bg-secondary-container text-primary flex items-center justify-center">
+                <Icon name="shopping_bag" className="text-[32px]" />
+              </div>
+              <div className="flex flex-col gap-1">
+                <p className="font-title text-title-md text-on-surface">
+                  Giỏ hàng của bạn đang trống
+                </p>
+                <p className="font-body text-body-md text-on-surface-variant">
+                  Khám phá các chậu cây xanh mát cho không gian sống của bạn.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsCartOpen(false)
+                  navigate('/products')
+                }}
+                className="px-5 py-2.5 rounded-full bg-primary text-on-primary hover:bg-secondary font-label text-label-lg transition-colors"
+              >
+                Khám phá sản phẩm
+              </button>
             </div>
           ) : (
-            <div className="cart-drawer__items">
-              {cartItems.map(item => (
-                <div key={item.id} className="cart-item">
-                  <img 
-                    src={item.anh_bia || `https://placehold.co/100x100/e8f5e9/4caf50?text=${encodeURIComponent(item.ten_san_pham)}`} 
-                    alt={item.ten_san_pham} 
-                    className="cart-item__image"
+            <div className="flex flex-col gap-3.5">
+              {cartItems.map((item) => (
+                <div
+                  key={item.id}
+                  className="bg-surface-container-lowest border border-outline-variant rounded-lg p-3.5 flex gap-3.5 items-start"
+                >
+                  <img
+                    src={getImageUrl(item.anh_bia)}
+                    alt={item.ten_san_pham}
+                    onClick={() => {
+                      setIsCartOpen(false)
+                      navigate(`/products/${item.id}`)
+                    }}
+                    className="w-20 h-20 rounded-[8px] object-cover bg-surface-container-low border border-outline-variant shrink-0 cursor-pointer"
                   />
-                  <div className="cart-item__details">
-                    <div className="cart-item__header">
-                      <h3 className="cart-item__title">{item.ten_san_pham}</h3>
-                      <button 
-                        className="cart-item__remove" 
-                        onClick={() => removeItem(item.id)}
-                        aria-label="Xóa sản phẩm"
+                  <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <h3
+                        onClick={() => {
+                          setIsCartOpen(false)
+                          navigate(`/products/${item.id}`)
+                        }}
+                        className="font-title text-title-md text-on-surface hover:text-primary cursor-pointer line-clamp-2"
                       >
-                        <FiTrash2 size={16} />
+                        {item.ten_san_pham}
+                      </h3>
+                      <button
+                        type="button"
+                        onClick={() => removeItem(item.id)}
+                        aria-label={`Xóa ${item.ten_san_pham}`}
+                        className="text-on-surface-variant hover:text-error p-1 rounded-full hover:bg-error-container/40 transition-colors shrink-0"
+                      >
+                        <Icon name="delete_outline" className="text-[18px]" />
                       </button>
                     </div>
-                    
-                    <div className="cart-item__price">{formatVND(item.gia_ban)}</div>
-                    
-                    <div className="cart-item__actions">
-                      <div className="cart-quantity">
-                        <button onClick={() => updateQuantity(item.id, -1)} disabled={item.quantity <= 1}>
-                          <FiMinus size={14} />
+
+                    {item.chat_lieu_chau && (
+                      <span className="font-label text-label-md text-on-surface-variant">
+                        {item.chat_lieu_chau}
+                      </span>
+                    )}
+
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      <span className="font-title text-title-md text-primary tabular-nums">
+                        {formatVND(item.gia_ban)}
+                      </span>
+
+                      <div className="inline-flex items-center border border-outline-variant rounded-full bg-surface-container-low">
+                        <button
+                          type="button"
+                          onClick={() => updateQuantity(item.id, -1)}
+                          disabled={item.quantity <= 1}
+                          aria-label="Giảm số lượng"
+                          className="w-7 h-7 inline-flex items-center justify-center text-on-surface hover:text-primary disabled:opacity-40"
+                        >
+                          <Icon name="remove" className="text-[16px]" />
                         </button>
-                        <span>{item.quantity}</span>
-                        <button onClick={() => updateQuantity(item.id, 1)}>
-                          <FiPlus size={14} />
+                        <span className="px-2.5 font-label text-label-lg text-on-surface tabular-nums">
+                          {item.quantity}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => updateQuantity(item.id, 1)}
+                          aria-label="Tăng số lượng"
+                          className="w-7 h-7 inline-flex items-center justify-center text-on-surface hover:text-primary"
+                        >
+                          <Icon name="add" className="text-[16px]" />
                         </button>
                       </div>
                     </div>
@@ -88,20 +164,24 @@ function CartDrawer() {
           )}
         </div>
 
-        <div className="cart-drawer__footer">
-          <div className="cart-drawer__summary">
-            <span>Tổng tạm tính:</span>
-            <strong>{formatVND(cartTotal)}</strong>
+        <div className="p-5 border-t border-outline-variant bg-surface-container-lowest flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <span className="font-body text-body-lg text-on-surface-variant">Tổng tạm tính:</span>
+            <strong className="font-title text-headline-md text-primary tabular-nums">
+              {formatVND(cartTotal)}
+            </strong>
           </div>
-          <button 
-            className="cart-drawer__checkout" 
+          <button
+            type="button"
             disabled={cartItems.length === 0}
             onClick={handleCheckout}
+            className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-primary text-on-primary hover:bg-secondary disabled:opacity-50 disabled:cursor-not-allowed font-label text-label-lg transition-colors"
           >
-            Thanh toán ngay
+            <span>Thanh toán ngay</span>
+            <Icon name="arrow_forward" className="text-[18px]" />
           </button>
         </div>
-      </div>
+      </aside>
     </>
   )
 }

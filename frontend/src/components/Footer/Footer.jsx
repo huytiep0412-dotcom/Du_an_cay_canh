@@ -1,90 +1,81 @@
-import { FiMail, FiPhone, FiMapPin, FiInstagram, FiFacebook, FiTwitter, FiYoutube } from 'react-icons/fi'
-import { PiPlantFill } from 'react-icons/pi'
-import './Footer.css'
+import { Link } from 'react-router-dom'
+import Icon from '../Icon/Icon'
 
-const footerLinks = {
-  'Quick Links': [
-    { label: 'Home', href: '#' },
-    { label: 'Shop', href: '#shop' },
-    { label: 'About Us', href: '#about' },
-    { label: 'Blog', href: '#blog' },
-    { label: 'Contact', href: '#contact' },
-  ],
-  'Categories': [
-    { label: 'Indoor Plants', href: '#' },
-    { label: 'Outdoor Plants', href: '#' },
-    { label: 'Succulents', href: '#' },
-    { label: 'Plant Care', href: '#' },
-    { label: 'Pots & Planters', href: '#' },
-  ],
-  'Support': [
-    { label: 'FAQ', href: '#' },
-    { label: 'Shipping Info', href: '#' },
-    { label: 'Returns', href: '#' },
-    { label: 'Privacy Policy', href: '#' },
-    { label: 'Terms of Service', href: '#' },
-  ],
-}
+const footerCategories = [
+  { label: 'Cây Trong Nhà', category: 'Cây Trong Nhà' },
+  { label: 'Cây Ngoài Trời', category: 'Cây Ngoài Trời' },
+  { label: 'Sen Đá & Xương Rồng', category: 'Sen Đá & Xương Rồng' },
+  { label: 'Chậu & Bình Hoa', category: 'Chậu & Bình Hoa' },
+]
 
 function Footer() {
   return (
-    <footer className="footer" id="contact">
-      <div className="container">
-        <div className="footer__top">
-          {/* Brand */}
-          <div className="footer__brand">
-            <a href="#" className="footer__logo">
-              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M12 2C6.48 2 2 6 2 10c0 3 2 5.5 5 7v5h10v-5c3-1.5 5-4 5-7 0-4-4.48-8-10-8z" />
-                <path d="M12 2v10" />
-                <path d="M8 6c2 2 6 2 8 0" />
-              </svg>
-              <span>Aether</span>
-            </a>
-            <p className="footer__desc">
-              Bringing nature into your space. We curate the finest indoor and outdoor plants to transform your living environment.
-            </p>
-            <div className="footer__contact">
-              <a href="mailto:hello@aether.com" className="footer__contact-item">
-                <FiMail size={16} />
-                <span>hello@aether.com</span>
-              </a>
-              <a href="tel:+1234567890" className="footer__contact-item">
-                <FiPhone size={16} />
-                <span>+1 (234) 567-890</span>
-              </a>
-              <div className="footer__contact-item">
-                <FiMapPin size={16} />
-                <span>New York, NY 10001</span>
-              </div>
-            </div>
+    <footer id="lien-he" className="bg-primary text-on-primary mt-auto">
+      <div className="max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-14 grid grid-cols-1 md:grid-cols-12 gap-10">
+        <div className="md:col-span-5 flex flex-col gap-4">
+          <Link to="/" className="flex items-center gap-2.5 w-fit">
+            <span className="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center">
+              <Icon name="eco" className="text-[18px]" />
+            </span>
+            <span className="font-headline text-title-lg text-on-primary">Aether Plant Shop</span>
+          </Link>
+          <p className="font-body text-body-md text-primary-container max-w-sm text-pretty">
+            Không gian tuyển chọn cây cảnh nội thất, bonsai nghệ thuật và chậu gốm thủ công tại TP. Hồ Chí Minh.
+          </p>
+          <div className="flex flex-col gap-1.5 text-body-md font-body text-primary-container pt-1">
+            <span>Showroom: 142 Thảo Điền, TP. Thủ Đức, TP.HCM</span>
+            <span>Hotline: 0909 450 280 · Mở cửa: 08:30 – 20:30</span>
           </div>
-
-          {/* Links */}
-          {Object.entries(footerLinks).map(([title, links]) => (
-            <div key={title} className="footer__col">
-              <h3 className="footer__col-title">{title}</h3>
-              <ul className="footer__links">
-                {links.map((link) => (
-                  <li key={link.label}>
-                    <a href={link.href} className="footer__link">{link.label}</a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
         </div>
 
-        <div className="footer__bottom">
-          <p className="footer__copyright">
-            © 2026 Aether. All rights reserved. Made with <PiPlantFill size={14} style={{ verticalAlign: 'middle', color: '#4caf50' }} /> for plant lovers.
-          </p>
-          <div className="footer__socials">
-            <a href="#" className="footer__social" aria-label="Instagram"><FiInstagram size={18} /></a>
-            <a href="#" className="footer__social" aria-label="Facebook"><FiFacebook size={18} /></a>
-            <a href="#" className="footer__social" aria-label="Twitter"><FiTwitter size={18} /></a>
-            <a href="#" className="footer__social" aria-label="YouTube"><FiYoutube size={18} /></a>
-          </div>
+        <div className="md:col-span-3 flex flex-col gap-3">
+          <h3 className="font-label text-label-lg text-on-primary">Danh Mục</h3>
+          <ul className="flex flex-col gap-2 text-body-md font-body text-primary-container">
+            {footerCategories.map((cat) => (
+              <li key={cat.label}>
+                <Link
+                  to="/products"
+                  state={{ category: cat.category }}
+                  className="hover:text-on-primary transition-colors"
+                >
+                  {cat.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="md:col-span-4 flex flex-col gap-3">
+          <h3 className="font-label text-label-lg text-on-primary">Hỗ Trợ Khách Hàng</h3>
+          <ul className="flex flex-col gap-2 text-body-md font-body text-primary-container">
+            <li>
+              <Link to="/ho-tro" className="hover:text-on-primary transition-colors">
+                Hướng dẫn chăm sóc cây
+              </Link>
+            </li>
+            <li>
+              <Link to="/ho-tro" className="hover:text-on-primary transition-colors">
+                Chính sách đóng gói &amp; bảo hành
+              </Link>
+            </li>
+            <li>
+              <Link to="/contact" className="hover:text-on-primary transition-colors">
+                Tư vấn thiết kế mảng xanh
+              </Link>
+            </li>
+            <li>
+              <Link to="/about" className="hover:text-on-primary transition-colors">
+                Về Aether Plant Shop
+              </Link>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="border-t border-secondary">
+        <div className="max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-label-md font-label text-primary-container">
+          <span>© 2026 Aether Plant Shop. Bản quyền thuộc về Aether Botanical Studio.</span>
+          <span>Chăm sóc bằng tâm huyết xanh.</span>
         </div>
       </div>
     </footer>

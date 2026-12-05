@@ -1,53 +1,29 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { FiSearch, FiShoppingCart, FiChevronDown, FiMenu, FiX, FiRefreshCw, FiLogOut, FiUser, FiShoppingBag, FiHeart, FiBell } from 'react-icons/fi'
 import { useCart } from '../../context/CartContext'
 import { useAuth } from '../../context/AuthContext'
-import './Header.css'
+import { API_BASE } from '../../config'
+import { formatVND, getImageUrl } from '../../utils/format'
+import Icon from '../Icon/Icon'
 
 const navLinks = [
-  { label: 'Home', to: '/' },
-  { label: 'Shop', to: '/shop' },
-  { label: 'Product', to: '/products' },
+  { label: 'Trang chủ', to: '/' },
+  { label: 'Sản phẩm', to: '/products' },
+  { label: 'Hướng dẫn chăm sóc', to: '/ho-tro' },
   { label: 'Blog', to: '/#blog' },
-  {
-    label: 'Pages',
-    to: '#',
-    dropdown: true,
-    children: [
-      { label: 'About us', to: '/about' },
-      { label: 'Contact', to: '/contact' },
-    ],
-  },
+  { label: 'Về chúng tôi', to: '/about' },
+  { label: 'Liên hệ', to: '/contact' },
 ]
-
-function NavLink({ item, className, onClick }) {
-  if (item.to && !item.to.startsWith('#')) {
-    return (
-      <Link to={item.to} className={className} onClick={onClick}>
-        {item.label}
-        {item.dropdown && <FiChevronDown className="header__dropdown-icon" size={14} />}
-      </Link>
-    )
-  }
-  return (
-    <a href={item.href || item.to || '#'} className={className} onClick={onClick}>
-      {item.label}
-      {item.dropdown && <FiChevronDown className="header__dropdown-icon" size={14} />}
-    </a>
-  )
-}
 
 function Header({ onOpenOrders, onOpenProfile }) {
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [openDropdown, setOpenDropdown] = useState(null)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const [isAdmin, setIsAdmin] = useState(false)
 
   // Search states
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState([])
-  const [isSearching, setIsSearching] = useState(false)
+  const [isSearchFocused, setIsSearchFocused] = useState(false)
 
   const userMenuRef = useRef(null)
   const location = useLocation()
@@ -60,75 +36,67 @@ function Header({ onOpenOrders, onOpenProfile }) {
   const [unreadCount, setUnreadCount] = useState(0)
   const [showNotifications, setShowNotifications] = useState(false)
   const notificationRef = useRef(null)
-  
+
   // Feedback Modal states
   const [feedbackModal, setFeedbackModal] = useState({ open: false, data: null })
-  const [loadingFeedback, setLoadingFeedback] = useState(false)
-
-  // Real-time ticker cho thông báo
   const [ticker, setTicker] = useState(0)
 
   useEffect(() => {
-    let timer;
+    let timer
     if (showNotifications) {
-      // Cập nhật giao diện mỗi 5 giây để thay đổi số giây "trước"
-      timer = setInterval(() => setTicker(t => t + 1), 5000)
+      timer = setInterval(() => setTicker((t) => t + 1), 5000)
     }
     return () => clearInterval(timer)
   }, [showNotifications])
 
-  // Xử lý tìm kiếm Debounce
+  // Tìm kiếm Debounce
   useEffect(() => {
     const delayDebounceFn = setTimeout(() => {
       if (searchQuery.trim()) {
-        setIsSearching(true)
-        fetch(`https://moiiiiiii.onrender.com/api/san-pham/search?q=${encodeURIComponent(searchQuery)}`)
-          .then(res => res.json())
-          .then(data => {
-            setSearchResults(data)
-            setIsSearching(false)
+        fetch(`${API_BASE}/san-pham/search?q=${encodeURIComponent(searchQuery)}`)
+          .then((res) => res.json())
+          .then((data) => {
+            setSearchResults(Array.isArray(data) ? data : [])
           })
-          .catch(err => {
+          .catch((err) => {
             console.error('Search error:', err)
-            setIsSearching(false)
           })
       } else {
         setSearchResults([])
       }
-    }, 500) // Đợi 500ms sau khi ngừng gõ mới gọi API
+    }, 400)
 
     return () => clearTimeout(delayDebounceFn)
   }, [searchQuery])
 
-  // Fetch Notifications
-  useEffect(() => {
-    if (currentUser) {
-      fetchNotifications()
-      const interval = setInterval(fetchNotifications, 30000) // Cập nhật mỗi 30 giây
-      return () => clearInterval(interval)
-    }
-  }, [currentUser])
-
   const fetchNotifications = async () => {
     try {
-      const res = await fetch('https://moiiiiiii.onrender.com/api/notifications', {
-        headers: { 'Authorization': `Bearer ${token}` }
+      const res = await fetch(`${API_BASE}/notifications`, {
+        headers: { Authorization: `Bearer ${token}` },
       })
       const data = await res.json()
       if (data.success) {
         setNotifications(data.data)
-        setUnreadCount(data.data.filter(n => !n.da_doc).length)
+        setUnreadCount(data.data.filter((n) => !n.da_doc).length)
       }
     } catch (err) {
       console.error('Fetch notifications error:', err)
     }
   }
 
+  useEffect(() => {
+    if (currentUser) {
+      fetchNotifications()
+      const interval = setInterval(fetchNotifications, 30000)
+      return () => clearInterval(interval)
+    }
+  }, [currentUser])
+
   const markAsRead = async (id) => {
     try {
-      await fetch(`https://moiiiiiii.onrender.com/api/notifications/${id}/read`, {
+      await fetch(`${API_BASE}/notifications/${id}/read`, {
         method: 'PUT',
-        headers: { 'Authorization': `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` },
       })
       fetchNotifications()
     } catch (err) {
@@ -138,9 +106,9 @@ function Header({ onOpenOrders, onOpenProfile }) {
 
   const markAllAsRead = async () => {
     try {
-      await fetch('https://moiiiiiii.onrender.com/api/notifications/read-all', {
+      await fetch(`${API_BASE}/notifications/read-all`, {
         method: 'PUT',
-        headers: { 'Authorization': `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` },
       })
       fetchNotifications()
     } catch (err) {
@@ -149,40 +117,32 @@ function Header({ onOpenOrders, onOpenProfile }) {
   }
 
   const handleNotificationClick = async (n) => {
-    // Luôn đánh dấu là đã đọc
     if (!n.da_doc) {
-      markAsRead(n.id);
+      markAsRead(n.id)
     }
-    
-    // Đóng dropdown thông báo
-    setShowNotifications(false);
+    setShowNotifications(false)
 
-    // Nếu là thông báo phản hồi từ admin
     if (n.loai && n.loai.startsWith('PhanHoi:')) {
-      const feedbackId = n.loai.split(':')[1];
-      setLoadingFeedback(true);
+      const feedbackId = n.loai.split(':')[1]
       try {
-        const res = await fetch(`https://moiiiiiii.onrender.com/api/contact/feedback/${feedbackId}`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        const data = await res.json();
+        const res = await fetch(`${API_BASE}/contact/feedback/${feedbackId}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        const data = await res.json()
         if (data.success) {
-          setFeedbackModal({ open: true, data: data.data });
-        } else {
-          console.error(data.message);
+          setFeedbackModal({ open: true, data: data.data })
         }
       } catch (error) {
-        console.error('Error fetching feedback details:', error);
-      } finally {
-        setLoadingFeedback(false);
+        console.error('Error fetching feedback details:', error)
       }
     } else if (n.loai === 'DonHang') {
-      navigate('/my-orders');
+      navigate('/my-orders')
     }
   }
 
   useEffect(() => {
     setIsAdmin(sessionStorage.getItem('adminAuth') === 'true')
+    setMobileOpen(false)
   }, [location])
 
   useEffect(() => {
@@ -198,15 +158,10 @@ function Header({ onOpenOrders, onOpenProfile }) {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  const toggleDropdown = (label) => {
-    setOpenDropdown(openDropdown === label ? null : label)
-  }
-
   const isActive = (link) => {
-    if (link.to && !link.to.startsWith('#')) {
-      return location.pathname === link.to
-    }
-    return false
+    if (link.to === '/') return location.pathname === '/' && !location.hash
+    if (link.to.startsWith('/#')) return location.pathname === '/' && location.hash === link.to.slice(1)
+    return location.pathname === link.to || (link.to === '/products' && location.pathname.startsWith('/products/'))
   }
 
   const handleSwitchToAdmin = () => {
@@ -223,6 +178,7 @@ function Header({ onOpenOrders, onOpenProfile }) {
   }
 
   const handleBlogClick = (e) => {
+    setMobileOpen(false)
     if (location.pathname === '/') {
       e.preventDefault()
       const element = document.getElementById('blog')
@@ -232,287 +188,461 @@ function Header({ onOpenOrders, onOpenProfile }) {
     }
   }
 
+  const handleSearchSubmit = (e) => {
+    e.preventDefault()
+    if (searchResults.length > 0) {
+      navigate(`/products/${searchResults[0].id}`)
+      setSearchQuery('')
+      setIsSearchFocused(false)
+    } else if (searchQuery.trim()) {
+      navigate('/products', { state: { searchQuery: searchQuery.trim() } })
+      setIsSearchFocused(false)
+    }
+  }
+
+  const formatTimeAgo = (ngayTao) => {
+    const now = new Date(Date.now() + ticker * 0)
+    const created = new Date(ngayTao)
+    const diffMs = Math.max(0, now - created)
+    const diffSecs = Math.floor(diffMs / 1000)
+    const diffMins = Math.floor(diffSecs / 60)
+    const diffHours = Math.floor(diffMins / 60)
+    const diffDays = Math.floor(diffHours / 24)
+    if (diffSecs < 10) return 'Vừa xong'
+    if (diffSecs < 60) return `${diffSecs} giây trước`
+    if (diffMins < 60) return `${diffMins} phút trước`
+    if (diffHours < 24) return `${diffHours} giờ trước`
+    return `${diffDays} ngày trước`
+  }
+
   return (
     <>
-    <header className="header" id="header">
-      <div className="header__inner container">
-        {/* Nav Left */}
-        <nav className="header__nav">
-          <button
-            className="header__mobile-toggle"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Toggle menu"
-          >
-            {mobileOpen ? <FiX size={24} /> : <FiMenu size={24} />}
-          </button>
+      <header id="header" className="sticky top-0 z-40 bg-surface border-b border-outline-variant">
+        <div className="max-w-7xl mx-auto px-gutter-md lg:px-page-margin h-20 flex items-center justify-between gap-4">
+          {/* Left: Mobile toggle + Brand Logo */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(!mobileOpen)}
+              aria-label="Mở menu"
+              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface hover:bg-surface-container-low transition-colors"
+            >
+              <Icon name={mobileOpen ? 'close' : 'menu'} className="text-[22px]" />
+            </button>
 
-          <ul className={`header__nav-list ${mobileOpen ? 'header__nav-list--open' : ''}`}>
-            {navLinks.map((link) => (
-              <li
-                key={link.label}
-                className={`header__nav-item ${link.dropdown ? 'header__nav-item--dropdown' : ''}`}
-                onMouseEnter={() => link.dropdown && setOpenDropdown(link.label)}
-                onMouseLeave={() => link.dropdown && setOpenDropdown(null)}
+            <Link
+              to="/"
+              className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-[8px]"
+            >
+              <span className="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center">
+                <Icon name="eco" className="text-[20px]" />
+              </span>
+              <span className="font-headline text-title-lg text-primary tracking-tight">
+                Aether Plant Shop
+              </span>
+            </Link>
+          </div>
+
+          {/* Center: Navigation Links */}
+          <nav aria-label="Điều hướng chính" className="hidden lg:flex items-center gap-6">
+            {navLinks.map((link) => {
+              const active = isActive(link)
+              const cls = `font-label text-label-lg whitespace-nowrap transition-colors duration-state-change ${
+                active
+                  ? 'text-primary font-semibold'
+                  : 'text-on-surface-variant hover:text-primary'
+              }`
+              return (
+                <Link
+                  key={link.label}
+                  to={link.to}
+                  className={cls}
+                  onClick={link.to === '/#blog' ? handleBlogClick : undefined}
+                >
+                  {link.label}
+                </Link>
+              )
+            })}
+          </nav>
+
+          {/* Right: Search & Utility Actions */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* Searchbar */}
+            <div className="relative hidden sm:block">
+              <form
+                onSubmit={handleSearchSubmit}
+                role="search"
+                className="flex items-center w-48 md:w-56 xl:w-64 bg-surface-container-low border border-outline-variant rounded-full px-3.5 py-2 focus-within:border-primary focus-within:bg-surface-container-lowest transition-colors duration-state-change ease-state-change"
               >
-                {link.dropdown ? (
-                  <a
-                    href="#"
-                    className={`header__nav-link`}
-                    onClick={(e) => {
-                      e.preventDefault()
-                      toggleDropdown(link.label)
-                    }}
+                <input
+                  type="search"
+                  aria-label="Tìm kiếm cây cảnh, chậu, mã SKU"
+                  placeholder="Tìm kiếm cây cảnh..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onFocus={() => setIsSearchFocused(true)}
+                  onBlur={() => setTimeout(() => setIsSearchFocused(false), 200)}
+                  className="w-full bg-transparent border-0 p-0 pr-2 text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0"
+                />
+                {searchQuery ? (
+                  <button
+                    type="button"
+                    aria-label="Xóa tìm kiếm"
+                    onClick={() => setSearchQuery('')}
+                    className="inline-flex items-center justify-center text-on-surface-variant hover:text-primary shrink-0 mr-1"
                   >
-                    {link.label}
-                    <FiChevronDown className="header__dropdown-icon" size={14} />
-                  </a>
-                ) : (
-                  <NavLink
-                    item={link}
-                    className={`header__nav-link ${isActive(link) ? 'header__nav-link--active' : ''}`}
-                    onClick={link.label === 'Blog' ? handleBlogClick : undefined}
-                  />
-                )}
-                {link.dropdown && openDropdown === link.label && (
-                  <ul className="header__dropdown">
-                    {link.children.map((child) => (
-                      <li key={child.label}>
-                        {child.to && !child.to.startsWith('#') ? (
-                          <Link to={child.to} className="header__dropdown-link">
-                            {child.label}
-                          </Link>
-                        ) : (
-                          <a href={child.href || child.to || '#'} className="header__dropdown-link">
-                            {child.label}
-                          </a>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        {/* Logo Center */}
-        <Link to="/" className="header__logo">
-          <svg className="header__logo-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M12 2C6.48 2 2 6 2 10c0 3 2 5.5 5 7v5h10v-5c3-1.5 5-4 5-7 0-4-4.48-8-10-8z" />
-            <path d="M12 2v10" />
-            <path d="M8 6c2 2 6 2 8 0" />
-          </svg>
-          <span>Aether</span>
-        </Link>
-
-        {/* Actions Right */}
-        <div className="header__actions">
-          <div className="header__search-wrapper">
-            <div className="header__search-bar-permanent">
-              <FiSearch className="header__search-icon-inside" />
-              <input
-                type="text"
-                placeholder="Tìm cây cảnh..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onFocus={() => setIsSearching(true)}
-                onBlur={() => setTimeout(() => setIsSearching(false), 200)}
-              />
-              {searchQuery && (
-                <button className="header__search-clear" onClick={() => setSearchQuery('')}>
-                  <FiX size={14} />
+                    <Icon name="close" className="text-[18px]" />
+                  </button>
+                ) : null}
+                <button
+                  type="submit"
+                  aria-label="Tìm kiếm"
+                  className="inline-flex items-center justify-center text-on-surface-variant hover:text-primary shrink-0"
+                >
+                  <Icon name="search" className="text-[20px]" />
                 </button>
+              </form>
+
+              {isSearchFocused && searchQuery && searchResults.length > 0 && (
+                <div className="absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto bg-surface-container-lowest border border-outline-variant rounded-lg shadow-xl z-50 divide-y divide-outline-variant">
+                  {searchResults.map((item) => (
+                    <Link
+                      key={item.id}
+                      to={`/products/${item.id}`}
+                      onClick={() => {
+                        setSearchQuery('')
+                        setIsSearchFocused(false)
+                      }}
+                      className="flex items-center gap-3 p-3 hover:bg-surface-container-low transition-colors"
+                    >
+                      <img
+                        src={getImageUrl(item.anh_chinh || item.anh_bia)}
+                        alt={item.ten_san_pham}
+                        className="w-11 h-11 rounded-[8px] object-cover bg-surface-container-low shrink-0"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="font-title text-label-lg text-on-surface truncate">
+                          {item.ten_san_pham}
+                        </div>
+                        <div className="font-label text-label-md text-primary tabular-nums">
+                          {formatVND(item.gia_ban)}
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
               )}
             </div>
 
-            {searchQuery && searchResults.length > 0 && (
-              <div className="header__search-results-dropdown">
-                {searchResults.map(item => (
-                  <Link
-                    key={item.id}
-                    to={`/products`}
-                    className="header__search-result-item"
-                    onClick={() => setSearchQuery('')}
-                  >
-                    <img src={item.anh_chinh || 'https://placehold.co/40x40'} alt={item.ten_san_pham} />
-                    <div className="header__search-result-info">
-                      <div className="header__search-result-name">{item.ten_san_pham}</div>
-                      <div className="header__search-result-price">{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(item.gia_ban)}</div>
+            {/* Notification Bell */}
+            {currentUser && (
+              <div className="relative" ref={notificationRef}>
+                <button
+                  type="button"
+                  aria-label="Thông báo"
+                  onClick={() => {
+                    const next = !showNotifications
+                    setShowNotifications(next)
+                    if (next) fetchNotifications()
+                  }}
+                  className="relative inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change"
+                >
+                  <Icon name="notifications" className="text-[22px]" />
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-0.5 -right-0.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-terracotta text-on-tertiary text-label-sm font-label tabular-nums">
+                      {unreadCount > 9 ? '9+' : unreadCount}
+                    </span>
+                  )}
+                </button>
+
+                {showNotifications && (
+                  <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-2xl z-50 overflow-hidden">
+                    <div className="px-4 py-3 border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
+                      <div>
+                        <h3 className="font-title text-title-md text-on-surface">Thông báo</h3>
+                        {unreadCount > 0 && (
+                          <span className="text-label-md text-secondary">{unreadCount} chưa đọc</span>
+                        )}
+                      </div>
+                      {unreadCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={markAllAsRead}
+                          className="font-label text-label-md text-primary hover:underline"
+                        >
+                          Đọc hết
+                        </button>
+                      )}
                     </div>
-                  </Link>
-                ))}
+                    <div className="max-h-80 overflow-y-auto divide-y divide-outline-variant">
+                      {notifications.length > 0 ? (
+                        notifications.map((n) => (
+                          <button
+                            key={n.id}
+                            type="button"
+                            onClick={() => handleNotificationClick(n)}
+                            className={`w-full text-left flex items-start gap-3 p-3.5 hover:bg-surface-container-low transition-colors ${
+                              !n.da_doc ? 'bg-secondary-container/50' : ''
+                            }`}
+                          >
+                            <span className="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0 mt-0.5">
+                              <Icon
+                                name={n.loai === 'DonHang' ? 'local_shipping' : 'notifications_active'}
+                                className="text-[18px]"
+                              />
+                            </span>
+                            <div className="flex-1 min-w-0">
+                              <div className="font-label text-label-lg text-on-surface">{n.tieu_de}</div>
+                              <div className="font-body text-body-md text-on-surface-variant line-clamp-2">
+                                {n.noi_dung}
+                              </div>
+                              <div className="font-label text-label-sm text-outline mt-1">
+                                {formatTimeAgo(n.ngay_tao)}
+                              </div>
+                            </div>
+                            {!n.da_doc && (
+                              <span className="w-2 h-2 rounded-full bg-terracotta shrink-0 mt-2" />
+                            )}
+                          </button>
+                        ))
+                      ) : (
+                        <div className="py-8 text-center text-body-md text-on-surface-variant">
+                          Chưa có thông báo nào
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Cart Button with Numeric Badge */}
+            <button
+              id="cart-btn"
+              type="button"
+              aria-label={`Giỏ hàng, ${cartCount} sản phẩm`}
+              onClick={() => setIsCartOpen(true)}
+              className="relative inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change"
+            >
+              <Icon name="shopping_bag" className="text-[22px]" />
+              {cartCount > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-0.5 -right-0.5 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-tertiary text-on-tertiary text-label-md font-label tabular-nums"
+                >
+                  {cartCount}
+                </span>
+              )}
+            </button>
+
+            {/* Account / Auth */}
+            {currentUser || isAdmin ? (
+              <div className="relative" ref={userMenuRef}>
+                <button
+                  id="user-profile-btn"
+                  type="button"
+                  aria-label="Tài khoản"
+                  onClick={() => setUserMenuOpen(!userMenuOpen)}
+                  className="inline-flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full border border-outline-variant bg-surface-container-lowest hover:border-primary transition-colors"
+                >
+                  {currentUser?.anh_dai_dien ? (
+                    <img
+                      src={currentUser.anh_dai_dien}
+                      alt={currentUser?.ho_ten || 'Người dùng'}
+                      className="w-7 h-7 rounded-full object-cover"
+                    />
+                  ) : (
+                    <span className="w-7 h-7 rounded-full bg-secondary-container text-primary flex items-center justify-center">
+                      <Icon name="person" className="text-[18px]" />
+                    </span>
+                  )}
+                  <span className="hidden xl:inline font-label text-label-lg text-on-surface max-w-[120px] truncate">
+                    {currentUser?.ho_ten || 'Admin'}
+                  </span>
+                  <Icon name="expand_more" className="text-[18px] text-on-surface-variant" />
+                </button>
+
+                {userMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-64 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-2xl z-50 overflow-hidden py-1.5">
+                    <div className="px-4 py-3 border-b border-outline-variant flex items-center gap-3">
+                      {currentUser?.anh_dai_dien ? (
+                        <img
+                          src={currentUser.anh_dai_dien}
+                          alt="Avatar"
+                          className="w-10 h-10 rounded-full object-cover shrink-0"
+                        />
+                      ) : (
+                        <span className="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                          <Icon name="person" className="text-[20px]" />
+                        </span>
+                      )}
+                      <div className="min-w-0">
+                        <div className="font-title text-label-lg text-on-surface truncate">
+                          {currentUser?.ho_ten || 'Admin'}
+                        </div>
+                        <div className="font-body text-label-md text-on-surface-variant truncate">
+                          {currentUser?.email || 'admin@aether.com'}
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUserMenuOpen(false)
+                        if (onOpenProfile && location.pathname === '/profile') {
+                          onOpenProfile()
+                        } else {
+                          navigate('/profile')
+                        }
+                      }}
+                      className="w-full flex items-center gap-2.5 px-4 py-2.5 text-left font-body text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
+                    >
+                      <Icon name="account_circle" className="text-[18px] text-secondary" />
+                      <span>Tài khoản của tôi</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUserMenuOpen(false)
+                        if (onOpenOrders && location.pathname === '/my-orders') {
+                          onOpenOrders()
+                        } else {
+                          navigate('/my-orders')
+                        }
+                      }}
+                      className="w-full flex items-center gap-2.5 px-4 py-2.5 text-left font-body text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
+                    >
+                      <Icon name="receipt_long" className="text-[18px] text-secondary" />
+                      <span>Đơn hàng của tôi</span>
+                    </button>
+
+                    {(isAdmin ||
+                      currentUser?.la_admin ||
+                      currentUser?.vai_tro === 'Admin Tổng' ||
+                      currentUser?.vai_tro === 'Admin') && (
+                      <button
+                        type="button"
+                        onClick={handleSwitchToAdmin}
+                        className="w-full flex items-center gap-2.5 px-4 py-2.5 text-left font-label text-body-md text-primary bg-secondary-container/60 hover:bg-secondary-container transition-colors border-y border-outline-variant"
+                      >
+                        <Icon name="admin_panel_settings" className="text-[18px]" />
+                        <span>Trang quản trị (Admin)</span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="w-full flex items-center gap-2.5 px-4 py-2.5 text-left font-body text-body-md text-error hover:bg-error-container/40 transition-colors"
+                    >
+                      <Icon name="logout" className="text-[18px]" />
+                      <span>Đăng xuất</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Link
+                  id="login-btn"
+                  to="/login"
+                  className="px-4 py-2 rounded-full border border-outline-variant text-on-surface hover:border-primary font-label text-label-lg transition-colors"
+                >
+                  Đăng nhập
+                </Link>
+                <Link
+                  id="register-btn"
+                  to="/register"
+                  className="hidden sm:inline-flex px-4 py-2 rounded-full bg-primary text-on-primary hover:bg-secondary font-label text-label-lg transition-colors"
+                >
+                  Đăng ký
+                </Link>
               </div>
             )}
           </div>
-
-          <button
-            className="header__action-btn header__cart-btn"
-            aria-label="Cart"
-            id="cart-btn"
-            onClick={() => setIsCartOpen(true)}
-          >
-            <FiShoppingCart size={20} />
-            <span className="header__cart-count">{cartCount}</span>
-          </button>
-
-          {/* Notification Bell */}
-          {currentUser && (
-            <div className="header__notification-wrapper" ref={notificationRef}>
-              <button 
-                className="header__action-btn header__bell-btn"
-                onClick={() => { setShowNotifications(!showNotifications); if (!showNotifications) fetchNotifications(); }}
-              >
-                <FiBell size={20} />
-                {unreadCount > 0 && <span className="header__bell-count">{unreadCount > 9 ? '9+' : unreadCount}</span>}
-              </button>
-
-              {showNotifications && (
-                <div className="header__notif-dropdown">
-                  <div className="header__notif-header">
-                    <div>
-                      <h3>Thông báo</h3>
-                      {unreadCount > 0 && <span className="header__notif-subtitle">{unreadCount} chưa đọc</span>}
-                    </div>
-                    {unreadCount > 0 && (
-                      <button onClick={markAllAsRead} className="header__notif-read-all">Đọc hết</button>
-                    )}
-                  </div>
-                  <div className="header__notif-list">
-                    {notifications.length > 0 ? (
-                      notifications.map(n => {
-                        const isOrder = n.loai === 'DonHang'
-                        const icon = isOrder ? '🛍️' : '🔔'
-                        const now = new Date(Date.now() + (ticker * 0))
-                        const created = new Date(n.ngay_tao)
-                        const diffMs = Math.max(0, now - created)
-                        const diffSecs = Math.floor(diffMs / 1000)
-                        const diffMins = Math.floor(diffSecs / 60)
-                        const diffHours = Math.floor(diffMins / 60)
-                        const diffDays = Math.floor(diffHours / 24)
-                        let timeAgo
-                        if (diffSecs < 10) timeAgo = 'Vừa xong'
-                        else if (diffSecs < 60) timeAgo = `${diffSecs} giây trước`
-                        else if (diffMins < 60) timeAgo = `${diffMins} phút trước`
-                        else if (diffHours < 24) timeAgo = `${diffHours} giờ trước`
-                        else timeAgo = `${diffDays} ngày trước`
-
-                        return (
-                          <div 
-                            key={n.id} 
-                            className={`header__notif-item ${!n.da_doc ? 'unread' : ''}`}
-                            onClick={() => handleNotificationClick(n)}
-                          >
-                            <div className="notif-icon-wrap">{icon}</div>
-                            <div className="notif-body">
-                              <div className="notif-title">{n.tieu_de}</div>
-                              <div className="notif-content">{n.noi_dung}</div>
-                              <div className="notif-time">{timeAgo}</div>
-                            </div>
-                            {!n.da_doc && <div className="notif-dot"></div>}
-                          </div>
-                        )
-                      })
-                    ) : (
-                      <div className="header__notif-empty">
-                     
-                        <div>Chưa có thông báo nào</div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {currentUser || isAdmin ? (
-            <div className="header__user-menu" ref={userMenuRef}>
-              <button
-                className="header__user-trigger"
-                onClick={() => setUserMenuOpen(!userMenuOpen)}
-                id="user-profile-btn"
-              >
-                <div className="header__user-avatar">
-                  <img src={currentUser?.anh_dai_dien || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=faces"} alt="User" />
-                </div>
-                <span className="header__user-name">{currentUser?.ho_ten || 'Admin'}</span>
-                <FiChevronDown size={14} className={`header__user-chevron ${userMenuOpen ? 'header__user-chevron--open' : ''}`} />
-              </button>
-
-              {userMenuOpen && (
-                <div className="header__user-dropdown">
-                  <div className="header__user-dropdown-header">
-                    <div className="header__user-dropdown-avatar">
-                      <img src={currentUser?.anh_dai_dien || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=faces"} alt="User" />
-                    </div>
-                    <div>
-                      <div className="header__user-dropdown-name">{currentUser?.ho_ten || 'Admin'}</div>
-                      <div className="header__user-dropdown-email">{currentUser?.email || 'admin@aether.com'}</div>
-                    </div>
-                  </div>
-                  <div className="header__user-dropdown-divider"></div>
-                  <button className="header__user-dropdown-item" onClick={() => { setUserMenuOpen(false); navigate('/profile'); }}>
-                    <FiUser size={16} />
-                    <span>Tài khoản của tôi</span>
-                  </button>
-                  <button className="header__user-dropdown-item" onClick={() => { setUserMenuOpen(false); navigate('/my-orders'); }}>
-                    <FiShoppingBag size={16} />
-                    <span>Đơn hàng của tôi</span>
-                  </button>
-                  {(isAdmin || currentUser?.vai_tro === 'Admin Tổng' || currentUser?.vai_tro === 'Admin') && (
-                    <>
-                      <div className="header__user-dropdown-divider"></div>
-                      <button className="header__user-dropdown-item header__user-dropdown-item--highlight" onClick={handleSwitchToAdmin}>
-                        <FiRefreshCw size={16} />
-                        <span>Trang quản trị (Admin)</span>
-                      </button>
-                    </>
-                  )}
-                  <div className="header__user-dropdown-divider"></div>
-                  <button className="header__user-dropdown-item header__user-dropdown-item--danger" onClick={handleLogout}>
-                    <FiLogOut size={16} />
-                    <span>Đăng xuất</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : (
-            <>
-              <Link to="/login" className="header__btn header__btn--outline" id="login-btn">Login</Link>
-              <Link to="/register" className="header__btn header__btn--solid" id="register-btn">Register</Link>
-            </>
-          )}
         </div>
-      </div>
-    </header>
+
+        {/* Mobile Nav Drawer */}
+        {mobileOpen && (
+          <div className="lg:hidden border-t border-outline-variant bg-surface px-gutter-md py-4 flex flex-col gap-3">
+            <form
+              onSubmit={handleSearchSubmit}
+              role="search"
+              className="sm:hidden flex items-center bg-surface-container-low border border-outline-variant rounded-full px-3.5 py-2"
+            >
+              <input
+                type="search"
+                placeholder="Tìm kiếm cây cảnh..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full bg-transparent border-0 p-0 pr-2 text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0"
+              />
+              <button type="submit" aria-label="Tìm kiếm" className="text-on-surface-variant">
+                <Icon name="search" className="text-[20px]" />
+              </button>
+            </form>
+            <nav className="flex flex-col gap-1">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.label}
+                  to={link.to}
+                  onClick={link.to === '/#blog' ? handleBlogClick : () => setMobileOpen(false)}
+                  className={`px-3 py-2.5 rounded-[8px] font-label text-label-lg ${
+                    isActive(link)
+                      ? 'bg-secondary-container text-primary'
+                      : 'text-on-surface-variant hover:bg-surface-container-low'
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+        )}
+      </header>
 
       {/* Feedback Modal */}
       {feedbackModal.open && feedbackModal.data && (
-        <div className="header-feedback-modal-overlay" onClick={() => setFeedbackModal({ open: false, data: null })}>
-          <div className="header-feedback-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="header-feedback-modal__header">
-              <h3>Chi tiết phản hồi</h3>
-              <button onClick={() => setFeedbackModal({ open: false, data: null })}><FiX size={20} /></button>
+        <div
+          onClick={() => setFeedbackModal({ open: false, data: null })}
+          className="fixed inset-0 z-50 bg-charcoal/50 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg bg-surface-container-lowest border border-outline-variant rounded-xl shadow-2xl overflow-hidden"
+          >
+            <div className="px-6 py-4 border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
+              <h3 className="font-headline text-title-lg text-primary">Chi tiết phản hồi</h3>
+              <button
+                type="button"
+                onClick={() => setFeedbackModal({ open: false, data: null })}
+                className="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant"
+              >
+                <Icon name="close" className="text-[20px]" />
+              </button>
             </div>
-            <div className="header-feedback-modal__body">
-              <div className="feedback-section">
-                <div className="feedback-label">Tin nhắn của bạn:</div>
-                <div className="feedback-content user-message">
+            <div className="p-6 flex flex-col gap-4">
+              <div className="flex flex-col gap-1.5">
+                <span className="font-label text-label-md text-on-surface-variant">Tin nhắn của bạn:</span>
+                <div className="p-3.5 rounded-lg bg-surface-container-low border border-outline-variant text-body-md text-on-surface">
                   {feedbackModal.data.tin_nhan}
                 </div>
-                <div className="feedback-time">
+                <span className="text-label-sm text-outline">
                   Gửi lúc: {new Date(feedbackModal.data.ngay_gui).toLocaleString('vi-VN')}
-                </div>
+                </span>
               </div>
-              
-              <div className="feedback-section admin-response-section">
-                <div className="feedback-label">Phản hồi từ Admin:</div>
-                <div className="feedback-content admin-message">
+
+              <div className="flex flex-col gap-1.5">
+                <span className="font-label text-label-md text-secondary">Phản hồi từ Aether:</span>
+                <div className="p-3.5 rounded-lg bg-secondary-container border border-outline-variant text-body-md text-on-secondary-container">
                   {feedbackModal.data.phan_hoi_admin || 'Chưa có phản hồi'}
                 </div>
                 {feedbackModal.data.ngay_phan_hoi && (
-                  <div className="feedback-time">
+                  <span className="text-label-sm text-outline">
                     Phản hồi lúc: {new Date(feedbackModal.data.ngay_phan_hoi).toLocaleString('vi-VN')}
-                  </div>
+                  </span>
                 )}
               </div>
             </div>
