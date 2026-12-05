@@ -3,7 +3,7 @@ import { FiX, FiPackage, FiClock, FiCheckCircle, FiTruck, FiAlertCircle, FiShopp
 import { useAuth } from '../../context/AuthContext'
 import './MyOrdersModal.css'
 
-const API = 'https://moiiiiiii.onrender.com'
+const API = 'http://localhost:5000'
 
 const STATUS_ICONS = {
   'Chờ xác nhận': <FiClock />,

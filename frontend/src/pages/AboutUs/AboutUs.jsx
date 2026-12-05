@@ -11,7 +11,7 @@ const AboutUs = () => {
   useEffect(() => {
     const fetchExperts = async () => {
       try {
-        const response = await fetch('https://moiiiiiii.onrender.com/api/experts');
+        const response = await fetch('http://localhost:5000/api/experts');
         const data = await response.json();
         if (data.success) {
           setTeamMembers(data.data);

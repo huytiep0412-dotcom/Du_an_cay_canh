@@ -35,7 +35,7 @@ const GoogleSearchBar = ({ placeholder = 'Tìm kiếm sản phẩm...', initialV
   useEffect(() => {
     const fetchTrending = async () => {
       try {
-        const res = await fetch('https://moiiiiiii.onrender.com/api/san-pham/search');
+        const res = await fetch('http://localhost:5000/api/san-pham/search');
         if (res.ok) {
           const data = await res.json();
           // Lấy top 5 sản phẩm nổi bật
@@ -63,7 +63,7 @@ const GoogleSearchBar = ({ placeholder = 'Tìm kiếm sản phẩm...', initialV
     setLoading(true);
     debounceTimerRef.current = setTimeout(async () => {
       try {
-        const res = await fetch(`https://moiiiiiii.onrender.com/api/san-pham/search?q=${encodeURIComponent(query)}`);
+        const res = await fetch(`http://localhost:5000/api/san-pham/search?q=${encodeURIComponent(query)}`);
         if (res.ok) {
           const data = await res.json();
           setSuggestions(data);

@@ -41,7 +41,7 @@
   --radius-md: 12px;
   --radius-lg: 20px;
   --radius-xl: 28px;
-  --radius-full: 50%;
+  --radius-full: 9999px;
   --radius-pill: 100px;
 
   /* Shadows */

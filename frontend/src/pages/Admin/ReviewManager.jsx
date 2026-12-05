@@ -5,7 +5,7 @@ import {
 } from 'react-icons/fi'
 import '../Admin/ProductManager.css'
 
-const API = 'https://moiiiiiii.onrender.com'
+const API = 'http://localhost:5000'
 
 function ReviewManager() {
   const [reviews, setReviews] = useState([])

@@ -3,7 +3,7 @@ import { FiStar } from 'react-icons/fi';
 import { useAuth } from '../../context/AuthContext';
 import './InteractiveStarRating.css';
 
-const API_BASE = 'https://moiiiiiii.onrender.com/api';
+const API_BASE = 'http://localhost:5000/api';
 
 function InteractiveStarRating({ product }) {
   const { currentUser } = useAuth();

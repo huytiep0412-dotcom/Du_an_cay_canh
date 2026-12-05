@@ -7,7 +7,7 @@ import {
 import { useAuth } from '../../context/AuthContext'
 import './Profile.css'
 
-const API = 'https://moiiiiiii.onrender.com/api'
+const API = 'http://localhost:5000/api'
 
 function Profile() {
   const { currentUser, login } = useAuth()

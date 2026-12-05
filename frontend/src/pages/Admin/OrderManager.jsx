@@ -16,7 +16,7 @@ const STATUS_COLORS = {
   'Thanh toán thất bại': { bg: '#fee2e2', color: '#991b1b' },
 }
 
-const API = 'https://moiiiiiii.onrender.com'
+const API = 'http://localhost:5000'
 const formatPrice = (price) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price)
 
 function OrderManager() {
