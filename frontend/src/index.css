@@ -2,13 +2,6 @@
    AETHER PLANT SHOP - Global Styles
    ============================================ */
 
-/* CSS Reset */
-*, *::before, *::after {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
 :root {
   /* Colors */
   --color-primary: #1a1a1a;
@@ -64,89 +57,98 @@
   --transition-slow: 0.5s ease;
 }
 
-html {
-  scroll-behavior: smooth;
-}
+@layer base {
+  /* CSS Reset */
+  *, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
 
-body {
-  font-family: var(--font-body);
-  font-size: 16px;
-  line-height: 1.6;
-  color: var(--color-text);
-  background-color: var(--color-bg);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
-}
+  html {
+    scroll-behavior: smooth;
+  }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading);
-  font-weight: 600;
-  color: var(--color-text-dark);
-  line-height: 1.2;
-}
+  body {
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
 
-a {
-  text-decoration: none;
-  color: inherit;
-  transition: color var(--transition-fast);
-}
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    color: var(--color-text-dark);
+    line-height: 1.2;
+  }
 
-img {
-  max-width: 100%;
-  height: auto;
-  display: block;
-}
+  a {
+    text-decoration: none;
+    color: inherit;
+    transition: color var(--transition-fast);
+  }
 
-button {
-  border: none;
-  outline: none;
-  cursor: pointer;
-  font-family: var(--font-body);
-  transition: all var(--transition-base);
-}
+  img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
 
-ul, ol {
-  list-style: none;
-}
+  button {
+    border: none;
+    outline: none;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all var(--transition-base);
+  }
 
-input, textarea, select {
-  font-family: var(--font-body);
-  outline: none;
-  border: none;
-}
+  ul, ol {
+    list-style: none;
+  }
 
-/* Utility Classes */
-.container {
-  max-width: 1536px;
-  margin: 0 auto;
-  padding: 0 var(--space-xl);
-}
+  input, textarea, select {
+    font-family: var(--font-body);
+    outline: none;
+    border: none;
+  }
 
-.section-padding {
-  padding: var(--space-4xl) 0;
-}
+  /* Utility Classes */
+  .container {
+    max-width: 1536px;
+    margin: 0 auto;
+    padding: 0 var(--space-xl);
+  }
 
-/* Scrollbar Styling */
-::-webkit-scrollbar {
-  width: 8px;
-}
+  .section-padding {
+    padding: var(--space-4xl) 0;
+  }
 
-::-webkit-scrollbar-track {
-  background: var(--color-bg);
-}
+  /* Scrollbar Styling */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
 
-::-webkit-scrollbar-thumb {
-  background: #ccc;
-  border-radius: 4px;
-}
+  ::-webkit-scrollbar-track {
+    background: var(--color-bg);
+  }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #aaa;
-}
+  ::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 4px;
+  }
 
-/* Selection */
-::selection {
-  background: var(--color-secondary);
-  color: var(--color-text-dark);
+  ::-webkit-scrollbar-thumb:hover {
+    background: #aaa;
+  }
+
+  /* Selection */
+  ::selection {
+    background: var(--color-secondary);
+    color: var(--color-text-dark);
+  }
 }

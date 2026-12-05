@@ -4,16 +4,16 @@ import Header from './components/Header/Header'
 import Hero from './components/Hero/Hero'
 import Blog from './components/Blog/Blog'
 import Testimonials from './components/Testimonials/Testimonials'
-import Pricing from './components/Pricing/Pricing'
-import Newsletter from './components/Newsletter/Newsletter'
 import Footer from './components/Footer/Footer'
 import Login from './pages/Login/Login'
 import Register from './pages/Register/Register'
 import Shop from './pages/Shop/Shop'
 import Products from './pages/Products/Products'
+import ProductDetail from './pages/ProductDetail/ProductDetail'
 import Checkout from './pages/Checkout/Checkout'
 import MyOrders from './pages/MyOrders/MyOrders'
 import Profile from './pages/Profile/Profile'
+import Support from './pages/Support/Support'
 import AdminLayout from './pages/Admin/AdminLayout'
 import Dashboard from './pages/Admin/Dashboard'
 import ProductManager from './pages/Admin/ProductManager'
@@ -32,17 +32,15 @@ import CartDrawer from './components/CartDrawer/CartDrawer'
 import Chatbot from './components/Chatbot/Chatbot'
 import MyOrdersModal from './components/MyOrdersModal/MyOrdersModal'
 import UserProfileModal from './components/UserProfileModal/UserProfileModal'
+import ToastContainer from './components/Toast/Toast'
 import AboutUs from './pages/AboutUs/AboutUs'
 import Contact from './pages/Contact/Contact'
 import AllReviews from './pages/AllReviews/AllReviews'
 import ExpertManager from './pages/Admin/ExpertManager'
 import { useAuth } from './context/AuthContext'
-import { useCart } from './context/CartContext'
 import './App.css'
 
-
-
-// Component xử lý cuộn đến phần hash (#blog, #about, vọt.)
+// Component xử lý cuộn đến phần hash (#blog, #about, v.v.)
 const ScrollToHash = () => {
   const { hash } = useLocation()
   useEffect(() => {
@@ -52,7 +50,7 @@ const ScrollToHash = () => {
       if (element) {
         setTimeout(() => {
           element.scrollIntoView({ behavior: 'smooth' })
-        }, 100) // Đợi component render xong
+        }, 100)
       }
     }
   }, [hash])
@@ -62,15 +60,13 @@ const ScrollToHash = () => {
 // Thành phần bảo vệ route cho Người dùng (Phải đăng nhập mới xem được)
 const UserRoute = ({ children }) => {
   const { currentUser, loading } = useAuth()
-  
-  if (loading) return null // Chờ kiểm tra localStorage
 
-  // Nếu chưa đăng nhập, bắt buộc vào trang login
+  if (loading) return null
+
   if (!currentUser) {
     return <Navigate to="/login" replace />
   }
 
-  // Admin vẫn được xem trang người dùng (không redirect về /admin)
   return children
 }
 
@@ -78,7 +74,7 @@ const UserRoute = ({ children }) => {
 const AdminRoute = ({ children }) => {
   const { currentUser, loading } = useAuth()
 
-  if (loading) return null // Chờ kiểm tra localStorage
+  if (loading) return null
 
   if (!currentUser || !currentUser.la_admin) {
     return <Navigate to="/login" replace />
@@ -93,74 +89,73 @@ const PublicRoute = ({ children }) => {
   if (loading) return null
 
   if (currentUser) {
-    return <Navigate to={currentUser.la_admin ? "/admin" : "/"} replace />
+    return <Navigate to={currentUser.la_admin ? '/admin' : '/'} replace />
   }
   return children
 }
 
 function HomePage() {
   return (
-    <>
-      <main>
-        <Hero />
-        <Blog />
-        <Testimonials />
-        <Pricing />
-        <Newsletter />
-      </main>
-    </>
+    <main className="flex-1">
+      <Hero />
+      <Blog />
+      <Testimonials />
+    </main>
   )
 }
 
 function App() {
-  const { isCheckoutOpen, setIsCheckoutOpen } = useCart()
   const [isOrdersOpen, setIsOrdersOpen] = useState(false)
   const [isProfileOpen, setIsProfileOpen] = useState(false)
   const location = useLocation()
-  
+
   // Tự động mở Modal đơn hàng nếu được chuyển hướng từ Checkout
   useEffect(() => {
     if (location.state?.openOrders) {
       setIsOrdersOpen(true)
-      // Xóa state để tránh việc load lại trang bị mở lại modal
       window.history.replaceState({}, document.title)
     }
   }, [location.state])
 
-  // Kiểm tra nếu là trang Admin hoặc Login/Register để ẩn Header/Footer/Cart/Chat
   const isAdminPath = location.pathname.startsWith('/admin')
   const isAuthPath = location.pathname === '/login' || location.pathname === '/register'
   const hideHeaderFooter = isAdminPath || isAuthPath
-  
+
   return (
-    <div className="app">
+    <div
+      className={
+        isAdminPath
+          ? 'app'
+          : 'app min-h-screen flex flex-col bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container'
+      }
+    >
       <ScrollToHash />
       {!hideHeaderFooter && (
-        <Header 
-          onOpenOrders={() => setIsOrdersOpen(true)} 
+        <Header
+          onOpenOrders={() => setIsOrdersOpen(true)}
           onOpenProfile={() => setIsProfileOpen(true)}
         />
       )}
       {!hideHeaderFooter && <CartDrawer />}
       {!hideHeaderFooter && <Chatbot />}
+
       <Routes>
-        {/* Các route của Người dùng - Phải đăng nhập mới xem được */}
         <Route path="/" element={<UserRoute><HomePage /></UserRoute>} />
         <Route path="/shop" element={<UserRoute><Shop /></UserRoute>} />
         <Route path="/products" element={<UserRoute><Products /></UserRoute>} />
+        <Route path="/products/:id" element={<UserRoute><ProductDetail /></UserRoute>} />
         <Route path="/checkout" element={<UserRoute><Checkout /></UserRoute>} />
         <Route path="/my-orders" element={<UserRoute><MyOrders /></UserRoute>} />
         <Route path="/profile" element={<UserRoute><Profile /></UserRoute>} />
+        <Route path="/ho-tro" element={<Support />} />
         <Route path="/about" element={<AboutUs />} />
         <Route path="/about-us" element={<Navigate to="/about" replace />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/all-reviews" element={<AllReviews />} />
-        
-        {/* Route Đăng nhập/Đăng ký */}
+
         <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
         <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
 
-        {/* Các route của Admin - Vẫn giữ bảo mật chỉ Admin được vào */}
         <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
           <Route index element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="dashboard" element={<Dashboard />} />
@@ -184,16 +179,15 @@ function App() {
       </Routes>
 
       {!hideHeaderFooter && <Footer />}
+      {!hideHeaderFooter && <ToastContainer />}
 
-      {/* Cửa sổ lịch sử đơn hàng */}
-      <MyOrdersModal 
-        isOpen={isOrdersOpen} 
-        onClose={() => setIsOrdersOpen(false)} 
+      <MyOrdersModal
+        isOpen={isOrdersOpen}
+        onClose={() => setIsOrdersOpen(false)}
       />
-
-      <MyOrdersModal 
-        isOpen={isOrdersOpen} 
-        onClose={() => setIsOrdersOpen(false)} 
+      <UserProfileModal
+        isOpen={isProfileOpen}
+        onClose={() => setIsProfileOpen(false)}
       />
     </div>
   )
