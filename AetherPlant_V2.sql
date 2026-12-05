@@ -21,18 +21,18 @@ IF OBJECT_ID('ChiTietDonHang', 'U') IS NOT NULL DROP TABLE ChiTietDonHang;
 IF OBJECT_ID('GioHang', 'U') IS NOT NULL DROP TABLE GioHang;
 IF OBJECT_ID('DanhGia', 'U') IS NOT NULL DROP TABLE DanhGia;
 IF OBJECT_ID('BaiViet', 'U') IS NOT NULL DROP TABLE BaiViet;
+IF OBJECT_ID('ChuyenGia', 'U') IS NOT NULL DROP TABLE ChuyenGia;
 IF OBJECT_ID('ThongBao', 'U') IS NOT NULL DROP TABLE ThongBao;
 IF OBJECT_ID('PhanHoiKhachHang', 'U') IS NOT NULL DROP TABLE PhanHoiKhachHang;
 IF OBJECT_ID('DonHang', 'U') IS NOT NULL DROP TABLE DonHang;
 IF OBJECT_ID('Vouchers', 'U') IS NOT NULL DROP TABLE Vouchers;
+IF OBJECT_ID('TaiKhoanThuHuong', 'U') IS NOT NULL DROP TABLE TaiKhoanThuHuong;
 IF OBJECT_ID('AnhSanPham', 'U') IS NOT NULL DROP TABLE AnhSanPham;
 IF OBJECT_ID('SanPham', 'U') IS NOT NULL DROP TABLE SanPham;
 IF OBJECT_ID('DanhMucBlog', 'U') IS NOT NULL DROP TABLE DanhMucBlog;
 IF OBJECT_ID('DanhMuc', 'U') IS NOT NULL DROP TABLE DanhMuc;
 IF OBJECT_ID('DiaChiNguoiDung', 'U') IS NOT NULL DROP TABLE DiaChiNguoiDung;
 IF OBJECT_ID('NguoiDung', 'U') IS NOT NULL DROP TABLE NguoiDung;
-IF OBJECT_ID('ChuyenGia', 'U') IS NOT NULL DROP TABLE ChuyenGia;
-IF OBJECT_ID('TaiKhoanThuHuong', 'U') IS NOT NULL DROP TABLE TaiKhoanThuHuong;
 GO
 
 -- BƯỚC 3: TẠO 18 BẢNG CHUẨN HÓA (V2)
@@ -136,11 +136,22 @@ CREATE TABLE Vouchers (
     trang_thai                  BIT           NOT NULL DEFAULT 1
 );
 
--- [8] DonHang: Đơn đặt hàng & Thanh toán PayOS
+-- [8] TaiKhoanThuHuong: Tài khoản ngân hàng nhận tiền
+CREATE TABLE TaiKhoanThuHuong (
+    id              INT PRIMARY KEY IDENTITY(1,1),
+    ten_ngan_hang   NVARCHAR(255) NOT NULL,
+    so_tai_khoan    VARCHAR(50)   NOT NULL,
+    chu_tai_khoan   NVARCHAR(255) NOT NULL,
+    la_mac_dinh     BIT           NOT NULL DEFAULT 0,
+    trang_thai      BIT           NOT NULL DEFAULT 1
+);
+
+-- [9] DonHang: Đơn đặt hàng & Thanh toán PayOS
 CREATE TABLE DonHang (
     id                      INT PRIMARY KEY IDENTITY(1,1),
     id_nguoi_dung           INT           NOT NULL FOREIGN KEY REFERENCES NguoiDung(id),
     id_voucher              INT           NULL     FOREIGN KEY REFERENCES Vouchers(id),
+    id_tai_khoan_thu_huong  INT           NULL     FOREIGN KEY REFERENCES TaiKhoanThuHuong(id),
     ten_nguoi_nhan          NVARCHAR(255) NOT NULL,
     sdt_nguoi_nhan          VARCHAR(20)   NOT NULL,
     dia_chi_giao_hang       NVARCHAR(500) NOT NULL,
@@ -189,13 +200,28 @@ CREATE TABLE LichSuKho (
     ngay_tao            DATETIME      NOT NULL DEFAULT GETDATE()
 );
 
--- [11] DanhMucBlog: Danh mục bài viết
+-- [12] DanhMucBlog: Danh mục bài viết
 CREATE TABLE DanhMucBlog (
     id              INT PRIMARY KEY IDENTITY(1,1),
     ten             NVARCHAR(255) NOT NULL
 );
 
--- [12] BaiViet: Bài viết & Tin tức
+-- [13] ChuyenGia: Chuyên gia tư vấn (liên kết tài khoản hệ thống)
+CREATE TABLE ChuyenGia (
+    id              INT PRIMARY KEY IDENTITY(1,1),
+    id_nguoi_dung   INT           NULL FOREIGN KEY REFERENCES NguoiDung(id) ON DELETE SET NULL,
+    ho_ten          NVARCHAR(255) NOT NULL,
+    vai_tro         NVARCHAR(100) NULL,
+    hinh_anh        NVARCHAR(500) NULL,
+    mo_ta           NVARCHAR(MAX) NULL,
+    kinh_nghiem     NVARCHAR(100) NULL,
+    chuyen_mon      NVARCHAR(255) NULL,
+    email           VARCHAR(255)  NULL,
+    social_fb       NVARCHAR(255) NULL,
+    social_ig       NVARCHAR(255) NULL
+);
+
+-- [14] BaiViet: Bài viết & Tin tức (gắn chuyên gia cố vấn)
 CREATE TABLE BaiViet (
     id              INT PRIMARY KEY IDENTITY(1,1),
     ma_bai_viet     VARCHAR(50)   NULL UNIQUE,
@@ -203,6 +229,7 @@ CREATE TABLE BaiViet (
     duong_dan_seo   VARCHAR(500)  NOT NULL UNIQUE,
     id_danh_muc     INT           NOT NULL FOREIGN KEY REFERENCES DanhMucBlog(id),
     id_tac_gia      INT           NOT NULL FOREIGN KEY REFERENCES NguoiDung(id),
+    id_chuyen_gia   INT           NULL     FOREIGN KEY REFERENCES ChuyenGia(id) ON DELETE SET NULL,
     tom_tat         NVARCHAR(MAX) NULL,
     noi_dung        NVARCHAR(MAX) NULL,
     anh_bia         NVARCHAR(500) NULL,
@@ -250,46 +277,25 @@ CREATE TABLE ThongBao (
     ngay_tao        DATETIME      NOT NULL DEFAULT GETDATE()
 );
 
--- [16] ChuyenGia: Chuyên gia tư vấn
-CREATE TABLE ChuyenGia (
-    id              INT PRIMARY KEY IDENTITY(1,1),
-    ho_ten          NVARCHAR(255) NOT NULL,
-    vai_tro         NVARCHAR(100) NULL,
-    hinh_anh        NVARCHAR(500) NULL,
-    mo_ta           NVARCHAR(MAX) NULL,
-    kinh_nghiem     NVARCHAR(100) NULL,
-    chuyen_mon      NVARCHAR(255) NULL,
-    email           VARCHAR(255)  NULL,
-    social_fb       NVARCHAR(255) NULL,
-    social_ig       NVARCHAR(255) NULL
-);
-
--- [17] TaiKhoanThuHuong: Tài khoản ngân hàng nhận tiền
-CREATE TABLE TaiKhoanThuHuong (
-    id              INT PRIMARY KEY IDENTITY(1,1),
-    ten_ngan_hang   NVARCHAR(255) NOT NULL,
-    so_tai_khoan    VARCHAR(50)   NOT NULL,
-    chu_tai_khoan   NVARCHAR(255) NOT NULL,
-    la_mac_dinh     BIT           NOT NULL DEFAULT 0,
-    trang_thai      BIT           NOT NULL DEFAULT 1
-);
-
--- [18] ThuChi: Sổ quỹ thu chi gắn kết đơn hàng
+-- [18] ThuChi: Sổ quỹ thu chi gắn kết đơn hàng & tài khoản thụ hưởng
 CREATE TABLE ThuChi (
-    id              INT PRIMARY KEY IDENTITY(1,1),
-    ma_giao_dich    VARCHAR(50)   NOT NULL UNIQUE,
-    id_don_hang     INT           NULL     FOREIGN KEY REFERENCES DonHang(id),
-    loai            NVARCHAR(10)  NOT NULL CONSTRAINT CK_ThuChi_Loai CHECK (loai IN (N'Thu', N'Chi')),
-    danh_muc        NVARCHAR(100) NOT NULL DEFAULT N'Khác',
-    mo_ta           NVARCHAR(255) NOT NULL,
-    so_tien         DECIMAL(18,2) NOT NULL CONSTRAINT CK_ThuChi_SoTien CHECK (so_tien > 0),
-    ngay_giao_dich  DATE          NOT NULL,
-    ghi_chu         NVARCHAR(MAX) NULL,
-    ngay_tao        DATETIME      NOT NULL DEFAULT GETDATE()
+    id                      INT PRIMARY KEY IDENTITY(1,1),
+    ma_giao_dich            VARCHAR(50)   NOT NULL UNIQUE,
+    id_don_hang             INT           NULL     FOREIGN KEY REFERENCES DonHang(id),
+    id_tai_khoan_thu_huong  INT           NULL     FOREIGN KEY REFERENCES TaiKhoanThuHuong(id),
+    loai                    NVARCHAR(10)  NOT NULL CONSTRAINT CK_ThuChi_Loai CHECK (loai IN (N'Thu', N'Chi')),
+    danh_muc                NVARCHAR(100) NOT NULL DEFAULT N'Khác',
+    mo_ta                   NVARCHAR(255) NOT NULL,
+    so_tien                 DECIMAL(18,2) NOT NULL CONSTRAINT CK_ThuChi_SoTien CHECK (so_tien > 0),
+    ngay_giao_dich          DATE          NOT NULL,
+    ghi_chu                 NVARCHAR(MAX) NULL,
+    ngay_tao                DATETIME      NOT NULL DEFAULT GETDATE()
 );
 GO
 
 -- BƯỚC 4: TẠO INDEXES & FILTERED UNIQUE INDEXES
+CREATE UNIQUE INDEX UX_ChuyenGia_NguoiDung
+    ON ChuyenGia(id_nguoi_dung) WHERE id_nguoi_dung IS NOT NULL;
 CREATE UNIQUE INDEX UX_DiaChiNguoiDung_MacDinh
     ON DiaChiNguoiDung(id_nguoi_dung) WHERE la_mac_dinh = 1;
 
